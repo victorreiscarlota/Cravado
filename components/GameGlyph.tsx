@@ -1,0 +1,87 @@
+import type { CSSProperties } from "react";
+import type { GameSlug } from "@/lib/games";
+
+// Simple line drawings, one per game. They inherit `currentColor`.
+// Their parts carry class names so a hover can play a tiny version of the
+// game (see "Glyph animations" in globals.css): the wave travels, the colour
+// circles swap, the hand sweeps, the dots flash, the bars bounce, the hourglass turns.
+
+const DOTS: [number, number][] = [
+  [22, 30], [38, 22], [54, 34], [70, 24], [30, 48], [46, 52],
+  [62, 46], [78, 44], [24, 66], [40, 72], [58, 66], [74, 70],
+];
+
+const BARS: [number, number][] = [
+  [18, 40],
+  [36, 54],
+  [54, 28],
+  [72, 54],
+  [90, 40],
+];
+
+const i = (n: number) => ({ "--i": n }) as CSSProperties;
+
+export function GameGlyph({ slug, size = 96, className = "" }: { slug: GameSlug; size?: number; className?: string }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 100 100",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 5,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+    className: `glyph glyph-${slug} ${className}`,
+  };
+
+  switch (slug) {
+    case "tom":
+      return (
+        <svg {...common}>
+          <path className="gl-wave" d="M8 50c7-26 14-26 21 0s14 26 21 0 14-26 21 0 14 26 21 0" />
+        </svg>
+      );
+    case "cor":
+      return (
+        <svg {...common} strokeWidth={4}>
+          <circle className="gl-c gl-c1" cx="38" cy="40" r="22" fill="currentColor" fillOpacity="0.9" stroke="none" />
+          <circle className="gl-c gl-c2" cx="62" cy="40" r="22" />
+          <circle className="gl-c gl-c3" cx="50" cy="62" r="22" />
+        </svg>
+      );
+    case "angulo":
+      return (
+        <svg {...common}>
+          <circle cx="50" cy="50" r="38" />
+          <path className="gl-hand" d="M50 50 76 26" />
+          <circle cx="50" cy="50" r="4" fill="currentColor" />
+        </svg>
+      );
+    case "quantos":
+      return (
+        <svg {...common} stroke="none">
+          {DOTS.map(([x, y], n) => (
+            <circle key={`${x}-${y}`} className="gl-dot" style={i(n)} cx={x} cy={y} r={3.2} fill="currentColor" />
+          ))}
+        </svg>
+      );
+    case "ritmo":
+      return (
+        <svg {...common}>
+          {BARS.map(([x, top], n) => (
+            <path key={x} className="gl-bar" style={i(n)} d={`M${x} 70V${top}`} />
+          ))}
+        </svg>
+      );
+    case "tempo":
+      return (
+        <svg {...common}>
+          <g className="gl-glass">
+            <path d="M26 12h48M26 88h48M32 12c0 22 36 24 36 38S32 66 32 88M68 12c0 22-36 24-36 38s36 16 36 38" />
+            <path className="gl-sand" d="M40 82h20L50 70Z" fill="currentColor" stroke="none" />
+          </g>
+        </svg>
+      );
+  }
+}

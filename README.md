@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cravado
 
-## Getting Started
+Daily perception mini-games in Brazilian Portuguese. Five games, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
 
-First, run the development server:
+| Game | What you do |
+| --- | --- |
+| **Tom** (`/tom`) | Hear a tone once, then find the same pitch on a strip. Scored in cents. |
+| **Cor** (`/cor`) | See a color for 3 s, rebuild it with hue/saturation/light. Scored by ΔE (CIELAB). |
+| **Ângulo** (`/angulo`) | A clock hand flashes for 1.5 s. Point it back. Scored in degrees. |
+| **Quantos** (`/quantos`) | Dots flash for 1.2 s. Estimate how many. Scored by ratio error. |
+| **Ritmo** (`/ritmo`) | Hear 8 beats, then tap the same tempo from memory. Scored by BPM % error. |
+
+## How "new every day" works
+
+There's no database and no daily deploy. `lib/daily.ts` turns today's date in `America/Sao_Paulo` into a seed (`cravado/<game>/<YYYY-MM-DD>`). Each game builds its five rounds from that seed, so every player gets identical rounds and they change at midnight on their own. Puzzle numbers count from `LAUNCH_DATE` in `lib/config.ts`.
+
+Progress, streaks and records live in the visitor's `localStorage` (`lib/storage.ts`). The daily run is saved after every round, so reloading the page can't re-roll a bad round.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev           # http://localhost:3000
+pnpm build         # production build (all pages are static)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Adding a game
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Add its metadata to `GAMES` in `lib/games.ts`.
+2. Create `games/<slug>.tsx` exporting a `GameImpl` (`makeTarget(rng)` plus a `Round` component that calls `onSubmit(score0to10)` and then `onNext()`).
+3. Add `app/<slug>/page.tsx` (copy any existing one) and a glyph in `components/GameGlyph.tsx`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Monetization (Google AdSense)
 
-## Learn More
+Ad slots are already placed: under the home game grid, on every results screen (each finished game, practice runs too, gets a fresh ad view), and below the game text. None sit next to the game controls, since AdSense penalizes layouts that invite accidental clicks.
 
-To learn more about Next.js, take a look at the following resources:
+1. Deploy to your own domain first. AdSense reviews a live site and works better on a real domain than on `*.vercel.app`.
+2. Replace `contactEmail` in `lib/site.ts`, and review `/privacidade`.
+3. Apply at adsense.google.com. Once approved, create three **responsive display** ad units.
+4. Set the env vars from `.env.example` (`NEXT_PUBLIC_ADSENSE_CLIENT` plus the three slot ids) in Vercel and redeploy. This turns on:
+   - the AdSense script and the `google-adsense-account` verification meta tag,
+   - `/ads.txt`, generated from your publisher id,
+   - real ad units in place of the dev placeholders.
+5. In AdSense → Privacy & messaging, enable the consent message (needed for EEA/UK visitors; good practice for LGPD).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Until the client id is set, no ad code loads. In `pnpm dev` the slots show as dashed boxes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm add -g vercel
+vercel           # preview
+vercel --prod    # production
+```

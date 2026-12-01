@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { Countdown } from "@/components/Countdown";
+import { GamePreview } from "@/components/GamePreview";
+import { StepRuler } from "@/components/Ruler";
+import { DIFFICULTIES } from "@/lib/config";
+import { useToday } from "@/lib/clock";
+import { formatLongDate, puzzleNumber } from "@/lib/daily";
+import { fmt1, plural, sum } from "@/lib/format";
+import { GAMES, type GameMeta } from "@/lib/games";
+import { anyStreak, dailyEntry, useStore, type Store } from "@/lib/storage";
+
+const TOTAL_CHALLENGES = GAMES.length * DIFFICULTIES.length;
+
+function useBoard() {
+  const today = useToday();
+  const store = useStore();
+  const finished = GAMES.flatMap((g) =>
+    DIFFICULTIES.map((d) => dailyEntry(store, g.slug, d.id, today)).filter((e) => e?.done),
+  );
+  return { today, store, finished };
+}
+
+/** The hero's right side: today's challenge number, progress, streak and countdown. */
+export function TodayPanel() {
+  const { today, store, finished } = useBoard();
+  const totalToday = sum(finished.map((e) => sum(e!.rounds)));
+  const streak = store && today ? anyStreak(store, today) : 0;
+  const cells = Array.from({ length: TOTAL_CHALLENGES }, (_, i) => (i < finished.length ? "filled" : ""));
+
+  return (
+    <aside className="today" aria-label="Desafio de hoje">
+      <div className="today-head">
+        <span className="small muted">Desafio de hoje</span>
+        <span className="today-number display num">{today ? `#${puzzleNumber(today)}` : "—"}</span>
+        <span className="small muted today-date">{today ? formatLongDate(today) : " "}</span>
+      </div>
+
+      <div className="today-progress">
+        <div className="today-row">
+          <span className="small">Feitos hoje</span>
+          <span className="small num">
+            {finished.length} de {TOTAL_CHALLENGES}
+            {finished.length > 0 && <span className="muted"> · {fmt1(totalToday)} pts</span>}
+          </span>
+        </div>
+        <StepRuler cells={cells} />
+        <span className="small muted">{GAMES.length} jogos, cada um no fácil e no difícil</span>
+      </div>
+
+      <dl className="today-stats">
+        <div>
+          <dt className="small muted">Sequência</dt>
+          <dd className="num">{plural(streak, "dia", "dias")}</dd>
+        </div>
+        <div>
+          <dt className="small muted">Próximo desafio</dt>
+          <dd>
+            <Countdown />
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  );
+}
+
+/** Today's games. A different one leads each day. */
+export function GameBoard() {
+  const { today, store } = useBoard();
+  const offset = today ? (puzzleNumber(today) - 1) % GAMES.length : 0;
+  const ordered = [...GAMES.slice(offset), ...GAMES.slice(0, offset)];
+  const [featured, ...rest] = ordered;
+
+  return (
+    <section className="board" aria-label="Jogos de hoje">
+      <GameCard game={featured} store={store} today={today} featured />
+      <div className="card-grid">
+        {rest.map((g) => (
+          <GameCard key={g.slug} game={g} store={store} today={today} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function GameCard({
+  game,
+  store,
+  today,
+  featured,
+}: {
+  game: GameMeta;
+  store: Store | null;
+  today: string | null;
+  featured?: boolean;
+}) {
+  const [liveRef, live] = useLiveOnTouch();
+  return (
+    <Link
+      ref={liveRef}
+      href={`/${game.slug}`}
+      className={`game-card ${featured ? "is-featured" : ""}`}
+      data-game={game.slug}
+      data-live={live || undefined}
+    >
+      <span className="card-preview">
+        <GamePreview slug={game.slug} />
+      </span>
+      <span className="card-body">
+        {featured && <span className="small muted">Comece por aqui</span>}
+        <span className="card-name display">{game.name}</span>
+        <span className="card-short">{game.short}</span>
+        <span className="card-status">
+          {DIFFICULTIES.map((d) => {
+            const entry = dailyEntry(store, game.slug, d.id, today);
+            const done = entry?.done;
+            return (
+              <span key={d.id} className={`mode ${done ? "is-done" : ""}`}>
+                <span className="mode-label">{d.label}</span>
+                <span className="mode-value num">
+                  {done ? fmt1(sum(entry.rounds)) : entry?.rounds.length ? "…" : "—"}
+                </span>
+              </span>
+            );
+          })}
+          <ArrowRight className="card-arrow" size={18} strokeWidth={1.5} aria-hidden />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Phones have no hover, so a card's preview animates while the card is mostly on screen instead.
+ * On devices with a mouse this stays off and CSS :hover does the job.
+ */
+function useLiveOnTouch() {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(([entry]) => setOn(entry.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, on] as const;
+}

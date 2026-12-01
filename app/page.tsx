@@ -1,69 +1,46 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { AdSlot } from "@/components/AdSlot";
+import { GameBoard, TodayPanel } from "@/components/HomeBoard";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="wrap home">
+      <section className="hero">
+        <div className="hero-text">
+          <h1 className="display hero-title">Seis jogos de precisão, um desafio novo por dia</h1>
+          <p className="hero-sub">
+            Tom, cor, ângulo, quantidade, ritmo e tempo em partidas de um minuto. O desafio muda à meia-noite e é igual
+            para todo mundo: jogue, compare com os amigos e volte amanhã.
           </p>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <TodayPanel />
+      </section>
+
+      <GameBoard />
+
+      <AdSlot slot="home" />
+
+      <section className="how">
+        <div>
+          <h2>Um por dia</h2>
+          <p>
+            À meia-noite (horário de Brasília) cada jogo ganha um desafio novo. Você tem uma tentativa no
+            desafio do dia e pode treinar quanto quiser.
+          </p>
         </div>
-      </main>
+        <div>
+          <h2>Igual para todos</h2>
+          <p>
+            Todo mundo recebe as mesmas cinco rodadas. Compartilhe o resultado e veja quem chegou mais perto.
+          </p>
+        </div>
+        <div>
+          <h2>Até 50 pontos</h2>
+          <p>
+            Cada rodada vale até 10 pontos, conforme a distância entre o alvo e o seu palpite. Cravou, levou
+            tudo.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
