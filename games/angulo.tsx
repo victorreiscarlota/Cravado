@@ -11,8 +11,6 @@ interface AnguloTarget {
   deg: number;
   /** Where the pointer is shown: a smaller dial moved off centre, in fractions of the dial's width. */
   shown: Shown;
-  /** Directions of the scrambled hands that wipe the picture once it goes. */
-  noise: number[];
 }
 
 interface Shown {
@@ -40,8 +38,7 @@ const impl: GameImpl<AnguloTarget> = {
     const reach = (0.5 - scale / 2) * (0.6 + rng() * 0.4);
     const turn = rng() * Math.PI * 2;
     const shown = { x: Math.cos(turn) * reach, y: Math.sin(turn) * reach, scale };
-    const noise = Array.from({ length: 9 }, () => rng() * 360);
-    return { deg, shown, noise };
+    return { deg, shown };
   },
   Round: AnguloRound,
 };
@@ -104,11 +101,7 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
     return (
       <div className="memorize">
         <Dial ticks={ticks} shown={target.shown}>
-          {phase === "show" ? (
-            <Hand deg={target.deg} className="hand-target" />
-          ) : (
-            target.noise.map((deg, i) => <Hand key={i} deg={deg} className="hand-noise" />)
-          )}
+          {phase === "show" && <Hand deg={target.deg} className="hand-target" />}
         </Dial>
         {phase === "show" ? <TimerBar ms={showMs} /> : <div className="timer-bar ruler" />}
       </div>

@@ -1437,17 +1437,6 @@ kbd {
 .hand-guess line { stroke: var(--g); }
 .hand-guess circle { fill: var(--g); }
 
-/* The scramble that wipes the pointer from the eye once it goes */
-.hand-noise line {
-  stroke: var(--ink-2);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.hand-noise circle {
-  fill: var(--ink-2);
-}
-
 .arc {
   fill: color-mix(in srgb, var(--g) 25%, transparent);
 }
