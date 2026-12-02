@@ -3139,6 +3139,1083 @@ kbd {
   }
 }
 
+/* ───────────── Account ───────────── */
+
+.account-slot {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}
+
+.account-signin {
+  flex-shrink: 0;
+}
+
+.today-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -8px -12px -12px;
+  padding: 12px;
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.today-link svg {
+  transition: transform 250ms var(--ease);
+}
+
+@media (hover: hover) {
+  .today-link:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .today-link:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* ───────────── Stats page ───────────── */
+
+.profile {
+  display: grid;
+  gap: 32px;
+  animation: phase-in 400ms var(--ease) both;
+}
+
+/* Header: the cover, the photo overlapping its lower edge, then name, bio and meta */
+.profile-hero {
+  display: grid;
+}
+
+.profile-banner {
+  /* A fixed height band, not an aspect ratio: with a minimum height, a ratio would push the width past the screen */
+  height: clamp(112px, 24vw, 172px);
+  overflow: hidden;
+  border-radius: var(--r-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.profile-id {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: -52px;
+  padding: 0 24px;
+}
+
+.profile-avatar {
+  width: 104px;
+  height: 104px;
+  font-size: 36px;
+  box-shadow:
+    0 0 0 4px var(--paper),
+    inset 0 0 0 1px var(--line);
+  animation: avatar-in 500ms var(--ease) both;
+}
+
+@keyframes avatar-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+
+.profile-edit {
+  margin-bottom: 4px;
+}
+
+.profile-text {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 24px;
+}
+
+/* Signed out there is no photo to line up with, so the title lines up with the sections below */
+.profile-hero.is-plain .profile-text {
+  margin-top: 24px;
+  padding: 0;
+}
+
+.profile-text h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 44px);
+  overflow-wrap: anywhere;
+}
+
+.profile-bio {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 26px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.profile-sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ───────────── Avatar ───────────── */
+
+.avatar {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar svg {
+  width: 44%;
+  height: 44%;
+}
+
+.avatar-letters {
+  color: var(--ink-2);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ───────────── Covers ───────────── */
+
+.banner {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.banner line,
+.banner path,
+.banner circle,
+.banner rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.bn-bg { fill: color-mix(in srgb, var(--g) 9%, var(--card)); }
+.banner-regua .bn-bg { fill: var(--card); }
+
+.bn-rule { stroke: var(--rule); stroke-width: 1; }
+.bn-rule-strong { stroke: var(--ink-2); stroke-width: 1.25; opacity: 0.7; }
+.bn-label {
+  fill: var(--muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 26px;
+}
+.bn-accent-line { stroke: var(--accent); stroke-width: 2; }
+.bn-accent-fill { fill: var(--accent); }
+
+.bn-line,
+.bn-line-mid,
+.bn-line-soft,
+.bn-line-faint {
+  fill: none;
+  stroke: var(--g);
+  stroke-linecap: round;
+}
+.bn-line { stroke-width: 3; }
+.bn-line-mid { stroke-width: 2; opacity: 0.55; }
+.bn-line-soft { stroke-width: 2; opacity: 0.35; }
+.bn-line-faint { stroke-width: 1.5; opacity: 0.25; }
+.bn-wash { fill: var(--g); opacity: 0.08; }
+.bn-wash-strong { fill: var(--g); opacity: 0.18; }
+
+.bn-fill { fill: var(--g); }
+.bn-fill-mid { fill: var(--g); opacity: 0.55; }
+.bn-fill-soft { fill: var(--g); opacity: 0.28; }
+.bn-dot { fill: var(--g); }
+.bn-dot-mid { fill: var(--g); opacity: 0.5; }
+.bn-dot-soft { fill: var(--g); opacity: 0.22; }
+
+.bn-face { fill: var(--card); stroke: var(--line-2); stroke-width: 1; }
+.bn-hand-ink { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.bn-hand-soft { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; opacity: 0.5; }
+.bn-hand {
+  stroke: var(--g);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(var(--deg));
+}
+.bn-ink-line { stroke: var(--ink); stroke-width: 1.5; }
+.bn-ink-fill { fill: var(--ink); }
+
+.bn-chip-card { fill: var(--card); stroke: var(--line-2); stroke-width: 1; }
+.bn-chip {
+  transform: rotate(var(--r));
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 500ms var(--ease);
+  transition-delay: calc(var(--i) * 15ms);
+}
+
+/* Entrance: the art settles in when the page opens or the cover changes */
+.bn-in {
+  animation: bn-in 600ms var(--ease) both;
+}
+
+.bn-in-y {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation-name: bn-in-y;
+}
+
+@keyframes bn-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes bn-in-y {
+  from { opacity: 0; transform: scaleY(0.3); }
+}
+
+.bn-marker-in {
+  animation: bn-marker-in 900ms var(--ease) 150ms both;
+}
+
+@keyframes bn-marker-in {
+  from { opacity: 0; transform: translateX(-320px); }
+}
+
+/* Waves drift one wavelength at a time: seamless, paused until hovered */
+.bn-wave {
+  animation: bn-drift var(--dur) linear infinite paused;
+}
+
+@keyframes bn-drift {
+  to { transform: translateX(calc(var(--w) * -1px)); }
+}
+
+@media (hover: hover) {
+  .profile-banner:hover .bn-wave,
+  .editor-banner:hover .bn-wave,
+  .banner-option:hover .bn-wave { animation-play-state: running; }
+
+  .profile-banner:hover .bn-chip,
+  .editor-banner:hover .bn-chip { transform: rotate(calc(var(--r) * 2.2)) translateY(-10px); }
+
+  .profile-banner:hover .bn-hand,
+  .editor-banner:hover .bn-hand { animation: bn-sweep 1100ms var(--ease); }
+
+  .profile-banner:hover .bn-pop,
+  .editor-banner:hover .bn-pop { animation: bn-pop 500ms var(--ease) both; animation-delay: calc(var(--i) * 4ms); }
+
+  .profile-banner:hover .bn-beat,
+  .editor-banner:hover .bn-beat { animation: bn-beat 600ms var(--ease) both; animation-delay: calc(var(--i) * 12ms); }
+
+  .profile-banner:hover .bn-playhead,
+  .editor-banner:hover .bn-playhead { animation: bn-playhead 1200ms var(--ease); }
+
+  .profile-banner:hover .bn-span,
+  .editor-banner:hover .bn-span { animation: bn-span 700ms var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+
+  .profile-banner:hover .bn-marker,
+  .editor-banner:hover .bn-marker { animation: bn-nudge 900ms var(--ease); }
+}
+
+/* Phones have no hover: the waves drift on their own, slowly */
+@media (hover: none) {
+  .profile-banner .bn-wave { animation-play-state: running; }
+}
+
+@keyframes bn-sweep {
+  from { transform: rotate(calc(var(--deg) - 70deg)); }
+}
+
+@keyframes bn-pop {
+  from { opacity: 0; transform: scale(0.2); }
+}
+
+.bn-pop,
+.bn-beat,
+.bn-span {
+  transform-box: fill-box;
+}
+
+.bn-pop { transform-origin: 50% 50%; }
+.bn-beat { transform-origin: 50% 100%; }
+.bn-span { transform-origin: 0 50%; }
+
+@keyframes bn-beat {
+  from { transform: scaleY(0.15); }
+}
+
+@keyframes bn-span {
+  from { transform: scaleX(0); }
+}
+
+@keyframes bn-playhead {
+  from { transform: translateX(-560px); }
+}
+
+@keyframes bn-nudge {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(-36px); }
+  70% { transform: translateX(10px); }
+  100% { transform: translateX(0); }
+}
+
+/* Small covers in the picker: thinner lines, no labels */
+/* Labels would drop under 11px in the picker and the edit preview */
+.banner-thumb .bn-label,
+.editor-banner .bn-label { display: none; }
+.banner-thumb .bn-line { stroke-width: 1.5; }
+.banner-thumb .bn-line-mid,
+.banner-thumb .bn-line-soft,
+.banner-thumb .bn-line-faint,
+.banner-thumb .bn-rule,
+.banner-thumb .bn-rule-strong,
+.banner-thumb .bn-hand,
+.banner-thumb .bn-hand-ink { stroke-width: 1; }
+.banner-thumb .bn-accent-line { stroke-width: 1.5; }
+.banner-thumb .bn-in,
+.banner-thumb .bn-marker-in { animation: none; }
+
+/* ───────────── Edit profile window ───────────── */
+
+html:has(.editor[open]) {
+  overflow: hidden;
+}
+
+.editor {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--card);
+  box-shadow:
+    var(--shadow-float),
+    inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+
+.editor[open] {
+  animation: editor-in 320ms var(--ease) both;
+}
+
+.editor::backdrop {
+  background: rgb(20 17 14 / 0.45);
+  animation: backdrop-in 320ms var(--ease) both;
+}
+
+@keyframes editor-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
+
+.editor-form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100svh - 32px);
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 12px 24px;
+}
+
+.editor-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.editor-close {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.editor-body {
+  display: grid;
+  gap: 20px;
+  padding: 0 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.editor-preview {
+  position: relative;
+  padding-bottom: 36px;
+}
+
+.editor-banner {
+  aspect-ratio: 4 / 1;
+  overflow: hidden;
+  border-radius: var(--r-inner);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.editor-photo {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.editor-avatar {
+  width: 80px;
+  height: 80px;
+  font-size: 28px;
+  box-shadow:
+    0 0 0 4px var(--card),
+    inset 0 0 0 1px var(--line);
+}
+
+.editor-photo-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--card);
+  color: var(--paper);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .editor-photo:hover .editor-photo-badge {
+    transform: scale(1.08);
+  }
+}
+
+.editor-photo:active .editor-photo-badge {
+  transform: scale(0.94);
+}
+
+.editor-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: -8px;
+}
+
+.editor-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-label {
+  padding: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.editor-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  transition: box-shadow var(--t-fast) var(--ease);
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:hover {
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.banner-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.banner-option {
+  display: grid;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.banner-option-art {
+  display: block;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: var(--r-tag);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    box-shadow var(--t-fast) var(--ease),
+    transform 250ms var(--ease);
+}
+
+.banner-option-label {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 16px;
+  transition: color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .banner-option:hover .banner-option-art {
+    transform: translateY(-2px);
+  }
+
+  .banner-option:hover .banner-option-label {
+    color: var(--ink);
+  }
+}
+
+.banner-option:has(input:checked) .banner-option-art {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--ink);
+}
+
+.banner-option:has(input:checked) .banner-option-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.banner-option:has(input:focus-visible) .banner-option-art {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.editor-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--bad) 10%, var(--card));
+  color: var(--bad-text);
+  font-size: 15px;
+}
+
+.editor-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.profile-cta {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 20px 24px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.profile-cta p,
+.profile-empty p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ink-2);
+}
+
+.profile-empty {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--line);
+}
+
+.profile-stats > div {
+  padding: 16px 20px;
+  background: var(--card);
+  animation: phase-in 400ms var(--ease) both;
+}
+
+.profile-stats > div:nth-child(2) { animation-delay: 60ms; }
+.profile-stats > div:nth-child(3) { animation-delay: 120ms; }
+.profile-stats > div:nth-child(4) { animation-delay: 180ms; }
+
+.profile-stats dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.profile-stats dd {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+.stat-unit {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.profile-section h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.profile-section > .small {
+  margin: 0 0 16px;
+}
+
+/* The main chart: one bar per day on a ruler, gridlines at full and half score, today in the accent.
+   Grid: bars and the score labels on the first row, the ruler and the dates under the bars. */
+.daily-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  column-gap: 8px;
+  margin: 0;
+  padding: 20px 20px 12px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.daily-bars {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  height: 160px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background:
+    linear-gradient(var(--line), var(--line)) left top / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) left 50% / 100% 1px no-repeat;
+}
+
+.daily-bar {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.daily-bar i {
+  width: 100%;
+  height: calc(var(--h) * 100%);
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--ink) 24%, var(--card));
+  transform-origin: bottom;
+  animation: bar-grow 600ms var(--ease) both;
+  animation-delay: calc(var(--i) * 15ms);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.daily-bar.is-empty i {
+  height: 2px;
+  background: var(--line-2);
+}
+
+.daily-bar.is-today i {
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .daily-bar:not(.is-empty):hover i {
+    background: var(--ink-2);
+  }
+
+  .daily-bar.is-today:hover i {
+    background: var(--accent);
+  }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+}
+
+.daily-y {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.daily-y span {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.daily-ruler {
+  grid-column: 1;
+  margin-top: 4px;
+  background:
+    linear-gradient(var(--rule), var(--rule)) left top / 100% 1px no-repeat,
+    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(100% / 30)) left top / 100% 6px no-repeat;
+}
+
+.daily-axis {
+  display: flex;
+  grid-column: 1;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Per game: one table, smaller and different in kind from the chart above.
+   The average is a thin bar in the game's colour, the record a mark on it. */
+.game-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation: phase-in 400ms var(--ease) both;
+}
+
+.game-table-name {
+  width: 176px;
+}
+
+.game-table th,
+.game-table td {
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.game-table thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.game-table tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+
+.game-table tbody th {
+  font-weight: 400;
+}
+
+.game-row {
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.game-row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+.game-row-name svg {
+  flex-shrink: 0;
+  color: var(--g);
+}
+
+.game-row-plays {
+  display: block;
+  margin-top: 2px;
+  padding-left: 30px;
+}
+
+@media (hover: hover) {
+  .game-row:hover {
+    background: color-mix(in srgb, var(--raised) 45%, var(--card));
+  }
+
+  .game-row-name:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .game-row:hover .gl-wave { animation: gl-wave 700ms var(--ease); }
+  .game-row:hover .gl-c { animation: gl-orbit 700ms var(--ease); }
+  .game-row:hover .gl-hand { animation: gl-sweep 800ms var(--ease); }
+  .game-row:hover .gl-dot { animation: gl-flash 450ms var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+  .game-row:hover .gl-bar { animation: gl-bounce 600ms var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+  .game-row:hover .gl-glass { animation: gl-flip 700ms var(--ease); }
+}
+
+/* Track 6px tall, the record mark 12px, both centred in a 12px box so the bar lines up with the name */
+.mode-bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  margin: 6px 0 8px;
+}
+
+.mode-bar::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.mode-bar i {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: calc(var(--w) * 100%);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g);
+  transform-origin: left;
+  animation: scale-grow 700ms var(--ease) both;
+}
+
+.mode-bar b {
+  position: absolute;
+  top: 0;
+  left: calc(var(--r) * 100%);
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.mode-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.mode-avg {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (max-width: 760px) {
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .profile {
+    gap: 24px;
+  }
+
+  .profile-id {
+    margin-top: -40px;
+    padding: 0 16px;
+  }
+
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    font-size: 28px;
+  }
+
+  .profile-text {
+    margin-top: 12px;
+    padding: 0 16px;
+  }
+
+  .profile-bio {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* The edit window becomes a sheet from the bottom edge */
+  .editor {
+    width: 100%;
+    max-height: calc(100svh - 24px);
+    margin: auto 0 0;
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+  }
+
+  .editor[open] {
+    animation-name: sheet-in;
+  }
+
+  .editor-form {
+    max-height: calc(100svh - 24px);
+  }
+
+  .editor-head {
+    padding: 12px 12px 8px 16px;
+  }
+
+  .editor-body {
+    gap: 16px;
+    padding: 0 16px 20px;
+  }
+
+  .editor-foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .editor-foot .btn {
+    flex: 1;
+  }
+
+  .editor-avatar {
+    width: 72px;
+    height: 72px;
+  }
+
+  .profile-stats > div {
+    padding: 12px 16px;
+  }
+
+  .profile-stats dd {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .daily-chart {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    column-gap: 6px;
+    padding: 16px 12px 8px;
+  }
+
+  .daily-bars {
+    gap: 2px;
+    height: 128px;
+  }
+
+  .stat-unit {
+    font-size: 15px;
+  }
+
+  .profile-banner .bn-label {
+    display: none;
+  }
+
+  .game-table-name {
+    width: 112px;
+  }
+
+  .game-table th,
+  .game-table td {
+    padding: 12px 8px;
+  }
+
+  .game-table th:first-child,
+  .game-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .game-table th:last-child,
+  .game-table td:last-child {
+    padding-right: 16px;
+  }
+
+  .game-row-name {
+    gap: 8px;
+  }
+
+  .game-row-plays {
+    padding-left: 0;
+  }
+
+  .header-row {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .account-label {
+    display: none;
+  }
+
+  .account-signin {
+    padding: 0 9px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

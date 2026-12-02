@@ -37,7 +37,8 @@ export default function Sobre() {
       </ul>
       <h2>Seus dados</h2>
       <p>
-        Não há cadastro. Seu histórico e suas sequências ficam salvos só no seu navegador. Veja a{" "}
+        Dá para jogar sem conta: seu histórico fica salvo no seu navegador. Se quiser ver suas estatísticas em
+        outros aparelhos, entre com uma conta e um resumo dos resultados vai junto. Veja a{" "}
         <Link href="/privacidade">política de privacidade</Link>.
       </p>
       <h2>Contato</h2>

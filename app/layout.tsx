@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Archivo, JetBrains_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { ptBR } from "@clerk/localizations";
+import { CloudSync } from "@/components/Account";
 import { Footer, Header } from "@/components/Header";
+import { AUTH_ENABLED } from "@/lib/auth";
+import { clerkAppearance } from "@/lib/clerk-appearance";
 import { ADS, DEFAULT_THEME, THEME_SCRIPT } from "@/lib/config";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -41,6 +46,15 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const page = (
+    <>
+      <Header />
+      <main className="site-main">{children}</main>
+      <Footer />
+      <CloudSync />
+    </>
+  );
+
   return (
     <html
       lang="pt-BR"
@@ -53,9 +67,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <Header />
-        <main className="site-main">{children}</main>
-        <Footer />
+        {/* With cache components, ClerkProvider goes inside <body>. */}
+        {AUTH_ENABLED ? (
+          <ClerkProvider localization={ptBR} appearance={clerkAppearance}>
+            {page}
+          </ClerkProvider>
+        ) : (
+          page
+        )}
         {ADS.client && (
           <Script
             id="adsbygoogle-init"

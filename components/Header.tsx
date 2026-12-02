@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemePicker } from "@/components/ThemePicker";
 import { SiteNav } from "@/components/SiteNav";
+import { AccountButton } from "@/components/Account";
 
 export function Wordmark() {
   return (
@@ -19,6 +20,7 @@ export function Header() {
         </Link>
         <SiteNav />
         <ThemePicker />
+        <AccountButton />
       </div>
     </header>
   );
@@ -33,6 +35,7 @@ export function Footer() {
           <p className="muted small">Desafio novo todo dia à meia-noite, horário de Brasília</p>
         </div>
         <nav className="footer-links" aria-label="Rodapé">
+          <Link href="/perfil">Estatísticas</Link>
           <Link href="/sobre">Sobre</Link>
           <Link href="/privacidade">Privacidade</Link>
         </nav>

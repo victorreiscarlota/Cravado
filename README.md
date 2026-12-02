@@ -45,6 +45,31 @@ Ad slots are already placed: under the home game grid, on every results screen (
 
 Until the client id is set, no ad code loads. In `pnpm dev` the slots show as dashed boxes.
 
+## Accounts and stats (Clerk)
+
+Sign-in is optional and runs on [Clerk](https://clerk.com). It switches on only when
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set; without it the site works as before and the
+stats page (`/perfil`) shows this browser's results.
+
+1. Get keys, either way:
+   - Vercel Marketplace: `vercel integration add clerk` in a linked project, then `vercel env pull`.
+   - Clerk dashboard: create an application at dashboard.clerk.com → API keys.
+2. Put them in `.env.local` (and in Vercel → Settings → Environment Variables):
+   ```env
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
+   CLERK_SECRET_KEY=sk_...
+   ```
+3. Restart `pnpm dev`. An "Entrar" button appears in the header.
+
+Signed-in players keep a compact copy of their stats in their Clerk account
+(`unsafeMetadata.cravado`): all-time totals per game and difficulty, plus daily totals of the
+last 60 days. The full round-by-round history stays in the browser. See `lib/cloud.ts`.
+
+Players edit their profile on `/perfil` ("Editar perfil"). The name and photo use Clerk's own
+fields, so they need **First and last name** enabled under User & authentication in the Clerk
+dashboard. The bio and the cover (one of seven covers drawn from the games) live in
+`unsafeMetadata.perfil`. See `lib/profile.ts` and `components/ProfileEditor.tsx`.
+
 ## Deploy
 
 ```bash

@@ -63,6 +63,11 @@ export function TodayPanel() {
           </dd>
         </div>
       </dl>
+
+      <Link href="/perfil" className="today-link">
+        Ver suas estatísticas
+        <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
+      </Link>
     </aside>
   );
 }

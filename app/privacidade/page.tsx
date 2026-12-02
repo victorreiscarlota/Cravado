@@ -13,13 +13,25 @@ export default function Privacidade() {
   return (
     <article className="wrap narrow prose">
       <h1 className="display">Política de privacidade</h1>
-      <p className="muted">Última atualização: 30 de novembro de 2026.</p>
+      <p className="muted">Última atualização: 1 de dezembro de 2026.</p>
 
       <h2>O que guardamos</h2>
       <p>
-        O Cravado não tem cadastro nem login. Seus resultados, recordes e sequências ficam salvos apenas no
-        armazenamento local do seu navegador (localStorage). Esses dados não são enviados para os nossos
-        servidores e você pode apagá-los a qualquer momento limpando os dados do site no navegador.
+        Você pode jogar sem conta. Nesse caso seus resultados, recordes e sequências ficam salvos apenas no
+        armazenamento local do seu navegador (localStorage) e você pode apagá-los a qualquer momento limpando os
+        dados do site no navegador.
+      </p>
+
+      <h2>Conta (opcional)</h2>
+      <p>
+        Se você decidir entrar, o login é feito pela{" "}
+        <a href="https://clerk.com/legal/privacy" target="_blank" rel="noreferrer">
+          Clerk
+        </a>
+        , que guarda o seu e-mail ou a conta usada para entrar (como Google) e o seu nome e foto, se houver. Junto
+        da conta guardamos a descrição e a capa que você escolher no perfil e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
+        dias, para mostrar suas estatísticas em qualquer aparelho. Você pode excluir a conta a qualquer momento
+        pelo menu da conta, e o resumo é apagado junto.
       </p>
 
       <h2>Publicidade</h2>
@@ -40,9 +52,9 @@ export default function Privacidade() {
       <h2>Seus direitos (LGPD)</h2>
       <p>
         Nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar informações sobre
-        o tratamento de dados, correção ou exclusão. Como não coletamos dados pessoais diretamente, a maior
-        parte desses pedidos se refere aos cookies de publicidade, que podem ser geridos no próprio navegador e
-        nas configurações do Google.
+        o tratamento de dados, correção ou exclusão. Os dados da conta podem ser corrigidos ou excluídos pelo
+        próprio menu da conta; os cookies de publicidade podem ser geridos no navegador e nas configurações do
+        Google. Para qualquer outro pedido, fale com a gente pelo contato abaixo.
       </p>
 
       <h2>Contato</h2>
