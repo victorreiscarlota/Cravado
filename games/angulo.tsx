@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
 import type { Difficulty } from "@/lib/config";
@@ -9,17 +9,39 @@ import { ReadyPrompt, RoundResult, TimerBar } from "./ui";
 
 interface AnguloTarget {
   deg: number;
+  /** Where the pointer is shown: a smaller dial moved off centre, in fractions of the dial's width. */
+  shown: Shown;
+  /** Directions of the scrambled hands that wipe the picture once it goes. */
+  noise: number[];
 }
 
-const SHOW_MS: Record<Difficulty, number> = { facil: 2000, dificil: 900 };
+interface Shown {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+const PARAMS: Record<Difficulty, { showMs: number; half: number; avoid: number }> = {
+  facil: { showMs: 2000, half: 10, avoid: 0 },
+  dificil: { showMs: 900, half: 8, avoid: 8 },
+};
+const MASK_MS = 500;
 const R = 82;
 
 const impl: GameImpl<AnguloTarget> = {
   makeTarget(rng, difficulty) {
-    // Hard mode skips the easy ones: anything within 5° of a multiple of 45°.
+    // Hard mode skips the easy ones: anything near the vertical, the horizontal or a diagonal.
+    const { avoid } = PARAMS[difficulty];
     let deg = rng() * 360;
-    while (difficulty === "dificil" && (deg % 45 < 5 || deg % 45 > 40)) deg = rng() * 360;
-    return { deg };
+    while (deg % 45 < avoid || deg % 45 > 45 - avoid) deg = rng() * 360;
+    // Shown smaller and off centre, so the answer can't be a remembered spot on the screen.
+    // The shrunken dial always stays inside the space of the full one.
+    const scale = 0.55 + rng() * 0.1;
+    const reach = (0.5 - scale / 2) * (0.6 + rng() * 0.4);
+    const turn = rng() * Math.PI * 2;
+    const shown = { x: Math.cos(turn) * reach, y: Math.sin(turn) * reach, scale };
+    const noise = Array.from({ length: 9 }, () => rng() * 360);
+    return { deg, shown, noise };
   },
   Round: AnguloRound,
 };
@@ -40,17 +62,17 @@ const norm = (d: number) => ((d % 360) + 360) % 360;
 type Phase = "ready" | "show" | "mask" | "aim" | "result";
 
 function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<AnguloTarget>) {
-  const showMs = SHOW_MS[difficulty];
+  const { showMs, half } = PARAMS[difficulty];
   const ticks = difficulty === "facil";
   const [phase, setPhase] = useState<Phase>("ready");
   const [guess, setGuess] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
   useAfter(phase === "show", showMs, () => setPhase("mask"));
-  useAfter(phase === "mask", 500, () => setPhase("aim"));
+  useAfter(phase === "mask", MASK_MS, () => setPhase("aim"));
 
   const error = guess === null ? 180 : Math.abs(angleDiff(target.deg, guess));
-  const score = closeness(error, 12);
+  const score = closeness(error, half);
 
   function angleFromPointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -81,7 +103,13 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   if (phase === "show" || phase === "mask") {
     return (
       <div className="memorize">
-        <Dial ticks={ticks}>{phase === "show" && <Hand deg={target.deg} className="hand-target" />}</Dial>
+        <Dial ticks={ticks} shown={target.shown}>
+          {phase === "show" ? (
+            <Hand deg={target.deg} className="hand-target" />
+          ) : (
+            target.noise.map((deg, i) => <Hand key={i} deg={deg} className="hand-noise" />)
+          )}
+        </Dial>
         {phase === "show" ? <TimerBar ms={showMs} /> : <div className="timer-bar ruler" />}
       </div>
     );
@@ -184,6 +212,7 @@ function Dial({
   children,
   small,
   ticks,
+  shown,
   interactive,
   dragging,
   valueText,
@@ -192,6 +221,8 @@ function Dial({
   children?: ReactNode;
   small?: boolean;
   ticks?: boolean;
+  /** Draws the dial smaller and moved, for the look at the pointer. */
+  shown?: Shown;
   interactive?: boolean;
   dragging?: boolean;
   valueText?: string;
@@ -203,8 +234,9 @@ function Dial({
 }) {
   return (
     <svg
-      className={`dial ${small ? "dial-small" : ""} ${interactive ? "is-interactive" : ""} ${dragging ? "is-dragging" : ""}`}
+      className={`dial ${small ? "dial-small" : ""} ${shown ? "is-shown" : ""} ${interactive ? "is-interactive" : ""} ${dragging ? "is-dragging" : ""}`}
       viewBox="-100 -100 200 200"
+      style={shown && ({ "--dx": shown.x, "--dy": shown.y, "--s": shown.scale } as CSSProperties)}
       {...(interactive
         ? { role: "slider", tabIndex: 0, "aria-label": "Direção do ponteiro", "aria-valuetext": valueText }
         : { "aria-hidden": true })}

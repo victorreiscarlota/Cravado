@@ -56,6 +56,7 @@ export const GAMES: GameMeta[] = [
       dificil: "Menos de 1 segundo, mostrador liso e nada de ângulos fáceis",
     },
     about: [
+      "O ponteiro aparece menor e fora do centro, e você responde no mostrador grande. Decorar um ponto da tela não adianta: o que conta é a direção.",
       "Ângulos perto da vertical, da horizontal e das diagonais são fáceis de lembrar, então o modo difícil evita todos eles. O desafio é guardar direções tortas, tipo duas da tarde e um pouquinho.",
       "Use as setas do teclado para ajustes finos de um grau (com Shift, dez graus).",
     ],

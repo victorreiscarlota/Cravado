@@ -19,4 +19,9 @@ export const clerkAppearance = {
     fontFamily: "var(--font-sans), system-ui, sans-serif",
     borderRadius: "10px",
   },
+  options: {
+    // Hides the orange "Development mode" strip on the sign-in box. Purely visual: the Clerk
+    // instance is still a development one (100-user cap) until it moves to a domain of our own.
+    unsafe_disableDevelopmentModeWarnings: true,
+  },
 };

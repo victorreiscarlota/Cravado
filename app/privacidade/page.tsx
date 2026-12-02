@@ -15,7 +15,7 @@ export default function Privacidade() {
     <PageTransition>
       <article className="wrap narrow prose">
         <h1 className="display">Política de privacidade</h1>
-        <p className="muted">Última atualização: 1 de dezembro de 2026.</p>
+        <p className="muted">Última atualização: 2 de dezembro de 2026.</p>
 
         <h2>O que guardamos</h2>
         <p>
@@ -34,6 +34,15 @@ export default function Privacidade() {
           da conta guardamos o que você escolher no perfil (descrição, cidade, capa, cor, jogo favorito e conquista em destaque) e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
           dias, para mostrar suas estatísticas em qualquer aparelho. Você pode excluir a conta a qualquer momento
           pelo menu da conta, e o resumo é apagado junto.
+        </p>
+
+        <h2>Visitas</h2>
+        <p>
+          Contamos visitas e páginas vistas com o{" "}
+          <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noreferrer">
+            Vercel Web Analytics
+          </a>
+          , que não usa cookies e não guarda nada que identifique você.
         </p>
 
         <h2>Publicidade</h2>

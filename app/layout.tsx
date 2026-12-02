@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Analytics } from "@vercel/analytics/next";
 import { ptBR } from "@clerk/localizations";
 import { CloudSync } from "@/components/Account";
 import { Footer, Header } from "@/components/Header";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         ) : (
           page
         )}
+        <Analytics />
         {ADS.client && (
           <Script
             id="adsbygoogle-init"
