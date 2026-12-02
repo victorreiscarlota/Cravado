@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Countdown } from "@/components/Countdown";
 import { GamePreview } from "@/components/GamePreview";
+import { NavLink } from "@/components/NavLink";
 import { StepRuler } from "@/components/Ruler";
 import { DIFFICULTIES } from "@/lib/config";
 import { useToday } from "@/lib/clock";
@@ -48,7 +48,6 @@ export function TodayPanel() {
           </span>
         </div>
         <StepRuler cells={cells} />
-        <span className="small muted">{GAMES.length} jogos, cada um no fácil e no difícil</span>
       </div>
 
       <dl className="today-stats">
@@ -64,10 +63,10 @@ export function TodayPanel() {
         </div>
       </dl>
 
-      <Link href="/perfil" className="today-link">
-        Ver suas estatísticas
+      <NavLink href="/perfil" className="today-link">
+        Estatísticas
         <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
-      </Link>
+      </NavLink>
     </aside>
   );
 }
@@ -104,7 +103,7 @@ function GameCard({
 }) {
   const [liveRef, live] = useLiveOnTouch();
   return (
-    <Link
+    <NavLink
       ref={liveRef}
       href={`/${game.slug}`}
       className={`game-card ${featured ? "is-featured" : ""}`}
@@ -115,7 +114,6 @@ function GameCard({
         <GamePreview slug={game.slug} />
       </span>
       <span className="card-body">
-        {featured && <span className="small muted">Comece por aqui</span>}
         <span className="card-name display">{game.name}</span>
         <span className="card-short">{game.short}</span>
         <span className="card-status">
@@ -134,7 +132,7 @@ function GameCard({
           <ArrowRight className="card-arrow" size={18} strokeWidth={1.5} aria-hidden />
         </span>
       </span>
-    </Link>
+    </NavLink>
   );
 }
 

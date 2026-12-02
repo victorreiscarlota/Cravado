@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/PageTransition";
 import { Profile } from "@/components/Profile";
 
 export const metadata: Metadata = {
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="wrap narrow">
-      <Profile />
-    </div>
+    <PageTransition>
+      <div className="wrap narrow">
+        <Profile />
+      </div>
+    </PageTransition>
   );
 }

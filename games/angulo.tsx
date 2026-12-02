@@ -71,7 +71,7 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   if (phase === "ready") {
     return (
       <ReadyPrompt
-        text={showMs >= 2000 ? "O ponteiro aparece por 2 segundos" : "O ponteiro aparece por menos de 1 segundo"}
+        text={showMs >= 2000 ? "2 segundos para olhar" : "Menos de 1 segundo"}
         action="Mostrar"
         onGo={() => setPhase("show")}
       />
@@ -138,7 +138,7 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
         {guess !== null && <Hand deg={guess} className="hand-guess" />}
       </Dial>
       <p className="small muted center">
-        {guess === null ? "Toque no círculo para posicionar o ponteiro" : "Arraste para ajustar, ou use as setas para ajuste fino"}
+        {guess === null ? "Toque no círculo" : "Arraste para ajustar"}
       </p>
       <div className="actions">
         <button

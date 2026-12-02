@@ -130,19 +130,16 @@ function ProfileLayout({ view, hero, signIn }: { view: ProfileView | null; hero:
 
       {signIn && (
         <aside className="profile-cta">
-          <p>
-            Entre para guardar seus resultados na sua conta e ver as mesmas estatísticas no celular e no computador.
-            O que você já jogou aqui vai junto.
-          </p>
+          <p>Entre para ver seus resultados em qualquer aparelho</p>
           <SignInPrompt />
         </aside>
       )}
 
       {view && view.plays === 0 ? (
         <section className="profile-empty">
-          <p>Nenhum desafio terminado ainda. Jogue um e os números aparecem aqui.</p>
+          <p>Nada por aqui ainda</p>
           <Link href="/" className="btn">
-            Ver os jogos de hoje
+            Jogar
           </Link>
         </section>
       ) : (
@@ -199,13 +196,13 @@ function Stats({ view }: { view: ProfileView }) {
 
       <section className="profile-section">
         <h2>Últimos 30 dias</h2>
-        <p className="small muted">Média dos desafios terminados em cada dia, de 0 a {MAX_SCORE}</p>
+        <p className="small muted">Média por dia</p>
         <DailyChart days={view.daily} />
       </section>
 
       <section className="profile-section">
         <h2>Por jogo</h2>
-        <p className="small muted">Média de pontos em cada modo, e a marca na barra é o seu recorde</p>
+        <p className="small muted">A marca na barra é o seu recorde</p>
         <GameTable view={view} />
       </section>
     </>

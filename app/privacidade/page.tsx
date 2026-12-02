@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/PageTransition";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,56 +12,58 @@ export const metadata: Metadata = {
 // point written for a site that runs Google AdSense and keeps progress in localStorage.
 export default function Privacidade() {
   return (
-    <article className="wrap narrow prose">
-      <h1 className="display">Política de privacidade</h1>
-      <p className="muted">Última atualização: 1 de dezembro de 2026.</p>
+    <PageTransition>
+      <article className="wrap narrow prose">
+        <h1 className="display">Política de privacidade</h1>
+        <p className="muted">Última atualização: 1 de dezembro de 2026.</p>
 
-      <h2>O que guardamos</h2>
-      <p>
-        Você pode jogar sem conta. Nesse caso seus resultados, recordes e sequências ficam salvos apenas no
-        armazenamento local do seu navegador (localStorage) e você pode apagá-los a qualquer momento limpando os
-        dados do site no navegador.
-      </p>
+        <h2>O que guardamos</h2>
+        <p>
+          Você pode jogar sem conta. Nesse caso seus resultados, recordes e sequências ficam salvos apenas no
+          armazenamento local do seu navegador (localStorage) e você pode apagá-los a qualquer momento limpando os
+          dados do site no navegador.
+        </p>
 
-      <h2>Conta (opcional)</h2>
-      <p>
-        Se você decidir entrar, o login é feito pela{" "}
-        <a href="https://clerk.com/legal/privacy" target="_blank" rel="noreferrer">
-          Clerk
-        </a>
-        , que guarda o seu e-mail ou a conta usada para entrar (como Google) e o seu nome e foto, se houver. Junto
-        da conta guardamos a descrição e a capa que você escolher no perfil e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
-        dias, para mostrar suas estatísticas em qualquer aparelho. Você pode excluir a conta a qualquer momento
-        pelo menu da conta, e o resumo é apagado junto.
-      </p>
+        <h2>Conta (opcional)</h2>
+        <p>
+          Se você decidir entrar, o login é feito pela{" "}
+          <a href="https://clerk.com/legal/privacy" target="_blank" rel="noreferrer">
+            Clerk
+          </a>
+          , que guarda o seu e-mail ou a conta usada para entrar (como Google) e o seu nome e foto, se houver. Junto
+          da conta guardamos a descrição e a capa que você escolher no perfil e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
+          dias, para mostrar suas estatísticas em qualquer aparelho. Você pode excluir a conta a qualquer momento
+          pelo menu da conta, e o resumo é apagado junto.
+        </p>
 
-      <h2>Publicidade</h2>
-      <p>
-        O site é mantido com anúncios exibidos pelo Google AdSense. O Google e seus parceiros podem usar cookies
-        e identificadores para exibir anúncios com base em visitas anteriores a este e a outros sites. Você pode
-        desativar a publicidade personalizada nas{" "}
-        <a href="https://adssettings.google.com" target="_blank" rel="noreferrer">
-          configurações de anúncios do Google
-        </a>{" "}
-        e saber mais em{" "}
-        <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noreferrer">
-          como o Google usa dados em publicidade
-        </a>
-        .
-      </p>
+        <h2>Publicidade</h2>
+        <p>
+          O site é mantido com anúncios exibidos pelo Google AdSense. O Google e seus parceiros podem usar cookies
+          e identificadores para exibir anúncios com base em visitas anteriores a este e a outros sites. Você pode
+          desativar a publicidade personalizada nas{" "}
+          <a href="https://adssettings.google.com" target="_blank" rel="noreferrer">
+            configurações de anúncios do Google
+          </a>{" "}
+          e saber mais em{" "}
+          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noreferrer">
+            como o Google usa dados em publicidade
+          </a>
+          .
+        </p>
 
-      <h2>Seus direitos (LGPD)</h2>
-      <p>
-        Nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar informações sobre
-        o tratamento de dados, correção ou exclusão. Os dados da conta podem ser corrigidos ou excluídos pelo
-        próprio menu da conta; os cookies de publicidade podem ser geridos no navegador e nas configurações do
-        Google. Para qualquer outro pedido, fale com a gente pelo contato abaixo.
-      </p>
+        <h2>Seus direitos (LGPD)</h2>
+        <p>
+          Nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar informações sobre
+          o tratamento de dados, correção ou exclusão. Os dados da conta podem ser corrigidos ou excluídos pelo
+          próprio menu da conta; os cookies de publicidade podem ser geridos no navegador e nas configurações do
+          Google. Para qualquer outro pedido, fale com a gente pelo contato abaixo.
+        </p>
 
-      <h2>Contato</h2>
-      <p>
-        Dúvidas sobre privacidade: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
-      </p>
-    </article>
+        <h2>Contato</h2>
+        <p>
+          Dúvidas sobre privacidade: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+        </p>
+      </article>
+    </PageTransition>
   );
 }

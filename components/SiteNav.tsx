@@ -1,34 +1,44 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Menu, X } from "lucide-react";
 import { GAMES } from "@/lib/games";
 import { GameGlyph } from "@/components/GameGlyph";
-import { useDismiss } from "@/components/hooks";
+import { NavLink } from "@/components/NavLink";
+import { useDismiss, usePresence } from "@/components/hooks";
+
+/** How long the menu takes to animate out; matches menu-out in globals.css. */
+const MENU_EXIT_MS = 180;
 
 /** Game links: inline on wide screens, one menu button on phones. */
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Picking a game closes the menu at once: the page slide that follows is the animation.
+  const [leaving, setLeaving] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const menu = usePresence(open, MENU_EXIT_MS);
   useDismiss(open, () => setOpen(false), root);
 
-  const links = GAMES.map((g) => {
+  const links = GAMES.map((g, i) => {
     const current = pathname === `/${g.slug}`;
     return (
-      <Link
+      <NavLink
         key={g.slug}
         href={`/${g.slug}`}
         className="nav-link"
         data-game={g.slug}
+        style={{ "--n": i } as CSSProperties}
         aria-current={current ? "page" : undefined}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          setLeaving(true);
+          setOpen(false);
+        }}
       >
         <GameGlyph slug={g.slug} size={18} className="nav-glyph" />
         {g.name}
-      </Link>
+      </NavLink>
     );
   });
 
@@ -42,13 +52,19 @@ export function SiteNav() {
         className="icon-button nav-toggle"
         aria-expanded={open}
         aria-controls="nav-menu"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setLeaving(false);
+          setOpen((o) => !o);
+        }}
       >
-        {open ? <X size={18} strokeWidth={1.5} aria-hidden /> : <Menu size={18} strokeWidth={1.5} aria-hidden />}
+        <span className="toggle-icon" aria-hidden>
+          <Menu size={18} strokeWidth={1.5} />
+          <X size={18} strokeWidth={1.5} />
+        </span>
         <span>Jogos</span>
       </button>
-      {open && (
-        <nav id="nav-menu" className="popover nav-menu" aria-label="Jogos">
+      {menu.mounted && !(leaving && !open) && (
+        <nav id="nav-menu" className="popover nav-menu" data-state={menu.state} aria-label="Jogos">
           {links}
         </nav>
       )}

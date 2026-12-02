@@ -89,7 +89,7 @@ function CorRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<C
 
   if (phase === "ready") {
     return (
-      <ReadyPrompt text={`A cor fica na tela por ${showMs / 1000} segundos`} action="Ver a cor" onGo={() => setPhase("show")} />
+      <ReadyPrompt text={`${showMs / 1000} segundos para olhar`} action="Ver a cor" onGo={() => setPhase("show")} />
     );
   }
 

@@ -7,14 +7,13 @@ export type GameSlug = "tom" | "cor" | "angulo" | "quantos" | "ritmo" | "tempo";
 export interface GameMeta {
   slug: GameSlug;
   name: string;
-  /** One line for cards. */
+  /** One short line, under the name on cards and on the game page. */
   short: string;
   /** Page title tail used in <title>. */
   seoTitle: string;
-  howTo: string[];
   /** What changes between easy and hard, one line each. */
   modes: Record<Difficulty, string>;
-  /** Paragraphs under the game: real content for readers, search and AdSense review. */
+  /** Paragraphs behind "Sobre o …" under the game, folded by default: content for curious readers, search and AdSense review. */
   about: string[];
 }
 
@@ -22,13 +21,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "tom",
     name: "Tom",
-    short: "Escute um tom e encontre a mesma nota de memória",
+    short: "Ouça um tom e encontre ele de novo",
     seoTitle: "Tom: teste seu ouvido para notas",
-    howTo: [
-      "Ouça o tom com atenção",
-      "Segure a onda e arraste: para a direita fica mais agudo, para a esquerda mais grave",
-      "Solte, segure de novo e ajuste até cravar, depois confirme",
-    ],
     modes: {
       facil: "Tom mais longo, notas centrais e uma chance de ouvir de novo",
       dificil: "Tom curto, faixa de notas bem maior e nenhuma repetição",
@@ -41,13 +35,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "cor",
     name: "Cor",
-    short: "Veja uma cor por alguns segundos e recrie de cabeça",
+    short: "Veja uma cor e recrie de memória",
     seoTitle: "Cor: teste sua memória para cores",
-    howTo: [
-      "A cor aparece por alguns segundos",
-      "Ajuste os controles até chegar nela",
-      "A pontuação usa a diferença que o olho percebe entre as duas cores",
-    ],
     modes: {
       facil: "4 segundos para olhar e a saturação já vem certa, então você ajusta só matiz e luz",
       dificil: "2 segundos para olhar e os três controles soltos",
@@ -60,13 +49,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "angulo",
     name: "Ângulo",
-    short: "Um ponteiro aparece por um instante e você o coloca de volta",
+    short: "Veja um ponteiro e aponte igual",
     seoTitle: "Ângulo: teste sua noção de direção",
-    howTo: [
-      "O ponteiro aparece por um instante",
-      "Toque ou arraste no círculo para apontar na mesma direção",
-      "Cada grau de erro custa pontos",
-    ],
     modes: {
       facil: "2 segundos para olhar, com as marcas de um relógio no mostrador",
       dificil: "Menos de 1 segundo, mostrador liso e nada de ângulos fáceis",
@@ -79,13 +63,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "quantos",
     name: "Quantos",
-    short: "Pontos piscam na tela. Quantos eram?",
+    short: "Pontos piscam. Quantos eram?",
     seoTitle: "Quantos: teste sua estimativa",
-    howTo: [
-      "Os pontos aparecem por um instante",
-      "Não dá tempo de contar, então estime",
-      "Errar por 10% ainda vale bastante, errar pela metade quase nada",
-    ],
     modes: {
       facil: "Até 80 pontos, quase 2 segundos na tela",
       dificil: "Até 400 pontos, menos de 1 segundo na tela",
@@ -98,13 +77,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "ritmo",
     name: "Ritmo",
-    short: "Ouça uma frase curta de notas e toque ela de volta",
+    short: "Ouça um ritmo e toque de volta",
     seoTitle: "Ritmo: teste sua memória rítmica",
-    howTo: [
-      "Ouça a contagem e a frase de notas",
-      "Toque de volta no mesmo ritmo, cada toque solta a próxima nota",
-      "Quanto mais perto do tempo certo de cada nota, mais pontos",
-    ],
     modes: {
       facil: "4 notas, uma chance de ouvir de novo e só a forma do ritmo conta",
       dificil: "6 notas em tempos quebrados, com andamento e forma contando ao milissegundo",
@@ -117,13 +91,8 @@ export const GAMES: GameMeta[] = [
   {
     slug: "tempo",
     name: "Tempo",
-    short: "Sinta quanto dura um som e segure pelo mesmo tempo",
+    short: "Sinta quanto dura e segure igual",
     seoTitle: "Tempo: teste seu relógio interno",
-    howTo: [
-      "Uma duração toca, sem nenhum relógio na tela",
-      "Segure o botão pelo mesmo tempo e solte",
-      "Quanto mais perto da duração certa, mais pontos",
-    ],
     modes: {
       facil: "De 1 a 4 segundos, com som contínuo e uma chance de ouvir de novo",
       dificil: "De meio segundo a 9 segundos, marcados só por duas batidas, e você segura em silêncio",

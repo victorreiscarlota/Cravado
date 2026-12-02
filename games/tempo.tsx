@@ -162,8 +162,8 @@ function TempoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps
     const text =
       phase === "ready"
         ? params.filled
-          ? "Um som contínuo vai tocar. Guarde quanto ele dura"
-          : "Duas batidas marcam o começo e o fim. Guarde o espaço entre elas"
+          ? "Guarde quanto o som dura"
+          : "Guarde o espaço entre as batidas"
         : phase === "listening"
           ? "Escute…"
           : "Agora é sua vez";

@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { ArrowRight, Headphones } from "lucide-react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
 import { CountUp } from "@/components/CountUp";
+import { GamePreview } from "@/components/GamePreview";
+import { NavLink } from "@/components/NavLink";
 import { ResultScale, StepRuler } from "@/components/Ruler";
 import { DIFFICULTIES, difficultyLabel, MAX_SCORE, ROUNDS, type Difficulty } from "@/lib/config";
 import { useToday } from "@/lib/clock";
-import { dailyRng, formatLongDate, mulberry32, puzzleNumber, type Rng } from "@/lib/daily";
+import { dailyRng, mulberry32, puzzleNumber, type Rng } from "@/lib/daily";
 import { fmt1, plural, sum, tier, verdict } from "@/lib/format";
 import { GAMES, getGame, type GameMeta, type GameSlug } from "@/lib/games";
 import { shareResult, shareText } from "@/lib/share";
@@ -181,18 +182,18 @@ export function GameShell<T>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T>
       <DifficultySwitch value={difficulty} onChange={chooseDifficulty} store={store} slug={slug} today={today} />
       {shown ? (
         <ResultPanel
+          key={`result-${difficulty}`}
           meta={meta}
           result={shown}
           store={store}
           today={today}
-          replay={!finished}
           onPractice={startPractice}
           onSwitch={chooseDifficulty}
         />
       ) : (
         <Intro
+          key={`intro-${difficulty}`}
           meta={meta}
-          difficulty={difficulty}
           today={today}
           partial={entry?.rounds.length ?? 0}
           onDaily={startDaily}
@@ -217,7 +218,14 @@ function DifficultySwitch({
   today: string | null;
 }) {
   return (
-    <div className="difficulty" role="radiogroup" aria-label="Dificuldade">
+    <div
+      className="difficulty"
+      role="radiogroup"
+      aria-label="Dificuldade"
+      style={{ "--active": DIFFICULTIES.findIndex((d) => d.id === value) } as CSSProperties}
+    >
+      {/* One thumb that slides between the options, instead of each option lighting up */}
+      <span className="difficulty-thumb" aria-hidden />
       {DIFFICULTIES.map((d) => {
         const done = dailyEntry(store, slug, d.id, today)?.done;
         return (
@@ -240,14 +248,12 @@ function DifficultySwitch({
 
 function Intro({
   meta,
-  difficulty,
   today,
   partial,
   onDaily,
   onPractice,
 }: {
   meta: GameMeta;
-  difficulty: Difficulty;
   today: string | null;
   partial: number;
   onDaily: () => void;
@@ -255,36 +261,37 @@ function Intro({
 }) {
   return (
     <section className="stage intro">
-      <p className="eyebrow">
-        {today ? (
-          <>
-            Desafio #{puzzleNumber(today)} · {formatLongDate(today)}
-          </>
-        ) : (
-          "Desafio de hoje"
-        )}
-      </p>
-      <ol className="howto">
-        {meta.howTo.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ol>
-      <p className="mode-note">
-        <strong>{difficultyLabel(difficulty)}:</strong> {meta.modes[difficulty]}
-      </p>
+      <IntroArt slug={meta.slug} />
+      <p className="eyebrow">{today ? `Desafio #${puzzleNumber(today)}` : "Desafio de hoje"}</p>
       <div className="actions">
         <button type="button" className="btn btn-game" disabled={!today} onClick={onDaily}>
-          {partial ? `Continuar na rodada ${partial + 1} de ${ROUNDS}` : "Jogar o desafio do dia"}
+          {partial ? `Continuar · rodada ${partial + 1}/${ROUNDS}` : "Jogar"}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onPractice}>
-          Modo treino
+          Treinar
         </button>
       </div>
-      <p className="small muted intro-note">
-        {AUDIO_GAMES.includes(meta.slug) ? "Aumente o volume ou use fones. " : ""}Cada dificuldade tem o seu desafio do
-        dia, igual para todo mundo, com uma tentativa. O treino é infinito.
-      </p>
+      {AUDIO_GAMES.includes(meta.slug) && (
+        <p className="small muted intro-note">
+          <Headphones size={16} strokeWidth={1.5} aria-hidden />
+          Use fones ou aumente o volume
+        </p>
+      )}
     </section>
+  );
+}
+
+/** The game's card illustration, playing once shortly after the page opens. */
+function IntroArt({ slug }: { slug: GameSlug }) {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLive(true), 350);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="intro-art" data-game={slug} data-live={live || undefined} aria-hidden>
+      <GamePreview slug={slug} />
+    </div>
   );
 }
 
@@ -293,7 +300,6 @@ function ResultPanel({
   result,
   store,
   today,
-  replay,
   onPractice,
   onSwitch,
 }: {
@@ -301,7 +307,6 @@ function ResultPanel({
   result: Finished;
   store: Store | null;
   today: string | null;
-  replay: boolean;
   onPractice: () => void;
   onSwitch: (d: Difficulty) => void;
 }) {
@@ -324,7 +329,6 @@ function ResultPanel({
       <section className="stage result">
         <p className="eyebrow">
           {daily ? `Desafio #${puzzleNumber(result.day)}` : "Treino"} · {difficultyLabel(result.difficulty)}
-          {replay && " · você já jogou hoje"}
         </p>
         <p className="score-big">
           <span className="num">
@@ -349,7 +353,7 @@ function ResultPanel({
         </div>
         {otherPending && (
           <button type="button" className="link-button small" onClick={onPractice}>
-            ou treinar no {difficultyLabel(result.difficulty).toLowerCase()}
+            ou treinar
           </button>
         )}
 
@@ -361,18 +365,18 @@ function ResultPanel({
                 <dd className="num">{plural(streak, "dia", "dias")}</dd>
               </div>
               <div>
-                <dt>Recorde ({difficultyLabel(result.difficulty).toLowerCase()})</dt>
+                <dt>Recorde</dt>
                 <dd className="num">{fmt1(best)}</dd>
               </div>
             </>
           ) : (
             <div>
-              <dt>Recorde no treino</dt>
+              <dt>Recorde</dt>
               <dd className="num">{fmt1(practiceBest)}</dd>
             </div>
           )}
           <div>
-            <dt>Próximo desafio</dt>
+            <dt>Próximo</dt>
             <dd>
               <Countdown />
             </dd>
@@ -380,16 +384,16 @@ function ResultPanel({
         </dl>
 
         {nextUp ? (
-          <Link href={`/${nextUp.slug}`} className="next-game" data-game={nextUp.slug}>
-            <span className="small muted next-game-label">Ainda falta hoje no {difficultyLabel(result.difficulty).toLowerCase()}</span>
+          <NavLink href={`/${nextUp.slug}`} className="next-game" data-game={nextUp.slug}>
+            <span className="small muted next-game-label">Próximo jogo</span>
             <span className="next-game-name">
               <span className="nav-dot" aria-hidden />
               {nextUp.name}
             </span>
             <ArrowRight className="next-game-arrow" size={18} strokeWidth={1.5} aria-hidden />
-          </Link>
+          </NavLink>
         ) : (
-          daily && <p className="small muted">Você jogou todos os desafios desta dificuldade hoje. Volte amanhã.</p>
+          daily && <p className="small muted">Tudo feito por hoje</p>
         )}
       </section>
       <AdSlot slot="result" />

@@ -1,9 +1,10 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { GameGlyph } from "@/components/GameGlyph";
+import { NavLink } from "@/components/NavLink";
+import { PageTransition } from "@/components/PageTransition";
 import { GAMES, getGame, type GameSlug } from "@/lib/games";
 
 /** Card copy has no final period; meta descriptions read as full sentences. */
@@ -19,12 +20,13 @@ export function gameMetadata(slug: GameSlug): Metadata {
   };
 }
 
-/** Server-rendered frame around each game: title, the interactive shell, and the text below it. */
+/** Server-rendered frame around each game: the title, the interactive shell, then the folded "about" and the other games. */
 export function GamePage({ slug, children }: { slug: GameSlug; children: ReactNode }) {
   const game = getGame(slug);
   const others = GAMES.filter((g) => g.slug !== slug);
 
   return (
+    <PageTransition>
     <div className="game-page" data-game={slug}>
       <div className="wrap narrow">
         <header className="game-title">
@@ -37,33 +39,33 @@ export function GamePage({ slug, children }: { slug: GameSlug; children: ReactNo
 
         {children}
 
-        <section className="about">
-          <h2>Sobre o {game.name}</h2>
+        <details className="about">
+          <summary>
+            Sobre o {game.name}
+            <ChevronDown size={18} strokeWidth={1.5} aria-hidden />
+          </summary>
           {game.about.map((p) => (
             <p key={p}>{p}</p>
           ))}
-        </section>
+        </details>
 
         <AdSlot slot="game" />
 
         <section className="more">
-          <h2>Outros jogos de hoje</h2>
+          <h2>Outros jogos</h2>
           <ul className="more-list">
             {others.map((g) => (
               <li key={g.slug}>
-                <Link href={`/${g.slug}`} className="more-link" data-game={g.slug}>
+                <NavLink href={`/${g.slug}`} className="more-link" data-game={g.slug}>
                   <GameGlyph slug={g.slug} size={24} />
-                  <span className="more-text">
-                    <span className="more-name">{g.name}</span>
-                    <span className="small muted">{g.short}</span>
-                  </span>
-                  <ArrowRight className="more-arrow" size={18} strokeWidth={1.5} aria-hidden />
-                </Link>
+                  <span className="more-name">{g.name}</span>
+                </NavLink>
               </li>
             ))}
           </ul>
         </section>
       </div>
     </div>
+    </PageTransition>
   );
 }

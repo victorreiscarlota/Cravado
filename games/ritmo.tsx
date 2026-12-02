@@ -148,7 +148,7 @@ function RitmoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps
       <div className="ready">
         <Pulse active={false} label="" />
         <p className="ready-text">
-          Uma contagem de 4 e depois {n} notas. {params.replays ? "Você pode ouvir de novo uma vez." : "Toca uma vez só."}
+          {n} notas depois da contagem. {params.replays ? "Dá para ouvir de novo" : "Toca uma vez só"}
         </p>
         <button type="button" className="btn btn-game btn-lg" onClick={listen}>
           Ouvir a frase

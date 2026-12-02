@@ -39,10 +39,13 @@ export const THEMES: { id: ThemeId; label: string; swatch: [string, string, stri
 export const DEFAULT_THEME: ThemeId = "claro";
 export const THEME_STORAGE_KEY = "cravado:theme";
 
-/** Runs in <head> before first paint so a saved theme never flashes the default. */
+/**
+ * Runs before first paint: applies the saved theme, and adds an empty touch listener,
+ * without which iOS Safari never shows :active press states.
+ */
 export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+)});if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}document.addEventListener("touchstart",function(){},{passive:true})})()`;
 
 // ---------- Ads ----------
 

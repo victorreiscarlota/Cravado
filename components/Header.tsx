@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { ThemePicker } from "@/components/ThemePicker";
-import { SiteNav } from "@/components/SiteNav";
 import { AccountButton } from "@/components/Account";
+import { NavLink } from "@/components/NavLink";
+import { SiteNav } from "@/components/SiteNav";
+import { ThemePicker } from "@/components/ThemePicker";
 
 export function Wordmark() {
   return (
@@ -13,11 +13,12 @@ export function Wordmark() {
 
 export function Header() {
   return (
-    <header className="site-header">
+    // Named for view transitions: the header holds still while pages slide under it
+    <header className="site-header" style={{ viewTransitionName: "site-header" }}>
       <div className="wrap header-row">
-        <Link href="/" className="home-link" aria-label="Cravado, página inicial">
+        <NavLink href="/" className="home-link" aria-label="Cravado, página inicial">
           <Wordmark />
-        </Link>
+        </NavLink>
         <SiteNav />
         <ThemePicker />
         <AccountButton />
@@ -32,12 +33,12 @@ export function Footer() {
       <div className="wrap footer-row">
         <div>
           <Wordmark />
-          <p className="muted small">Desafio novo todo dia à meia-noite, horário de Brasília</p>
+          <p className="muted small">Desafio novo à meia-noite</p>
         </div>
         <nav className="footer-links" aria-label="Rodapé">
-          <Link href="/perfil">Estatísticas</Link>
-          <Link href="/sobre">Sobre</Link>
-          <Link href="/privacidade">Privacidade</Link>
+          <NavLink href="/perfil">Estatísticas</NavLink>
+          <NavLink href="/sobre">Sobre</NavLink>
+          <NavLink href="/privacidade">Privacidade</NavLink>
         </nav>
       </div>
     </footer>

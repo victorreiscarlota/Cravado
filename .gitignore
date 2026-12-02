@@ -43,3 +43,6 @@ next-env.d.ts
 
 # clerk (keyless development keys)
 /.clerk/
+
+# vercel (local project link)
+.vercel

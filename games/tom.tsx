@@ -150,8 +150,8 @@ function TomRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<T
     const text =
       phase === "ready"
         ? params.replays
-          ? "O tom toca agora e você pode ouvir de novo uma vez"
-          : "O tom toca uma única vez"
+          ? "Dá para ouvir de novo uma vez"
+          : "Toca uma vez só"
         : phase === "listening"
           ? "Escutando…"
           : "Guarde na memória";

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useDismiss } from "@/components/hooks";
-import { THEMES } from "@/lib/config";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { useDismiss, usePresence } from "@/components/hooks";
+import { THEMES, type ThemeId } from "@/lib/config";
 import { setTheme, syncThemeColor, useTheme } from "@/lib/theme";
+
+/** How long the menu takes to animate out; matches menu-out in globals.css. */
+const MENU_EXIT_MS = 180;
 
 function Swatch({ colors }: { colors: [string, string, string] }) {
   const [bg, fg, accent] = colors;
@@ -15,10 +19,36 @@ function Swatch({ colors }: { colors: [string, string, string] }) {
   );
 }
 
+/**
+ * Switches the theme with the new colours spreading in a circle from where the
+ * option was pressed. Falls back to an instant switch where the browser has no
+ * view transitions or the player prefers less motion.
+ */
+function switchTheme(id: ThemeId, e: MouseEvent<HTMLElement>, apply: () => void) {
+  const doc = document as Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } };
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    apply();
+    return;
+  }
+  const box = e.currentTarget.getBoundingClientRect();
+  // Keyboard presses have no pointer position: start from the option's centre.
+  const x = e.clientX || box.left + box.width / 2;
+  const y = e.clientY || box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const html = document.documentElement;
+  html.style.setProperty("--reveal-x", `${x}px`);
+  html.style.setProperty("--reveal-y", `${y}px`);
+  html.style.setProperty("--reveal-r", `${radius}px`);
+  html.classList.add("theme-switching");
+  const transition = doc.startViewTransition(() => flushSync(apply));
+  transition.finished.finally(() => html.classList.remove("theme-switching"));
+}
+
 export function ThemePicker() {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const menu = usePresence(open, MENU_EXIT_MS);
   const current = THEMES.find((t) => t.id === theme) ?? THEMES[0];
 
   useDismiss(open, () => setOpen(false), root);
@@ -37,18 +67,21 @@ export function ThemePicker() {
         <Swatch colors={current.swatch} />
         <span className="theme-button-label">Tema</span>
       </button>
-      {open && (
-        <ul className="popover theme-menu" role="listbox" aria-label="Escolha o tema">
-          {THEMES.map((t) => (
-            <li key={t.id}>
+      {menu.mounted && (
+        <ul className="popover theme-menu" role="listbox" aria-label="Escolha o tema" data-state={menu.state}>
+          {THEMES.map((t, i) => (
+            <li key={t.id} style={{ "--n": i } as CSSProperties}>
               <button
                 type="button"
                 role="option"
                 aria-selected={t.id === theme}
                 className={`theme-option ${t.id === theme ? "is-active" : ""}`}
-                onClick={() => {
-                  setTheme(t.id);
-                  setOpen(false);
+                onClick={(e) => {
+                  if (t.id === theme) return setOpen(false);
+                  switchTheme(t.id, e, () => {
+                    setTheme(t.id);
+                    setOpen(false);
+                  });
                 }}
               >
                 <Swatch colors={t.swatch} />

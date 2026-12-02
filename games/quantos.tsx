@@ -69,7 +69,7 @@ function QuantosRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   if (phase === "ready") {
     return (
       <ReadyPrompt
-        text={showMs > 1000 ? "Os pontos aparecem por quase 2 segundos" : "Os pontos piscam por menos de 1 segundo"}
+        text={showMs > 1000 ? "Quase 2 segundos" : "Menos de 1 segundo"}
         action="Mostrar"
         onGo={() => setPhase("show")}
       />

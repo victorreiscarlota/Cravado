@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 /** Runs `fn` once, `ms` after `active` becomes true. Cancels if it turns false or the component unmounts. */
 export function useAfter(active: boolean, ms: number, fn: () => void) {
@@ -28,4 +28,24 @@ export function useDismiss(open: boolean, close: () => void, root: { current: HT
       document.removeEventListener("keydown", onKey);
     };
   }, [open, root]);
+}
+
+/**
+ * Keeps something on screen while it animates out. Returns whether to render it and
+ * its state for CSS: "open", or "closing" for `exitMs` after `open` turns false.
+ */
+export function usePresence(open: boolean, exitMs: number) {
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [closing, setClosing] = useState(false);
+  // Adjust state while rendering when `open` flips, as React recommends, rather than in an effect.
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setClosing(!open);
+  }
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(() => setClosing(false), exitMs);
+    return () => clearTimeout(t);
+  }, [closing, exitMs]);
+  return { mounted: open || closing, state: open ? ("open" as const) : ("closing" as const) };
 }

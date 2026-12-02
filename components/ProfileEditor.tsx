@@ -2,7 +2,7 @@
 
 import type { useUser } from "@clerk/nextjs";
 import { Camera, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import {
@@ -19,6 +19,12 @@ import {
 } from "@/lib/profile";
 
 export type ClerkUser = NonNullable<ReturnType<typeof useUser>["user"]>;
+
+/** How long the window takes to animate out; matches editor-out and sheet-out in globals.css. */
+const EXIT_MS = 220;
+/** On phones, a pull down past this distance (or a quick flick) dismisses the sheet. */
+const DISMISS_PX = 120;
+const DISMISS_SPEED = 0.5;
 
 type Photo = { kind: "keep" } | { kind: "new"; blob: Blob; url: string } | { kind: "remove" };
 
@@ -56,7 +62,9 @@ export function ProfileEditor({ user, onClose }: { user: ClerkUser; onClose: () 
   const [banner, setBanner] = useState<BannerId>(saved.banner);
   const [photo, setPhoto] = useState<Photo>({ kind: "keep" });
   const [saving, setSaving] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -68,9 +76,44 @@ export function ProfileEditor({ user, onClose }: { user: ClerkUser; onClose: () 
     return () => URL.revokeObjectURL(photo.url);
   }, [photo]);
 
-  const close = () => {
-    if (!saving) onClose();
+  /** Plays the exit animation, then unmounts. */
+  const dismiss = () => {
+    setClosing(true);
+    setTimeout(onClose, EXIT_MS);
   };
+
+  const close = () => {
+    if (!saving && !closing) dismiss();
+  };
+
+  // Phones: drag the top of the sheet down to dismiss it, like a native sheet.
+  function dragStart(e: PointerEvent<HTMLElement>) {
+    if (saving || closing || !window.matchMedia("(max-width: 560px)").matches) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    drag.current = { y: e.clientY, t: e.timeStamp, dy: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dialogRef.current?.classList.add("is-dragging");
+  }
+
+  function dragMove(e: PointerEvent<HTMLElement>) {
+    const d = drag.current;
+    if (!d) return;
+    // Pulling up barely moves, pulling down follows the finger.
+    const raw = e.clientY - d.y;
+    d.dy = raw > 0 ? raw : raw / 8;
+    dialogRef.current?.style.setProperty("--drag", `${d.dy}px`);
+  }
+
+  function dragEnd(e: PointerEvent<HTMLElement>) {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const el = dialogRef.current;
+    el?.classList.remove("is-dragging");
+    const speed = d.dy / Math.max(1, e.timeStamp - d.t);
+    if (d.dy > DISMISS_PX || speed > DISMISS_SPEED) close();
+    else el?.style.setProperty("--drag", "0px");
+  }
 
   const photoSrc = photo.kind === "new" ? photo.url : photo.kind === "remove" ? null : user.hasImage ? user.imageUrl : null;
 
@@ -106,7 +149,7 @@ export function ProfileEditor({ user, onClose }: { user: ClerkUser; onClose: () 
         await user.updateMetadata({ unsafeMetadata: { perfil: { bio: nextBio, banner } } });
       }
       await user.reload();
-      onClose();
+      dismiss();
     } catch {
       setSaving(false);
       setError(
@@ -120,7 +163,7 @@ export function ProfileEditor({ user, onClose }: { user: ClerkUser; onClose: () 
   return (
     <dialog
       ref={dialogRef}
-      className="editor"
+      className={`editor ${closing ? "is-closing" : ""}`}
       aria-labelledby={`${id}-title`}
       onCancel={(e) => {
         e.preventDefault();
@@ -134,7 +177,14 @@ export function ProfileEditor({ user, onClose }: { user: ClerkUser; onClose: () 
       }}
     >
       <form className="editor-form" onSubmit={save}>
-        <header className="editor-head">
+        <header
+          className="editor-head"
+          onPointerDown={dragStart}
+          onPointerMove={dragMove}
+          onPointerUp={dragEnd}
+          onPointerCancel={dragEnd}
+        >
+          <span className="editor-grip" aria-hidden />
           <h2 id={`${id}-title`}>Editar perfil</h2>
           <button type="button" className="icon-button editor-close" onClick={close} aria-label="Fechar">
             <X size={18} strokeWidth={1.5} aria-hidden />
