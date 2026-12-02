@@ -35,6 +35,8 @@ export interface CloudStats {
   recent: Partial<Record<ComboKey, string>>;
   /** Longest streak seen, in days. */
   bestStreak: number;
+  /** Whether any round, on any device, ever scored a perfect 10. Once true, stays true. */
+  ace?: boolean;
 }
 
 export const COMBOS: ComboKey[] = GAMES.flatMap((g) => DIFFICULTIES.map((d) => `${g.slug}.${d.id}` as ComboKey));
@@ -72,7 +74,21 @@ export function readCloud(metadata: Record<string, unknown> | undefined | null):
     totals: raw.totals ?? {},
     recent: raw.recent ?? {},
     bestStreak: typeof raw.bestStreak === "number" ? raw.bestStreak : 0,
+    ...(raw.ace === true ? { ace: true } : {}),
   };
+}
+
+/** A perfect round in this browser: 10 points, the most a round can give. */
+function localAce(store: Store | null): boolean {
+  if (!store) return false;
+  for (const byDifficulty of Object.values(store.daily)) {
+    for (const byDay of Object.values(byDifficulty ?? {})) {
+      for (const entry of Object.values(byDay ?? {})) {
+        if (entry.rounds.some((r) => r >= 10)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** Finished daily totals in this browser, in tenths, by combo and day. */
@@ -134,7 +150,14 @@ export function mergeStats(cloud: CloudStats | null, store: Store | null, today:
     if (kept.size) recent[combo] = formatRecent(kept);
   }
 
-  return { v: 1, totals, recent, bestStreak: Math.max(cloud?.bestStreak ?? 0, longestRun(playedDays)) };
+  const ace = cloud?.ace === true || localAce(store);
+  return {
+    v: 1,
+    totals,
+    recent,
+    bestStreak: Math.max(cloud?.bestStreak ?? 0, longestRun(playedDays)),
+    ...(ace ? { ace: true } : {}),
+  };
 }
 
 /** JSON with object keys sorted, so two copies compare equal whatever order the server returns keys in. */
@@ -164,6 +187,8 @@ export interface ProfileView {
   streak: number;
   bestStreak: number;
   daysPlayed: number;
+  /** Most challenges finished on a single day, within the recent history. */
+  busiestDay: number;
   byCombo: Record<ComboKey, ComboView>;
   /** Oldest first: the last `days` days, with the average total of the challenges finished that day. */
   daily: { key: string; count: number; average: number | null }[];
@@ -206,6 +231,7 @@ export function profileView(stats: CloudStats, today: string, days = 30): Profil
     streak,
     bestStreak: Math.max(stats.bestStreak, streak),
     daysPlayed: perDay.size,
+    busiestDay: Math.max(0, ...[...perDay.values()].map((d) => d.count)),
     byCombo,
     daily,
   };

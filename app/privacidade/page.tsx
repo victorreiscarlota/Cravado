@@ -31,7 +31,7 @@ export default function Privacidade() {
             Clerk
           </a>
           , que guarda o seu e-mail ou a conta usada para entrar (como Google) e o seu nome e foto, se houver. Junto
-          da conta guardamos a descrição e a capa que você escolher no perfil e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
+          da conta guardamos o que você escolher no perfil (descrição, cidade, capa, cor, jogo favorito e conquista em destaque) e um resumo dos seus resultados: totais por jogo e as pontuações diárias dos últimos 60
           dias, para mostrar suas estatísticas em qualquer aparelho. Você pode excluir a conta a qualquer momento
           pelo menu da conta, e o resumo é apagado junto.
         </p>

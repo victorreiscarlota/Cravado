@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import { Pencil } from "lucide-react";
+import { CalendarDays, MapPin, Pencil } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { SignInPrompt } from "@/components/Account";
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
+import { MedalIcon, Medals } from "@/components/Medals";
+import { NavLink } from "@/components/NavLink";
 import { ProfileEditor, type ClerkUser } from "@/components/ProfileEditor";
+import { achievements, type Achievement } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
 import { useToday } from "@/lib/clock";
-import { mergeStats, profileView, readCloud, type ComboKey, type ProfileView } from "@/lib/cloud";
+import { mergeStats, profileView, readCloud, type CloudStats, type ComboKey, type ProfileView } from "@/lib/cloud";
 import { DIFFICULTIES, MAX_SCORE } from "@/lib/config";
 import { fmt0, fmt1, plural } from "@/lib/format";
-import { GAMES } from "@/lib/games";
-import { DEFAULT_PROFILE, readProfile, type BannerId } from "@/lib/profile";
+import { GAMES, getGame } from "@/lib/games";
+import { DEFAULT_PROFILE, readProfile, tintColor, type ProfileInfo } from "@/lib/profile";
 import { useStore } from "@/lib/storage";
 
 const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -26,43 +29,62 @@ const fmtDay = (key: string) => shortDate.format(new Date(`${key}T12:00:00Z`)).r
 const displayName = (user: ClerkUser) =>
   user.fullName?.trim() || user.username || user.primaryEmailAddress?.emailAddress.split("@")[0] || "Jogador";
 
+interface Data {
+  view: ProfileView;
+  medals: Achievement[];
+}
+
+/** Stats and medals for this browser, merged with the account copy when there is one. */
+function useData(cloud: CloudStats | null): Data | null {
+  const store = useStore();
+  const today = useToday();
+  if (!today) return null;
+  const stats = mergeStats(cloud, store, today);
+  const view = profileView(stats, today);
+  return { view, medals: achievements(stats, view) };
+}
+
 /** The stats page. Signed in, it combines this device with the account; signed out, it shows this device. */
 export function Profile() {
   return AUTH_ENABLED ? <AccountProfile /> : <LocalProfile />;
 }
 
 function LocalProfile() {
-  const store = useStore();
-  const today = useToday();
-  const view = today ? profileView(mergeStats(null, store, today), today) : null;
-  return <ProfileLayout view={view} hero={<DeviceHero />} />;
+  const data = useData(null);
+  return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero />} />;
 }
 
 function AccountProfile() {
   const { user, isLoaded } = useUser();
-  const store = useStore();
-  const today = useToday();
   const [editing, setEditing] = useState(false);
-  const cloud = user ? readCloud(user.unsafeMetadata) : null;
-  const view = today ? profileView(mergeStats(cloud, store, today), today) : null;
+  const data = useData(user ? readCloud(user.unsafeMetadata) : null);
 
   if (!user) {
-    return <ProfileLayout view={view} hero={<DeviceHero />} signIn={isLoaded} />;
+    return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero />} signIn={isLoaded} />;
   }
 
   const info = readProfile(user.unsafeMetadata);
   const name = displayName(user);
+  const badge = data?.medals.find((m) => m.id === info.badge && m.earned) ?? null;
   return (
     <>
       <ProfileLayout
-        view={view}
+        data={data}
+        info={info}
         hero={
           <ProfileHero
-            banner={info.banner}
-            avatar={<Avatar src={user.hasImage ? user.imageUrl : null} name={name} className="profile-avatar" />}
+            info={info}
+            avatar={
+              <Avatar
+                src={user.hasImage ? user.imageUrl : null}
+                name={name}
+                glyph={info.avatar === "jogo" ? info.favorite : null}
+                className="profile-avatar"
+              />
+            }
             name={name}
-            bio={info.bio}
-            meta={user.createdAt ? `Na conta desde ${monthYear.format(user.createdAt)}` : "Resultados salvos na sua conta"}
+            badge={badge}
+            meta={<ProfileMeta info={info} since={user.createdAt} />}
             action={
               <button type="button" className="icon-button profile-edit" onClick={() => setEditing(true)}>
                 <Pencil size={16} strokeWidth={1.5} aria-hidden />
@@ -72,41 +94,63 @@ function AccountProfile() {
           />
         }
       />
-      {editing && <ProfileEditor user={user} onClose={() => setEditing(false)} />}
+      {editing && <ProfileEditor user={user} medals={data?.medals ?? []} onClose={() => setEditing(false)} />}
     </>
   );
 }
 
 function DeviceHero() {
+  return <ProfileHero info={DEFAULT_PROFILE} name="Suas estatísticas" meta="Resultados salvos neste aparelho" />;
+}
+
+/** City, favourite game and how long they have had the account, on one quiet line. */
+function ProfileMeta({ info, since }: { info: ProfileInfo; since?: Date | null }) {
+  const favorite = info.favorite ? getGame(info.favorite) : null;
   return (
-    <ProfileHero
-      banner={DEFAULT_PROFILE.banner}
-      name="Suas estatísticas"
-      meta="Resultados salvos neste aparelho"
-    />
+    <>
+      {info.city && (
+        <span className="meta-item">
+          <MapPin size={16} strokeWidth={1.5} aria-hidden />
+          {info.city}
+        </span>
+      )}
+      {favorite && (
+        <NavLink href={`/${favorite.slug}`} className="meta-item meta-game" data-game={favorite.slug}>
+          <GameGlyph slug={favorite.slug} size={16} />
+          Favorito: {favorite.name}
+        </NavLink>
+      )}
+      {since && (
+        <span className="meta-item">
+          <CalendarDays size={16} strokeWidth={1.5} aria-hidden />
+          Desde {monthYear.format(since)}
+        </span>
+      )}
+    </>
   );
 }
 
+/** Cover, photo, name with the featured medal, bio and the meta line. */
 function ProfileHero({
-  banner,
+  info,
   avatar,
   name,
-  bio,
+  badge,
   meta,
   action,
 }: {
-  banner: BannerId;
+  info: ProfileInfo;
   /** Left out on the signed-out page, where there is no one to picture yet. */
   avatar?: ReactNode;
   name: string;
-  bio?: string;
-  meta: string;
+  badge?: Achievement | null;
+  meta: ReactNode;
   action?: ReactNode;
 }) {
   return (
     <header className={`profile-hero ${avatar ? "" : "is-plain"}`}>
       <div className="profile-banner">
-        <Banner id={banner} key={banner} />
+        <Banner id={info.banner} tint={info.tint} key={`${info.banner}-${info.tint}`} />
       </div>
       {avatar && (
         <div className="profile-id">
@@ -115,17 +159,35 @@ function ProfileHero({
         </div>
       )}
       <div className="profile-text">
-        <h1 className="display">{name}</h1>
-        {bio && <p className="profile-bio">{bio}</p>}
-        <p className="profile-sub small">{meta}</p>
+        <div className="profile-name-row">
+          <h1 className="display">{name}</h1>
+          {badge && (
+            <span className="badge-chip">
+              <MedalIcon id={badge.id} size={16} />
+              {badge.title}
+            </span>
+          )}
+        </div>
+        {info.bio && <p className="profile-bio">{info.bio}</p>}
+        <p className="profile-meta small">{meta}</p>
       </div>
     </header>
   );
 }
 
-function ProfileLayout({ view, hero, signIn }: { view: ProfileView | null; hero: ReactNode; signIn?: boolean }) {
+function ProfileLayout({
+  data,
+  info,
+  hero,
+  signIn,
+}: {
+  data: Data | null;
+  info: ProfileInfo;
+  hero: ReactNode;
+  signIn?: boolean;
+}) {
   return (
-    <div className="profile">
+    <div className="profile" style={{ "--pf": tintColor(info.tint, info.banner) } as CSSProperties}>
       {hero}
 
       {signIn && (
@@ -135,17 +197,33 @@ function ProfileLayout({ view, hero, signIn }: { view: ProfileView | null; hero:
         </aside>
       )}
 
-      {view && view.plays === 0 ? (
-        <section className="profile-empty">
-          <p>Nada por aqui ainda</p>
-          <Link href="/" className="btn">
-            Jogar
-          </Link>
-        </section>
+      {data && data.view.plays === 0 ? (
+        <>
+          <section className="profile-empty">
+            <p>Nada por aqui ainda</p>
+            <Link href="/" className="btn">
+              Jogar
+            </Link>
+          </section>
+          <MedalSection medals={data.medals} />
+        </>
       ) : (
-        view && <Stats view={view} />
+        data && <Stats view={data.view} medals={data.medals} />
       )}
     </div>
+  );
+}
+
+function MedalSection({ medals }: { medals: Achievement[] }) {
+  const earned = medals.filter((m) => m.earned).length;
+  return (
+    <section className="profile-section">
+      <h2>Conquistas</h2>
+      <p className="small muted">
+        <span className="num">{earned}</span> de <span className="num">{medals.length}</span>
+      </p>
+      <Medals medals={medals} />
+    </section>
   );
 }
 
@@ -164,7 +242,7 @@ function Figure({ value, unit }: { value: string; unit?: string }) {
   );
 }
 
-function Stats({ view }: { view: ProfileView }) {
+function Stats({ view, medals }: { view: ProfileView; medals: Achievement[] }) {
   return (
     <>
       <dl className="profile-stats">
@@ -193,6 +271,8 @@ function Stats({ view }: { view: ProfileView }) {
           </dd>
         </div>
       </dl>
+
+      <MedalSection medals={medals} />
 
       <section className="profile-section">
         <h2>Últimos 30 dias</h2>

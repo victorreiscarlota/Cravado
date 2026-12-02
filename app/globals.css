@@ -3273,10 +3273,7 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-.profile-sub {
-  margin: 0;
-  color: var(--muted);
-}
+
 
 /* ───────────── Avatar ───────────── */
 
@@ -3332,8 +3329,8 @@ kbd {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 26px;
 }
-.bn-accent-line { stroke: var(--accent); stroke-width: 2; }
-.bn-accent-fill { fill: var(--accent); }
+.bn-accent-line { stroke: var(--g); stroke-width: 2; }
+.bn-accent-fill { fill: var(--g); }
 
 .bn-line,
 .bn-line-mid,
@@ -4221,6 +4218,501 @@ html:has(.editor[open]) {
 
   .account-signin {
     padding: 0 9px;
+  }
+}
+
+/* ───────────── Profile: colour, badge, meta line ─────────────
+   The player's chosen colour arrives as --pf on .profile and .editor. */
+
+.profile-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pf) 14%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf) 28%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: badge-in 600ms var(--spring) 200ms backwards;
+}
+
+.badge-chip svg {
+  flex-shrink: 0;
+  color: var(--pf);
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.meta-item svg {
+  flex-shrink: 0;
+}
+
+.meta-game svg {
+  color: var(--g);
+}
+
+@media (hover: hover) {
+  .meta-game:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* A ring in the profile colour around the photo, and a tinted background without one */
+.profile-avatar {
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 6px color-mix(in srgb, var(--pf) 55%, transparent);
+}
+
+:is(.profile, .editor) .avatar {
+  background: color-mix(in srgb, var(--pf) 16%, var(--card));
+}
+
+.avatar-letters {
+  color: color-mix(in srgb, var(--pf) 45%, var(--ink));
+}
+
+.avatar .avatar-glyph {
+  width: 52%;
+  height: 52%;
+  color: var(--g);
+}
+
+/* ───────────── Medals ───────────── */
+
+.medals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medal {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-inner);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation: phase-in 400ms var(--ease) backwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+.medal-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--muted);
+  transition: transform 450ms var(--spring);
+}
+
+.medal.is-earned .medal-icon {
+  background: color-mix(in srgb, var(--pf) 16%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf) 30%, transparent);
+  color: var(--pf);
+  animation: medal-pop 600ms var(--spring) backwards;
+  animation-delay: calc(200ms + var(--i) * 40ms);
+}
+
+@keyframes medal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+
+@media (hover: hover) {
+  .medal.is-earned:hover .medal-icon {
+    transform: rotate(-10deg) scale(1.08);
+  }
+}
+
+.medal-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.medal-title {
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.medal:not(.is-earned) .medal-title {
+  color: var(--ink-2);
+}
+
+.medal-goal {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.medal-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.medal-bar {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--raised);
+}
+
+.medal-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--w) * 100%);
+  border-radius: 2px;
+  background: var(--ink-2);
+  transform-origin: left;
+  animation: scale-grow 700ms var(--ease) both;
+}
+
+/* ───────────── Editor: preview, tabs, choices ───────────── */
+
+.editor-preview {
+  padding-bottom: 40px;
+}
+
+.editor-preview-name {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 112px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 28px;
+}
+
+.editor-preview-name strong {
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.editor-preview .badge-chip {
+  height: 24px;
+  padding: 0 10px 0 8px;
+  font-size: 13px;
+  animation: none;
+}
+
+/* A segmented control with a thumb that slides, for any number of options */
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-control);
+  background: var(--raised);
+}
+
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--count) - 1) * 4px) / var(--count));
+  border-radius: var(--r-tag);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    inset 0 0 0 1px var(--line);
+  transform: translateX(calc(var(--active) * (100% + 4px)));
+  transition: transform 480ms var(--spring);
+}
+
+.seg-option {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-tag);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.seg-option[aria-selected="true"] {
+  color: var(--ink);
+}
+
+/* A fixed height, so switching tabs never makes the window jump; the body scrolls inside */
+.editor {
+  height: min(760px, calc(100svh - 32px));
+}
+
+.editor-form {
+  height: 100%;
+}
+
+.editor-panel {
+  display: grid;
+  gap: 20px;
+  animation: phase-in 320ms var(--ease) both;
+}
+
+.editor-panel .editor-photo-actions {
+  margin-top: 0;
+}
+
+.editor-hint {
+  margin: 4px 0 0;
+}
+
+/* Colour: one dot per colour, the chosen one ringed */
+.tint-options {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tint-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tint-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  transition:
+    transform 400ms var(--spring),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+/* "Da capa" shows the cover colour with a dashed ring: it follows the cover */
+.tint-dot.is-auto {
+  outline: 1.5px dashed var(--rule);
+  outline-offset: 3px;
+}
+
+.tint-option:has(input:checked) .tint-dot {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px var(--ink);
+  transform: scale(1.06);
+}
+
+.tint-option:has(input:focus-visible) .tint-dot {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
+.tint-label {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.tint-option:has(input:checked) .tint-label {
+  color: var(--ink);
+}
+
+/* Chips: small single-choice lists */
+.chip-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-option {
+  cursor: pointer;
+}
+
+.chip-option > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink-2);
+  font-size: 15px;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    transform 400ms var(--spring);
+}
+
+.chip-option:has(input:checked) > span {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+}
+
+.chip-option:has(input:focus-visible) > span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.chip-option:active > span {
+  transform: scale(0.96);
+}
+
+/* Favourite game: tiles with the drawing, which plays when picked */
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.game-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+  border-radius: var(--r-inner);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition:
+    box-shadow var(--t-fast) var(--ease),
+    transform 400ms var(--spring);
+}
+
+.game-option-icon {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  color: var(--g, var(--muted));
+}
+
+.game-option-label {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.game-option:has(input:checked) {
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    0 0 0 1px var(--ink);
+}
+
+.game-option:has(input:checked) .game-option-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.game-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.game-option:active {
+  transform: scale(0.96);
+}
+
+.game-option:has(input:checked) .gl-wave { animation: gl-wave 700ms var(--ease); }
+.game-option:has(input:checked) .gl-c { animation: gl-orbit 700ms var(--ease); }
+.game-option:has(input:checked) .gl-hand { animation: gl-sweep 800ms var(--ease); }
+.game-option:has(input:checked) .gl-dot { animation: gl-flash 450ms var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+.game-option:has(input:checked) .gl-bar { animation: gl-bounce 600ms var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.game-option:has(input:checked) .gl-glass { animation: gl-flip 700ms var(--ease); }
+.game-option:has(input:checked) .gl-sand { animation: gl-sand 700ms var(--ease); }
+
+@media (max-width: 560px) {
+  .editor {
+    height: min(88svh, 760px);
+  }
+
+  .medals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .medal {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .medal-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .editor-preview-name {
+    left: 100px;
+  }
+
+  .editor-panel {
+    gap: 16px;
+  }
+
+  .tint-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .game-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

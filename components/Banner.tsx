@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { BANNERS, type BannerId } from "@/lib/profile";
+import { tintColor, type BannerId, type TintId } from "@/lib/profile";
 
 // Profile covers, drawn from the games. One 1200×300 canvas, cropped to fit
 // (slice), so the art keeps its scale from phone to desktop. Strokes don't
@@ -273,16 +273,25 @@ const ART: Record<BannerId, () => React.JSX.Element> = {
   tempo: Duracoes,
 };
 
-/** A profile cover. `thumb` draws it small, for the picker. */
-export function Banner({ id, thumb = false, className = "" }: { id: BannerId; thumb?: boolean; className?: string }) {
+/** A profile cover in the profile's colour. `thumb` draws it small, for the picker. */
+export function Banner({
+  id,
+  tint = "auto",
+  thumb = false,
+  className = "",
+}: {
+  id: BannerId;
+  tint?: TintId;
+  thumb?: boolean;
+  className?: string;
+}) {
   const Art = ART[id];
-  const game = BANNERS.find((b) => b.id === id)?.game ?? undefined;
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="xMidYMid slice"
       className={`banner banner-${id} ${thumb ? "banner-thumb" : ""} ${className}`}
-      data-game={game}
+      style={vars({ "--g": tintColor(tint, id) })}
       aria-hidden
       focusable="false"
     >
