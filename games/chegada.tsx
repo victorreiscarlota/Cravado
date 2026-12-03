@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
+import { audio, chime, roll, tick } from "@/lib/audio";
 import type { Difficulty } from "@/lib/config";
 import type { Rng } from "@/lib/daily";
 import { closeness, fmt1, fmt2 } from "@/lib/format";
@@ -53,6 +54,9 @@ const W = 320;
 const START = 26;
 const FINISH = 290;
 const LANE_Y = 44;
+const BALL_R = 9;
+/** The trail: where the ball was this many milliseconds ago, fainter and smaller each step. */
+const TRAIL_MS = [40, 80, 120];
 
 type Phase = "ready" | "run" | "result";
 
@@ -63,18 +67,24 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   const [phase, setPhase] = useState<Phase>("ready");
   /** Milliseconds from arrival to the tap: negative is early. */
   const [delta, setDelta] = useState<number | null>(null);
-  const ball = useRef<SVGCircleElement>(null);
+  const ball = useRef<SVGGElement>(null);
+  const trail = useRef<(SVGCircleElement | null)[]>([]);
+  const rolling = useRef<ReturnType<typeof roll> | null>(null);
   const startedAt = useRef<number | null>(null);
   // Two taps in one frame must not answer twice.
   const answered = useRef(false);
 
   const score = closeness(delta === null ? 100 : missPct(delta, target.hiddenMs), half);
 
-  function finish(d: number) {
+  function finish(d: number, tapped: boolean) {
     if (phase !== "run" || answered.current) return;
     answered.current = true;
+    rolling.current?.stop();
+    const s = closeness(missPct(d, target.hiddenMs), half);
+    if (tapped) tick(undefined, true, 0.22);
+    chime(s, tapped ? 0.16 : 0.03);
     setDelta(d);
-    onSubmit(closeness(missPct(d, target.hiddenMs), half));
+    onSubmit(s);
     setPhase("result");
   }
 
@@ -84,10 +94,10 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     // Event times share performance.now()'s clock; fall back to it if a browser disagrees.
     const now = Math.abs(stamp - performance.now()) < 1000 ? stamp : performance.now();
     buzz(10);
-    finish(now - t0 - total);
+    finish(now - t0 - total, true);
   }
 
-  const onTimeout = useEffectEvent(() => finish(Math.max(1200, target.hiddenMs)));
+  const onTimeout = useEffectEvent(() => finish(Math.max(1200, target.hiddenMs), false));
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if ((e.code !== "Space" && e.key !== "Enter") || e.repeat) return;
     e.preventDefault();
@@ -99,11 +109,19 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     if (phase !== "run") return;
     let frame = 0;
     const late = Math.max(1200, target.hiddenMs);
+    const xAt = (t: number) => START + (FINISH - START) * Math.min(1, Math.max(0, t) / total);
+    // The rumble goes quiet the moment the ball goes under, so sound never tells when it arrives.
+    const sound = roll(((FINISH - START) / total) * 1000);
+    sound.hide(target.visibleMs / 1000);
+    rolling.current = sound;
     const step = (now: number) => {
       if (startedAt.current === null) startedAt.current = now;
       const t = now - startedAt.current;
-      const x = START + (FINISH - START) * Math.min(1, t / total);
-      ball.current?.setAttribute("cx", x.toFixed(2));
+      const x = xAt(t);
+      // Rolling without slipping: it turns by the distance over its radius
+      const deg = (((x - START) / BALL_R) * 180) / Math.PI;
+      ball.current?.setAttribute("transform", `translate(${x.toFixed(2)} ${LANE_Y}) rotate(${deg.toFixed(1)})`);
+      TRAIL_MS.forEach((ms, k) => trail.current[k]?.setAttribute("cx", xAt(t - ms).toFixed(2)));
       if (t > total + late) onTimeout();
       else frame = requestAnimationFrame(step);
     };
@@ -113,8 +131,9 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("keydown", handler);
+      sound.stop();
     };
-  }, [phase, total, target.hiddenMs]);
+  }, [phase, total, target.hiddenMs, target.visibleMs]);
 
   if (phase === "ready") {
     return (
@@ -122,6 +141,8 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
         text="A bola some atrás da faixa. Toque quando ela cruzar a linha"
         action="Soltar a bola"
         onGo={() => {
+          // Wake the audio inside the tap, so phones allow the rumble that follows
+          audio();
           startedAt.current = null;
           setPhase("run");
         }}
@@ -131,7 +152,7 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
 
   if (phase === "result" && delta !== null) {
     // Where the ball really was when you tapped (it never goes past the finish in the picture).
-    const at = START + ((FINISH - START) * Math.min(1.12, (total + delta) / total));
+    const at = Math.min(START + (FINISH - START) * Math.min(1.12, (total + delta) / total), W - 12);
     const when = Math.abs(delta) < 5 ? "na hora" : `${fmt2(Math.abs(delta) / 1000)} s ${delta < 0 ? "antes" : "depois"}`;
     return (
       <RoundResult
@@ -144,8 +165,15 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
         ]}
       >
         <Track coverX={coverX} reverse={target.reverse} revealed>
-          <circle cx={FINISH} cy={LANE_Y} r={9} className="track-ball track-ghost" />
-          <circle cx={Math.min(at, W - 12)} cy={LANE_Y} r={9} className="track-ball track-you" />
+          <circle cx={FINISH} cy={LANE_Y} r={BALL_R} className="track-ball track-ghost" />
+          {/* Your ball rolls in from the start to where it was when you tapped */}
+          <circle
+            cx={at}
+            cy={LANE_Y}
+            r={BALL_R}
+            className="track-ball track-you"
+            style={{ "--from": `${START - at}px` } as CSSProperties}
+          />
         </Track>
         <div className="legend small">
           <span><i className="key target" /> chegada</span>
@@ -157,8 +185,39 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
 
   return (
     <div className="tap-area">
-      <Track coverX={coverX} reverse={target.reverse}>
-        <circle ref={ball} cx={START} cy={LANE_Y} r={9} className="track-ball" />
+      <Track
+        coverX={coverX}
+        reverse={target.reverse}
+        over={
+          // A flash along the cover's edge as the ball goes under
+          <line
+            x1={coverX}
+            x2={coverX}
+            y1={10}
+            y2={78}
+            className="track-swallow"
+            style={{ animationDelay: `${target.visibleMs}ms` }}
+          />
+        }
+      >
+        <circle cx={START} cy={LANE_Y} r={BALL_R} className="track-puff" />
+        {TRAIL_MS.map((ms, k) => (
+          <circle
+            key={ms}
+            ref={(el) => {
+              trail.current[k] = el;
+            }}
+            cx={START}
+            cy={LANE_Y}
+            r={BALL_R * (0.85 - k * 0.15)}
+            className="track-trail"
+            style={{ opacity: 0.32 - k * 0.1 }}
+          />
+        ))}
+        <g ref={ball} transform={`translate(${START} ${LANE_Y})`}>
+          <circle r={BALL_R} className="track-ball" />
+          <path d="M-6 -3Q0 3 6 -3" className="track-seam" />
+        </g>
       </Track>
       <button
         type="button"
@@ -183,11 +242,14 @@ function Track({
   coverX,
   reverse,
   revealed,
+  over,
   children,
 }: {
   coverX: number;
   reverse: boolean;
   revealed?: boolean;
+  /** Drawn above the cover. */
+  over?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -203,6 +265,7 @@ function Track({
         <line x1={START} x2={START} y1={LANE_Y - 14} y2={LANE_Y + 14} className="track-start" />
         {children}
         <rect x={coverX} y={8} width={W - coverX} height={72} rx={8} className="track-cover" />
+        {over}
         <line x1={FINISH} x2={FINISH} y1={6} y2={82} className="track-finish" />
       </g>
     </svg>

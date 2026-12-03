@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
+import { chime, hush, swoosh, tick } from "@/lib/audio";
 import type { Difficulty } from "@/lib/config";
 import type { Rng } from "@/lib/daily";
 import { clamp, closeness, fmt1 } from "@/lib/format";
@@ -88,15 +89,36 @@ function CentroRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   const [arcVisible, setArcVisible] = useState(true);
   const [guess, setGuess] = useState<Point | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** Where the last tap landed, numbered so each tap starts a fresh ripple. */
+  const [ripple, setRipple] = useState<(Point & { n: number }) | null>(null);
+  /** Where the last drag tick sounded. */
+  const lastTick = useRef<Point | null>(null);
 
-  useAfter(phase === "aim" && showMs !== null, showMs ?? 0, () => setArcVisible(false));
+  // The arc sweeps in with a rising tone; in hard mode it crumbles away with a hush.
+  useEffect(() => {
+    if (phase === "aim") swoosh(330, 660, 0.5, 0.07);
+  }, [phase]);
+  useAfter(phase === "aim" && showMs !== null, showMs ?? 0, () => {
+    setArcVisible(false);
+    hush(0.5);
+  });
 
   const error = guess ? (Math.hypot(guess.x - target.cx, guess.y - target.cy) / target.r) * 100 : 100;
   const score = closeness(error, half);
 
   function place(e: PointerEvent<SVGSVGElement>) {
     const p = svgPoint(e);
-    setGuess({ x: clamp(p.x, -99, 99), y: clamp(p.y, -99, 99) });
+    const next = { x: clamp(p.x, -99, 99), y: clamp(p.y, -99, 99) };
+    setGuess(next);
+    return next;
+  }
+
+  /** A faint tick every few units while dragging, like a dial with detents. */
+  function detent(p: Point) {
+    const last = lastTick.current;
+    if (last && Math.hypot(p.x - last.x, p.y - last.y) < 8) return;
+    lastTick.current = p;
+    tick(undefined, false, 0.05);
   }
 
   function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
@@ -111,7 +133,9 @@ function CentroRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
     const next = moves[e.key];
     if (!next) return;
     e.preventDefault();
-    setGuess({ x: clamp(next.x, -99, 99), y: clamp(next.y, -99, 99) });
+    const p = { x: clamp(next.x, -99, 99), y: clamp(next.y, -99, 99) };
+    setGuess(p);
+    detent(p);
   }
 
   if (phase === "ready") {
@@ -131,8 +155,9 @@ function CentroRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
       >
         <Plane small>
           <circle cx={target.cx} cy={target.cy} r={target.r} className="centro-ghost" />
-          <path d={arcPath(target)} className="centro-arc" />
-          <line x1={target.cx} y1={target.cy} x2={guess.x} y2={guess.y} className="centro-miss" />
+          <path d={arcPath(target)} pathLength={1} className="centro-arc" />
+          <path d={`M${guess.x} ${guess.y}L${target.cx} ${target.cy}`} pathLength={1} className="centro-miss" />
+          {score >= 8.5 && <circle cx={target.cx} cy={target.cy} r={10} className="centro-hit" />}
           <circle cx={target.cx} cy={target.cy} r={4} className="centro-true" />
           <circle cx={guess.x} cy={guess.y} r={5} className="centro-guess" />
         </Plane>
@@ -154,15 +179,21 @@ function CentroRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           setDragging(true);
-          place(e);
+          const p = place(e);
+          setRipple({ ...p, n: (ripple?.n ?? 0) + 1 });
+          lastTick.current = p;
+          tick(undefined, false, 0.14);
           buzz(6);
         }}
-        onPointerMove={(e) => dragging && place(e)}
+        onPointerMove={(e) => {
+          if (dragging) detent(place(e));
+        }}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
         onKeyDown={onKeyDown}
       >
-        <path d={arcPath(target)} className={`centro-arc ${arcVisible ? "" : "is-gone"}`} />
+        <path d={arcPath(target)} pathLength={1} className={`centro-arc ${arcVisible ? "" : "is-gone"}`} />
+        {ripple && <circle key={ripple.n} cx={ripple.x} cy={ripple.y} r={6} className="centro-ripple" />}
         {guess && (
           <g className="centro-mark">
             <line x1={-100} x2={100} y1={guess.y} y2={guess.y} className="centro-hair" />
@@ -180,6 +211,7 @@ function CentroRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
           disabled={!guess}
           onClick={() => {
             onSubmit(score);
+            chime(score);
             setPhase("result");
           }}
         >

@@ -18,10 +18,14 @@ export function navDirection(from: string, to: string): "nav-forward" | "nav-bac
   return b > a ? "nav-forward" : "nav-back";
 }
 
-/** A Link that tags its navigation with a direction, for the page slide in PageTransition. */
+/**
+ * A Link that tags its navigation with a direction, for the page slide in PageTransition.
+ * It also opts out of AdSense vignettes (full-screen ads between pages): moving from one
+ * game to the next should never be interrupted. Every internal link goes through here.
+ */
 export function NavLink(props: ComponentProps<typeof Link>) {
   const pathname = usePathname();
   const to = typeof props.href === "string" ? props.href : (props.href.pathname ?? "");
   const type = navDirection(pathname, to);
-  return <Link {...props} transitionTypes={type ? [type] : undefined} />;
+  return <Link data-google-vignette="false" {...props} transitionTypes={type ? [type] : undefined} />;
 }

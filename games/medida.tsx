@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
+import { chime, hush, swoosh, tick } from "@/lib/audio";
 import type { Difficulty } from "@/lib/config";
 import type { Rng } from "@/lib/daily";
 import { clamp, closeness, fmt1 } from "@/lib/format";
@@ -68,7 +69,7 @@ export function MedidaGame() {
   return <GameShell slug="medida" impl={impl} />;
 }
 
-/** A segment with short caps at both ends, like a measured span on a drawing. */
+/** A segment with short caps at both ends, like a measured span on a drawing. The segment comes first, then the caps. */
 function Span({ from, deg, len, className, offset = 0 }: { from: Point; deg: number; len: number; className: string; offset?: number }) {
   const d = dir(deg);
   const n = { x: -d.y, y: d.x };
@@ -77,11 +78,32 @@ function Span({ from, deg, len, className, offset = 0 }: { from: Point; deg: num
   const cap = 7;
   return (
     <g className={className}>
-      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+      <path d={`M${a.x} ${a.y}L${b.x} ${b.y}`} pathLength={1} />
       <line x1={a.x - n.x * cap} y1={a.y - n.y * cap} x2={a.x + n.x * cap} y2={a.y + n.y * cap} />
       <line x1={b.x - n.x * cap} y1={b.y - n.y * cap} x2={b.x + n.x * cap} y2={b.y + n.y * cap} />
     </g>
   );
+}
+
+/**
+ * Short strokes that flicker while the line is gone, like the masks in perception tests.
+ * Placed from the target's own numbers, so every render draws the same ones.
+ */
+function maskStrokes(t: MedidaTarget) {
+  let seed = Math.floor((t.len * 7919 + t.shownDeg * 104729) % 2147483646) + 1;
+  const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  return Array.from({ length: 16 }, () => {
+    const c = { x: -82 + r() * 164, y: -82 + r() * 164 };
+    const a = r() * Math.PI;
+    const half = 6 + r() * 14;
+    return {
+      x1: c.x - Math.cos(a) * half,
+      y1: c.y - Math.sin(a) * half,
+      x2: c.x + Math.cos(a) * half,
+      y2: c.y + Math.sin(a) * half,
+      delay: Math.round(r() * 240),
+    };
+  });
 }
 
 type Phase = "ready" | "show" | "mask" | "aim" | "result";
@@ -91,8 +113,14 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   const [phase, setPhase] = useState<Phase>("ready");
   const [guess, setGuess] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** The ten-unit step of the last ruler tick. */
+  const lastStep = useRef<number | null>(null);
+  const strokes = useMemo(() => maskStrokes(target), [target]);
 
-  useAfter(phase === "show", showMs, () => setPhase("mask"));
+  useAfter(phase === "show", showMs, () => {
+    setPhase("mask");
+    hush(0.45);
+  });
   useAfter(phase === "mask", MASK_MS, () => setPhase("aim"));
 
   const ratio = guess ? guess / target.len : 1;
@@ -103,17 +131,25 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
     y: target.shown.y - (dir(target.shownDeg).y * target.len) / 2,
   };
 
+  /** Sets the length, with a faint tick each time it crosses a ten-unit mark, like a ruler. */
+  function setLength(len: number) {
+    setGuess(len);
+    const step = Math.floor(len / 10);
+    if (lastStep.current !== null && step !== lastStep.current) tick(undefined, false, 0.05);
+    lastStep.current = step;
+  }
+
   function measure(e: PointerEvent<SVGSVGElement>) {
     const p = svgPoint(e);
     const along = (p.x - target.anchor.x) * d.x + (p.y - target.anchor.y) * d.y;
-    setGuess(clamp(along, MIN_LEN, MAX_LEN));
+    setLength(clamp(along, MIN_LEN, MAX_LEN));
   }
 
   function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
     const step = e.shiftKey ? 10 : 1;
     const g = guess ?? 90;
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") setGuess(clamp(g + step, MIN_LEN, MAX_LEN));
-    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") setGuess(clamp(g - step, MIN_LEN, MAX_LEN));
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") setLength(clamp(g + step, MIN_LEN, MAX_LEN));
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") setLength(clamp(g - step, MIN_LEN, MAX_LEN));
     else return;
     e.preventDefault();
   }
@@ -123,7 +159,10 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
       <ReadyPrompt
         text={showMs >= 2000 ? "2 segundos para olhar a linha" : "Menos de 1 segundo"}
         action="Mostrar"
-        onGo={() => setPhase("show")}
+        onGo={() => {
+          swoosh(420, 840, 0.2, 0.07);
+          setPhase("show");
+        }}
       />
     );
   }
@@ -132,7 +171,24 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
     return (
       <div className="memorize">
         <Plane>
-          {phase === "show" && <Span from={shownStart} deg={target.shownDeg} len={target.len} className="span-target" />}
+          {phase === "show" ? (
+            <Span from={shownStart} deg={target.shownDeg} len={target.len} className="span-target span-draw" />
+          ) : (
+            <>
+              <Span from={shownStart} deg={target.shownDeg} len={target.len} className="span-target span-crumble" />
+              {strokes.map((m, k) => (
+                <line
+                  key={k}
+                  x1={m.x1}
+                  y1={m.y1}
+                  x2={m.x2}
+                  y2={m.y2}
+                  className="mask-stroke"
+                  style={{ animationDelay: `${m.delay}ms` } as CSSProperties}
+                />
+              ))}
+            </>
+          )}
         </Plane>
         {phase === "show" ? <TimerBar ms={showMs} /> : <div className="timer-bar ruler" />}
       </div>
@@ -158,7 +214,7 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
       >
         <Plane small>
           <Span from={target.anchor} deg={target.answerDeg} len={target.len} offset={-8} className="span-target" />
-          <Span from={target.anchor} deg={target.answerDeg} len={guess} offset={8} className="span-guess span-grow" />
+          <Span from={target.anchor} deg={target.answerDeg} len={guess} offset={8} className="span-guess span-draw span-grow" />
         </Plane>
         <div className="legend small">
           <span><i className="key target" /> original</span>
@@ -181,7 +237,9 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           setDragging(true);
+          lastStep.current = null;
           measure(e);
+          tick(undefined, false, 0.14);
           buzz(6);
         }}
         onPointerMove={(e) => dragging && measure(e)}
@@ -196,7 +254,11 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
             <circle cx={end.x} cy={end.y} r={7} className="span-handle" />
           </>
         ) : (
-          <circle cx={target.anchor.x} cy={target.anchor.y} r={5} className="span-start" />
+          <>
+            {/* A ring keeps pulsing out of the start point until the first tap */}
+            <circle cx={target.anchor.x} cy={target.anchor.y} r={5} className="span-start-ring" />
+            <circle cx={target.anchor.x} cy={target.anchor.y} r={5} className="span-start" />
+          </>
         )}
       </Plane>
       <p className="small muted center">{guess ? "Arraste para ajustar" : "Toque ao longo da guia até onde a linha vai"}</p>
@@ -207,6 +269,7 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
           disabled={!guess}
           onClick={() => {
             onSubmit(score);
+            chime(score);
             setPhase("result");
           }}
         >

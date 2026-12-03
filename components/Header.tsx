@@ -1,6 +1,7 @@
 import { AccountButton } from "@/components/Account";
 import { NavLink } from "@/components/NavLink";
 import { SiteNav } from "@/components/SiteNav";
+import { SoundToggle } from "@/components/SoundToggle";
 import { ThemePicker } from "@/components/ThemePicker";
 
 export function Wordmark() {
@@ -20,6 +21,7 @@ export function Header() {
           <Wordmark />
         </NavLink>
         <SiteNav />
+        <SoundToggle />
         <ThemePicker />
         <AccountButton />
       </div>

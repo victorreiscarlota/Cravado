@@ -2,12 +2,18 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+import { Check } from "lucide-react";
 import { useDismiss, usePresence } from "@/components/hooks";
 import { THEMES, type ThemeId } from "@/lib/config";
 import { setTheme, syncThemeColor, useTheme } from "@/lib/theme";
 
 /** How long the menu takes to animate out; matches menu-out in globals.css. */
 const MENU_EXIT_MS = 180;
+
+const GROUPS = [
+  { label: "Claros", dark: false },
+  { label: "Escuros", dark: true },
+];
 
 function Swatch({ colors }: { colors: [string, string, string] }) {
   const [bg, fg, accent] = colors;
@@ -68,28 +74,37 @@ export function ThemePicker() {
         <span className="theme-button-label">Tema</span>
       </button>
       {menu.mounted && (
-        <ul className="popover theme-menu" role="listbox" aria-label="Escolha o tema" data-state={menu.state}>
-          {THEMES.map((t, i) => (
-            <li key={t.id} style={{ "--n": i } as CSSProperties}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={t.id === theme}
-                className={`theme-option ${t.id === theme ? "is-active" : ""}`}
-                onClick={(e) => {
-                  if (t.id === theme) return setOpen(false);
-                  switchTheme(t.id, e, () => {
-                    setTheme(t.id);
-                    setOpen(false);
-                  });
-                }}
-              >
-                <Swatch colors={t.swatch} />
-                {t.label}
-              </button>
-            </li>
+        // Light themes, then dark ones: side by side on wider screens, stacked on phones
+        <div className="popover theme-menu" role="listbox" aria-label="Escolha o tema" data-state={menu.state}>
+          {GROUPS.map((group) => (
+            <ul key={group.label} className="theme-group" role="group" aria-label={group.label}>
+              <li className="theme-group-label" role="presentation" aria-hidden>
+                {group.label}
+              </li>
+              {THEMES.filter((t) => t.dark === group.dark).map((t, i) => (
+                <li key={t.id} role="presentation" style={{ "--n": i } as CSSProperties}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={t.id === theme}
+                    className={`theme-option ${t.id === theme ? "is-active" : ""}`}
+                    onClick={(e) => {
+                      if (t.id === theme) return setOpen(false);
+                      switchTheme(t.id, e, () => {
+                        setTheme(t.id);
+                        setOpen(false);
+                      });
+                    }}
+                  >
+                    <Swatch colors={t.swatch} />
+                    <span className="theme-option-label">{t.label}</span>
+                    {t.id === theme && <Check size={16} strokeWidth={1.5} className="theme-check" aria-hidden />}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

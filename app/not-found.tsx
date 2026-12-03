@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/NavLink";
 
 export default function NotFound() {
   return (
@@ -6,9 +6,9 @@ export default function NotFound() {
       <h1 className="display">Passou longe</h1>
       <p>Essa página não existe. Os jogos de hoje estão na página inicial.</p>
       <p>
-        <Link href="/" className="btn">
+        <NavLink href="/" className="btn">
           Ir para os jogos
-        </Link>
+        </NavLink>
       </p>
     </div>
   );

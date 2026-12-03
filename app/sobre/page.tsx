@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/PageTransition";
-import Link from "next/link";
+import { NavLink } from "@/components/NavLink";
 import { GAMES } from "@/lib/games";
 import { SITE } from "@/lib/site";
 
@@ -25,14 +25,14 @@ export default function Sobre() {
         <ul>
           {GAMES.map((g) => (
             <li key={g.slug}>
-              <Link href={`/${g.slug}`}>{g.name}</Link>: {g.short}
+              <NavLink href={`/${g.slug}`}>{g.name}</NavLink>: {g.short}
             </li>
           ))}
         </ul>
         <h2>Seus dados</h2>
         <p>
           Sem conta, tudo fica no seu navegador. Com conta, um resumo vai junto para os seus outros aparelhos. Veja a{" "}
-          <Link href="/privacidade">política de privacidade</Link>.
+          <NavLink href="/privacidade">política de privacidade</NavLink>.
         </p>
         <h2>Contato</h2>
         <p>

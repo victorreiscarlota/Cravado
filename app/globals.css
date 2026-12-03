@@ -148,6 +148,524 @@
   color-scheme: light;
 }
 
+/* Warm and pink, like late afternoon light on paper */
+[data-theme="pessego"] {
+  --paper: #f8ede6;
+  --card: #fdf7f3;
+  --raised: #f0e0d6;
+  --ink: #2b1b15;
+  --ink-2: #5f4a40;
+  --muted: #76615a;
+  --line: rgb(43 27 21 / 0.1);
+  --line-2: rgb(43 27 21 / 0.2);
+  --rule: rgb(43 27 21 / 0.3);
+  --accent: #c43f2d;
+  --shadow-float: 0 8px 24px rgb(43 27 21 / 0.08), 0 1px 2px rgb(43 27 21 / 0.06);
+
+  --tom: #3055d4;
+  --cor: #c03b2b;
+  --angulo: #11704a;
+  --quantos: #d99a05;
+  --ritmo: #0b6c78;
+  --tempo: #a0336d;
+  --centro: #6545bc;
+  --medida: #83532a;
+  --chegada: #58730f;
+  --on-game: #fdf7f3;
+  --on-quantos: #2b1b15;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #1b6b40;
+  --good-text: #835f00;
+  --meh-text: #a14f12;
+  --bad-text: #ad372b;
+  color-scheme: light;
+}
+
+/* Cool lilac grey */
+[data-theme="lavanda"] {
+  --paper: #efedf5;
+  --card: #faf9fd;
+  --raised: #e2dfed;
+  --ink: #1c1a27;
+  --ink-2: #4b4760;
+  --muted: #645f78;
+  --line: rgb(28 26 39 / 0.1);
+  --line-2: rgb(28 26 39 / 0.2);
+  --rule: rgb(28 26 39 / 0.3);
+  --accent: #5a45c0;
+  --shadow-float: 0 8px 24px rgb(28 26 39 / 0.08), 0 1px 2px rgb(28 26 39 / 0.06);
+
+  --tom: #2d55d6;
+  --cor: #bf3838;
+  --angulo: #12704f;
+  --quantos: #d69a00;
+  --ritmo: #0a6a82;
+  --tempo: #a03475;
+  --centro: #5b42bd;
+  --medida: #82562d;
+  --chegada: #557211;
+  --on-game: #faf9fd;
+  --on-quantos: #1c1a27;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #196b43;
+  --good-text: #7e5d00;
+  --meh-text: #9c4d12;
+  --bad-text: #ab352e;
+  color-scheme: light;
+}
+
+/* Pure white and black, darker game colours, firmer lines: for eyes that need more contrast */
+[data-theme="contraste"] {
+  --paper: #ffffff;
+  --card: #ffffff;
+  --raised: #ebebeb;
+  --ink: #000000;
+  --ink-2: #1f1f1f;
+  --muted: #3b3b3b;
+  --line: rgb(0 0 0 / 0.18);
+  --line-2: rgb(0 0 0 / 0.35);
+  --rule: rgb(0 0 0 / 0.5);
+  --accent: #c0001a;
+  --shadow-float: 0 0 0 1px #000000, 0 8px 24px rgb(0 0 0 / 0.12);
+
+  --tom: #0035c8;
+  --cor: #b8001c;
+  --angulo: #00663a;
+  --quantos: #ffc800;
+  --ritmo: #005c68;
+  --tempo: #87005a;
+  --centro: #4a1fb5;
+  --medida: #663608;
+  --chegada: #3b5600;
+  --on-game: #ffffff;
+  --on-quantos: #000000;
+
+  --great: #00733a;
+  --good: #c99500;
+  --meh: #c25e00;
+  --bad: #b8001c;
+  --great-text: #005c2e;
+  --good-text: #5c4300;
+  --meh-text: #7a3500;
+  --bad-text: #9e0012;
+  color-scheme: light;
+}
+
+/* Deep green, like a forest at dusk */
+[data-theme="floresta"] {
+  --paper: #0f1c14;
+  --card: #16261c;
+  --raised: #213327;
+  --ink: #e7f0e9;
+  --ink-2: #abbbb0;
+  --muted: #8a9c8f;
+  --line: rgb(231 240 233 / 0.08);
+  --line-2: rgb(231 240 233 / 0.16);
+  --rule: rgb(231 240 233 / 0.26);
+  --accent: #f2a65a;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #86a8ff;
+  --cor: #ff8268;
+  --angulo: #5fd49c;
+  --quantos: #f2c14e;
+  --ritmo: #52cfd6;
+  --tempo: #ef90c7;
+  --centro: #b59dff;
+  --medida: #e0a976;
+  --chegada: #c0dc64;
+  --on-game: #0f1c14;
+  --on-quantos: #0f1c14;
+
+  --great: #4fcf92;
+  --good: #f2c14e;
+  --meh: #f7a25e;
+  --bad: #ff6f62;
+  --great-text: #62d69b;
+  --good-text: #f2c14e;
+  --meh-text: #f6a25f;
+  --bad-text: #ff8676;
+  color-scheme: dark;
+}
+
+/* Dark roast brown with caramel */
+[data-theme="cafe"] {
+  --paper: #19130f;
+  --card: #211914;
+  --raised: #2d231c;
+  --ink: #f3e8dc;
+  --ink-2: #c3b19f;
+  --muted: #a08d7c;
+  --line: rgb(243 232 220 / 0.08);
+  --line-2: rgb(243 232 220 / 0.16);
+  --rule: rgb(243 232 220 / 0.26);
+  --accent: #f0915a;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #8ba3ff;
+  --cor: #f4775e;
+  --angulo: #55c78e;
+  --quantos: #efbf4a;
+  --ritmo: #49c2ca;
+  --tempo: #ea8dc0;
+  --centro: #b39dff;
+  --medida: #e5af7c;
+  --chegada: #b9d65f;
+  --on-game: #19130f;
+  --on-quantos: #19130f;
+
+  --great: #4cc38a;
+  --good: #e3b23c;
+  --meh: #ec9a52;
+  --bad: #e5605a;
+  --great-text: #5fcf94;
+  --good-text: #efbf4a;
+  --meh-text: #f3a05e;
+  --bad-text: #fa7f6c;
+  color-scheme: dark;
+}
+
+/* Light sky blue */
+[data-theme="ceu"] {
+  --paper: #e9f1fa;
+  --card: #f7fbff;
+  --raised: #dbe6f3;
+  --ink: #0f1b2b;
+  --ink-2: #3e4f66;
+  --muted: #566880;
+  --line: rgb(15 27 43 / 0.1);
+  --line-2: rgb(15 27 43 / 0.2);
+  --rule: rgb(15 27 43 / 0.3);
+  --accent: #d8502c;
+  --shadow-float: 0 8px 24px rgb(15 27 43 / 0.08), 0 1px 2px rgb(15 27 43 / 0.06);
+
+  --tom: #2752d1;
+  --cor: #c23c27;
+  --angulo: #0f7249;
+  --quantos: #d99a00;
+  --ritmo: #08697a;
+  --tempo: #9d3472;
+  --centro: #6244bd;
+  --medida: #82542a;
+  --chegada: #57720f;
+  --on-game: #f7fbff;
+  --on-quantos: #0f1b2b;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #196b43;
+  --good-text: #7e5d00;
+  --meh-text: #9c4d12;
+  --bad-text: #ab352e;
+  color-scheme: light;
+}
+
+/* Pale lemon yellow */
+[data-theme="limao"] {
+  --paper: #f8f5dc;
+  --card: #fefdf1;
+  --raised: #eeeacb;
+  --ink: #1f1d0f;
+  --ink-2: #4f4b2e;
+  --muted: #66613e;
+  --line: rgb(31 29 15 / 0.1);
+  --line-2: rgb(31 29 15 / 0.2);
+  --rule: rgb(31 29 15 / 0.3);
+  --accent: #c43f2d;
+  --shadow-float: 0 8px 24px rgb(31 29 15 / 0.08), 0 1px 2px rgb(31 29 15 / 0.06);
+
+  --tom: #2d55d1;
+  --cor: #c03a2a;
+  --angulo: #11704a;
+  --quantos: #c98d00;
+  --ritmo: #0a6a77;
+  --tempo: #9f336d;
+  --centro: #6343bb;
+  --medida: #80522a;
+  --chegada: #56710f;
+  --on-game: #fefdf1;
+  --on-quantos: #1f1d0f;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #196b43;
+  --good-text: #7a5900;
+  --meh-text: #9a4b10;
+  --bad-text: #ab352e;
+  color-scheme: light;
+}
+
+/* Soft graphite grey: a dark theme that isn't black */
+[data-theme="grafite"] {
+  --paper: #24262b;
+  --card: #2c2f35;
+  --raised: #383b42;
+  --ink: #eceef2;
+  --ink-2: #bcc1ca;
+  --muted: #a2a8b3;
+  --line: rgb(236 238 242 / 0.08);
+  --line-2: rgb(236 238 242 / 0.16);
+  --rule: rgb(236 238 242 / 0.26);
+  --accent: #ffb454;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #8fabff;
+  --cor: #ff8670;
+  --angulo: #63d6a0;
+  --quantos: #f4c556;
+  --ritmo: #5ad2da;
+  --tempo: #f39bcd;
+  --centro: #bca5ff;
+  --medida: #e6b080;
+  --chegada: #c3de6a;
+  --on-game: #1b1d21;
+  --on-quantos: #1b1d21;
+
+  --great: #4cc38a;
+  --good: #e3b23c;
+  --meh: #ec9a52;
+  --bad: #e5605a;
+  --great-text: #6bdba3;
+  --good-text: #f4c556;
+  --meh-text: #f8a866;
+  --bad-text: #ff8f80;
+  color-scheme: dark;
+}
+
+/* Deep wine red */
+[data-theme="vinho"] {
+  --paper: #241018;
+  --card: #2d1520;
+  --raised: #3b1c2a;
+  --ink: #f7e9ee;
+  --ink-2: #c9aab6;
+  --muted: #a98896;
+  --line: rgb(247 233 238 / 0.08);
+  --line-2: rgb(247 233 238 / 0.16);
+  --rule: rgb(247 233 238 / 0.26);
+  --accent: #ff7a93;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #8fa6ff;
+  --cor: #ff7e66;
+  --angulo: #5fd19c;
+  --quantos: #f2c14e;
+  --ritmo: #55cdd6;
+  --tempo: #f59bd0;
+  --centro: #bba3ff;
+  --medida: #e6ae7c;
+  --chegada: #c0db63;
+  --on-game: #241018;
+  --on-quantos: #241018;
+
+  --great: #4cc38a;
+  --good: #e3b23c;
+  --meh: #ec9a52;
+  --bad: #e5605a;
+  --great-text: #62d69b;
+  --good-text: #f2c14e;
+  --meh-text: #f6a25f;
+  --bad-text: #ff8a7a;
+  color-scheme: dark;
+}
+
+/* Dark plum purple */
+[data-theme="ameixa"] {
+  --paper: #1b1330;
+  --card: #231a3c;
+  --raised: #2f2549;
+  --ink: #eee9f8;
+  --ink-2: #b9afcc;
+  --muted: #998fac;
+  --line: rgb(238 233 248 / 0.08);
+  --line-2: rgb(238 233 248 / 0.16);
+  --rule: rgb(238 233 248 / 0.26);
+  --accent: #e7a0ff;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #8aa8ff;
+  --cor: #ff8066;
+  --angulo: #5cd29b;
+  --quantos: #f2c24f;
+  --ritmo: #52cdd8;
+  --tempo: #f394cc;
+  --centro: #c0a8ff;
+  --medida: #e3ab78;
+  --chegada: #bedb62;
+  --on-game: #1b1330;
+  --on-quantos: #1b1330;
+
+  --great: #4cc38a;
+  --good: #e3b23c;
+  --meh: #ec9a52;
+  --bad: #e5605a;
+  --great-text: #62d69b;
+  --good-text: #f2c14e;
+  --meh-text: #f6a25f;
+  --bad-text: #ff8676;
+  color-scheme: dark;
+}
+
+/* Pitch black with vivid colours and a hot pink accent */
+[data-theme="neon"] {
+  --paper: #07070b;
+  --card: #0f0f16;
+  --raised: #1a1a24;
+  --ink: #f4f4ff;
+  --ink-2: #b8b8d0;
+  --muted: #8e8ea8;
+  --line: rgb(244 244 255 / 0.08);
+  --line-2: rgb(244 244 255 / 0.16);
+  --rule: rgb(244 244 255 / 0.26);
+  --accent: #ff2e88;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #4d8dff;
+  --cor: #ff4d6d;
+  --angulo: #00e58f;
+  --quantos: #ffe03d;
+  --ritmo: #00e0f0;
+  --tempo: #ff5ce1;
+  --centro: #a970ff;
+  --medida: #ff9f43;
+  --chegada: #b6ff3b;
+  --on-game: #07070b;
+  --on-quantos: #07070b;
+
+  --great: #00e58f;
+  --good: #ffe03d;
+  --meh: #ff9f43;
+  --bad: #ff4d6d;
+  --great-text: #00e58f;
+  --good-text: #ffe03d;
+  --meh-text: #ff9f43;
+  --bad-text: #ff5c78;
+  color-scheme: dark;
+}
+
+/* Black with phosphor green text, like an old terminal */
+[data-theme="terminal"] {
+  --paper: #050a06;
+  --card: #0a120b;
+  --raised: #132015;
+  --ink: #b9f7c6;
+  --ink-2: #86d497;
+  --muted: #68ad78;
+  --line: rgb(185 247 198 / 0.08);
+  --line-2: rgb(185 247 198 / 0.16);
+  --rule: rgb(185 247 198 / 0.26);
+  --accent: #ffcf5a;
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+
+  --tom: #6fa8ff;
+  --cor: #ff7a6b;
+  --angulo: #4dff88;
+  --quantos: #ffd75a;
+  --ritmo: #4de8ff;
+  --tempo: #ff8fd8;
+  --centro: #b49cff;
+  --medida: #ffb070;
+  --chegada: #c6f45a;
+  --on-game: #050a06;
+  --on-quantos: #050a06;
+
+  --great: #4dff88;
+  --good: #ffd75a;
+  --meh: #ffb070;
+  --bad: #ff7a6b;
+  --great-text: #4dff88;
+  --good-text: #ffd75a;
+  --meh-text: #ffb070;
+  --bad-text: #ff7a6b;
+  color-scheme: dark;
+}
+
+/* Notebook paper: navy ink and a red margin line */
+[data-theme="caderno"] {
+  --paper: #f7f6f0;
+  --card: #fffffb;
+  --raised: #eae8de;
+  --ink: #16213d;
+  --ink-2: #3d4966;
+  --muted: #56617d;
+  --line: rgb(22 33 61 / 0.1);
+  --line-2: rgb(22 33 61 / 0.2);
+  --rule: rgb(22 33 61 / 0.3);
+  --accent: #d3382b;
+  --shadow-float: 0 8px 24px rgb(22 33 61 / 0.08), 0 1px 2px rgb(22 33 61 / 0.06);
+
+  --tom: #2c56d4;
+  --cor: #c43a2a;
+  --angulo: #10714a;
+  --quantos: #d99a05;
+  --ritmo: #0b6b79;
+  --tempo: #9f336e;
+  --centro: #6244bd;
+  --medida: #83542a;
+  --chegada: #57720f;
+  --on-game: #fffffb;
+  --on-quantos: #16213d;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #196b43;
+  --good-text: #7e5d00;
+  --meh-text: #9c4d12;
+  --bad-text: #ab352e;
+  color-scheme: light;
+}
+
+/* Cool light grey with an indigo accent */
+[data-theme="nuvem"] {
+  --paper: #eceef2;
+  --card: #f8f9fb;
+  --raised: #dfe2e8;
+  --ink: #191c22;
+  --ink-2: #454a55;
+  --muted: #5d636f;
+  --line: rgb(25 28 34 / 0.1);
+  --line-2: rgb(25 28 34 / 0.2);
+  --rule: rgb(25 28 34 / 0.3);
+  --accent: #5558e3;
+  --shadow-float: 0 8px 24px rgb(25 28 34 / 0.08), 0 1px 2px rgb(25 28 34 / 0.06);
+
+  --tom: #2b54d0;
+  --cor: #bf3a2a;
+  --angulo: #10704a;
+  --quantos: #d69a00;
+  --ritmo: #0a6a78;
+  --tempo: #9d336d;
+  --centro: #6043ba;
+  --medida: #80532a;
+  --chegada: #55710f;
+  --on-game: #f8f9fb;
+  --on-quantos: #191c22;
+
+  --great: #2f8a57;
+  --good: #d4a12a;
+  --meh: #d97c2e;
+  --bad: #c9463a;
+  --great-text: #196b43;
+  --good-text: #7a5900;
+  --meh-text: #9a4b10;
+  --bad-text: #ab352e;
+  color-scheme: light;
+}
+
 [data-game="tom"] { --g: var(--tom); --g-ink: var(--on-game); }
 [data-game="cor"] { --g: var(--cor); --g-ink: var(--on-game); }
 [data-game="angulo"] { --g: var(--angulo); --g-ink: var(--on-game); }
@@ -364,9 +882,158 @@ kbd {
   color: var(--accent);
 }
 
+/* The games row and the menu button share one spot: whichever shows, the room is the same */
 .site-nav {
   position: relative;
-  margin-left: auto;
+  display: grid;
+  flex: 1 1 0;
+  align-items: center;
+}
+
+.site-nav > :not(.popover) {
+  grid-area: 1 / 1;
+}
+
+/* All nine names on one line, or none: SiteNav marks the row when they fit. Containment
+   keeps the names from asking the header for room; they only use what's left. */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 2px;
+  height: 2.5rem;
+  min-width: 0;
+  contain: inline-size;
+  visibility: hidden;
+}
+
+.nav-row[data-fits] {
+  visibility: visible;
+}
+
+/* Hidden, a name wider than the row's leftover room still pokes out of it and would
+   widen the page: clip it. Shown, the row keeps its overflow for the drawings. */
+.nav-row:not([data-fits]) {
+  overflow: hidden;
+}
+
+.nav-glyph {
+  flex-shrink: 0;
+  color: var(--g);
+}
+
+.row-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 10px 4px;
+  border-radius: var(--r-control);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.row-link:is(:hover, :focus-visible),
+.row-link[aria-current="page"] {
+  color: var(--ink);
+}
+
+.row-link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Pointing at a name: its drawing pops in at the left, in its colour, playing its game,
+   and the name slides over into the link's own padding, so no other name moves.
+   The game you're on keeps its drawing. */
+.row-glyph {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: -2px;
+  color: var(--g);
+  opacity: 0;
+  transform: scale(0.4) rotate(-20deg);
+  transition:
+    opacity 120ms var(--ease),
+    transform 280ms var(--spring);
+}
+
+.row-name {
+  display: inline-block;
+  transition: transform 220ms var(--spring);
+}
+
+.row-link:is(:hover, :focus-visible, [aria-current="page"]) .row-glyph {
+  opacity: 1;
+  transform: none;
+}
+
+.row-link:is(:hover, :focus-visible, [aria-current="page"]) .row-name {
+  transform: translateX(8px);
+}
+
+/* The names stand on a ruler, as wide as the names (SiteNav measures it) */
+.nav-row {
+  position: relative;
+}
+
+.nav-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--ruler-w, 0);
+  height: 5px;
+  background:
+    linear-gradient(var(--line-2), var(--line-2)) left bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(to right, var(--line-2) 0 1px, transparent 1px 6px) left bottom / 100% 4px no-repeat;
+  pointer-events: none;
+}
+
+/* The marker: a bar on the ruler under a name, in its game's colour, with a needle at its
+   middle. It rests under the game you're on and slides to whatever name you point at. */
+.nav-marker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--mw, 0);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--g, var(--ink));
+  opacity: 0;
+  transform: translateX(var(--mx, 0));
+  pointer-events: none;
+}
+
+.nav-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: inherit;
+}
+
+.nav-marker[data-on] {
+  opacity: 1;
+}
+
+.nav-marker[data-ready] {
+  transition:
+    transform 420ms var(--spring),
+    width 420ms var(--spring),
+    background-color 200ms var(--ease),
+    opacity 200ms var(--ease);
 }
 
 .nav-link {
@@ -395,11 +1062,6 @@ kbd {
   background: var(--card);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.nav-glyph {
-  flex-shrink: 0;
-  color: var(--g);
 }
 
 .nav-dot {
@@ -436,9 +1098,14 @@ kbd {
   color: var(--ink);
 }
 
-/* Nine games don't fit in a row of links, so they live in one menu at every size */
+/* When the names don't fit, the games live behind this button */
 .nav-toggle {
   display: inline-flex;
+  justify-self: end;
+}
+
+.nav-toggle[hidden] {
+  display: none;
 }
 
 .nav-menu {
@@ -515,6 +1182,53 @@ kbd {
 
 .theme-menu {
   min-width: 180px;
+  max-height: calc(100svh - var(--header-h) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.theme-group {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-content: start;
+}
+
+.theme-group-label {
+  padding: 8px 8px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.popover.theme-menu {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4px;
+  width: min(24rem, calc(100vw - 32px));
+}
+
+/* On phones the two columns need the whole width: the menu hangs from the header instead
+   of the button, edge to edge below it */
+@media (max-width: 35em) {
+  .theme-picker {
+    position: static;
+  }
+
+  .popover.theme-menu {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}
+
+@media (max-width: 20em) {
+  .popover.theme-menu {
+    left: 12px;
+    right: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .theme-option {
@@ -523,7 +1237,7 @@ kbd {
   gap: 12px;
   width: 100%;
   min-height: 40px;
-  padding: 0 12px 0 10px;
+  padding: 0 12px 0 8px;
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
@@ -536,10 +1250,25 @@ kbd {
   transition: background-color var(--t-fast) var(--ease);
 }
 
-.theme-option:hover,
+/* Pointing at a theme is a half step; the theme in use is a full step with a check */
+.theme-option:hover {
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+}
+
 .theme-option.is-active {
   background: var(--raised);
 }
+
+.theme-option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-check {
+  flex: none;
+  color: var(--ink-2);
+}
+
 
 .site-main {
   min-height: 70vh;
@@ -2537,9 +3266,15 @@ kbd {
    The little drawing next to a game's name plays its game on hover:
    in the menu, in "Outros jogos de hoje" and on the game's own title. */
 
+/* Each moving part names its little game once: --play for hover and the like,
+   --intro for the menu opening (same motion under other keyframe names, see there).
+   Every other part, and anything inside a moving group, plays nothing. */
 .glyph * {
   transform-box: fill-box;
   transform-origin: center;
+  --play: none;
+  --intro: none;
+  --play-delay: 0ms;
 }
 
 .gl-hand,
@@ -2552,35 +3287,24 @@ kbd {
 .gl-c { transform-origin: 50px 47px; }
 .gl-glass { transform-origin: 50px 50px; }
 .gl-bar { transform-origin: bottom; }
+.gl-span { transform-origin: left center; }
+.gl-arc { stroke-dasharray: 90; }
 
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-wave {
-  animation: gl-wave 700ms var(--ease);
-}
+.gl-wave { --play: gl-wave 700ms var(--ease); --intro: gl-wave-in 700ms var(--ease) backwards; }
+.gl-c { --play: gl-orbit 700ms var(--ease); --intro: gl-orbit-in 700ms var(--ease) backwards; }
+.gl-hand { --play: gl-sweep 800ms var(--ease); --intro: gl-sweep-in 800ms var(--ease) backwards; }
+.gl-dot { --play: gl-flash 450ms var(--ease) both; --intro: gl-flash-in 450ms var(--ease) backwards; --play-delay: calc(var(--i) * 25ms); }
+.gl-bar { --play: gl-bounce 600ms var(--ease) both; --intro: gl-bounce-in 600ms var(--ease) backwards; --play-delay: calc(var(--i) * 60ms); }
+.gl-glass { --play: gl-flip 700ms var(--ease); --intro: gl-flip-in 700ms var(--ease) backwards; }
+.gl-sand { --play: gl-sand 700ms var(--ease); --intro: gl-sand-in 700ms var(--ease) backwards; }
+.gl-arc { --play: gl-draw 700ms var(--ease); --intro: gl-draw-in 700ms var(--ease) backwards; }
+.gl-center { --play: gl-flash 450ms var(--ease) both; --intro: gl-flash-in 450ms var(--ease) backwards; --play-delay: 350ms; }
+.gl-span { --play: gl-stretch 700ms var(--ease); --intro: gl-stretch-in 700ms var(--ease) backwards; }
+.gl-ball { --play: gl-roll 800ms var(--ease); --intro: gl-roll-in 800ms var(--ease) backwards; }
 
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-c {
-  animation: gl-orbit 700ms var(--ease);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-hand {
-  animation: gl-sweep 800ms var(--ease);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-dot {
-  animation: gl-flash 450ms var(--ease) both;
-  animation-delay: calc(var(--i) * 25ms);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-bar {
-  animation: gl-bounce 600ms var(--ease) both;
-  animation-delay: calc(var(--i) * 60ms);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-glass {
-  animation: gl-flip 700ms var(--ease);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-sand {
-  animation: gl-sand 700ms var(--ease);
+:is(.nav-link:hover, .nav-link:focus-visible, .row-link:hover, .row-link:focus-visible, .more-link:hover, .game-title:hover) .glyph * {
+  animation: var(--play);
+  animation-delay: var(--play-delay);
 }
 
 @keyframes gl-wave {
@@ -4072,12 +4796,10 @@ html:has(.editor[open]) {
     text-underline-offset: 4px;
   }
 
-  .game-row:hover .gl-wave { animation: gl-wave 700ms var(--ease); }
-  .game-row:hover .gl-c { animation: gl-orbit 700ms var(--ease); }
-  .game-row:hover .gl-hand { animation: gl-sweep 800ms var(--ease); }
-  .game-row:hover .gl-dot { animation: gl-flash 450ms var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
-  .game-row:hover .gl-bar { animation: gl-bounce 600ms var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
-  .game-row:hover .gl-glass { animation: gl-flip 700ms var(--ease); }
+  .game-row:hover .glyph * {
+    animation: var(--play);
+    animation-delay: var(--play-delay);
+  }
 }
 
 /* Track 6px tall, the record mark 12px, both centred in a 12px box so the bar lines up with the name */
@@ -4710,13 +5432,10 @@ html:has(.editor[open]) {
   transform: scale(0.96);
 }
 
-.game-option:has(input:checked) .gl-wave { animation: gl-wave 700ms var(--ease); }
-.game-option:has(input:checked) .gl-c { animation: gl-orbit 700ms var(--ease); }
-.game-option:has(input:checked) .gl-hand { animation: gl-sweep 800ms var(--ease); }
-.game-option:has(input:checked) .gl-dot { animation: gl-flash 450ms var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
-.game-option:has(input:checked) .gl-bar { animation: gl-bounce 600ms var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
-.game-option:has(input:checked) .gl-glass { animation: gl-flip 700ms var(--ease); }
-.game-option:has(input:checked) .gl-sand { animation: gl-sand 700ms var(--ease); }
+.game-option:has(input:checked) .glyph * {
+  animation: var(--play);
+  animation-delay: var(--play-delay);
+}
 
 @media (max-width: 35em) {
   .editor {
@@ -4805,6 +5524,17 @@ html:has(.editor[open]) {
   animation-delay: calc(50ms + var(--n, 0) * 35ms);
 }
 
+/* The theme menu has up to nine rows a column: they land quicker, counted per column,
+   and the column labels hold still */
+.theme-menu li {
+  animation-duration: 300ms;
+  animation-delay: calc(20ms + var(--n, 0) * 15ms);
+}
+
+.theme-menu .theme-group-label {
+  animation: none;
+}
+
 @keyframes menu-item-in {
   from {
     opacity: 0;
@@ -4812,35 +5542,111 @@ html:has(.editor[open]) {
   }
 }
 
-/* As each game row lands, its drawing plays its game once */
-.nav-menu .nav-link .gl-wave { animation: gl-wave 700ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms); }
-.nav-menu .nav-link .gl-c { animation: gl-orbit 700ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms); }
-.nav-menu .nav-link .gl-hand { animation: gl-sweep 800ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms); }
-.nav-menu .nav-link .gl-dot { animation: gl-flash 450ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms + var(--i) * 25ms); }
-.nav-menu .nav-link .gl-bar { animation: gl-bounce 600ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms + var(--i) * 60ms); }
-.nav-menu .nav-link .gl-glass { animation: gl-flip 700ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms); }
-.nav-menu .nav-link .gl-sand { animation: gl-sand 700ms var(--ease) backwards; animation-delay: calc(180ms + var(--n) * 35ms); }
-
-/* Menu button: the three lines turn into the X */
-.toggle-icon {
-  display: inline-grid;
+/* As each game row lands, its drawing plays its game once. Hovering a row plays it
+   again: that needs keyframes under other names, because a browser never restarts
+   an animation whose name stays the same. The intro stays in the list while hovered,
+   so leaving the row doesn't replay it either. */
+.nav-menu .nav-link .glyph * {
+  animation: var(--intro);
+  animation-delay: calc(180ms + var(--n) * 35ms + var(--play-delay));
 }
 
-.toggle-icon svg {
-  grid-area: 1 / 1;
+.nav-menu .nav-link:is(:hover, :focus-visible) .glyph * {
+  animation: var(--intro), var(--play);
+  animation-delay: calc(180ms + var(--n) * 35ms + var(--play-delay)), var(--play-delay);
+}
+
+@keyframes gl-wave-in {
+  0% { transform: translateX(0) scaleY(1); }
+  35% { transform: translateX(-6px) scaleY(1.35); }
+  70% { transform: translateX(4px) scaleY(0.8); }
+  100% { transform: translateX(0) scaleY(1); }
+}
+
+@keyframes gl-orbit-in { to { transform: rotate(120deg); } }
+
+@keyframes gl-sweep-in {
+  0% { transform: rotate(0deg); }
+  60% { transform: rotate(380deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes gl-flash-in {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes gl-bounce-in {
+  0% { transform: scaleY(1); }
+  35% { transform: scaleY(0.35); }
+  70% { transform: scaleY(1.18); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes gl-flip-in { to { transform: rotate(180deg); } }
+@keyframes gl-sand-in { 0%, 60% { opacity: 0; } }
+@keyframes gl-draw-in { from { stroke-dashoffset: 90; } }
+
+@keyframes gl-stretch-in {
+  0% { transform: scaleX(1); }
+  40% { transform: scaleX(0.6); }
+  75% { transform: scaleX(1.08); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes gl-roll-in {
+  0% { transform: translateX(0); }
+  60% { transform: translateX(44px); opacity: 1; }
+  61% { opacity: 0; transform: translateX(44px); }
+  62% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* Menu button: the nine dots (one per game) turn into the X */
+.toggle-icon {
+  flex: none;
+  overflow: visible;
+}
+
+.ti-corner {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
   transition:
-    transform 450ms var(--spring),
+    transform 300ms var(--ease),
     opacity 200ms var(--ease);
 }
 
-.nav-toggle[aria-expanded="true"] .toggle-icon svg:first-child {
-  opacity: 0;
-  transform: rotate(90deg) scale(0.5);
+.ti-cross {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 450ms var(--spring);
 }
 
-.nav-toggle[aria-expanded="false"] .toggle-icon svg:last-child {
+/* Dots every 7 units along a 14-unit arm: one at each end and one in the middle */
+.ti-arm {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 7;
+  transition:
+    stroke-dasharray 300ms var(--ease),
+    stroke-width 300ms var(--ease);
+}
+
+.nav-toggle[aria-expanded="true"] .ti-corner {
   opacity: 0;
-  transform: rotate(-90deg) scale(0.5);
+  transform: scale(0);
+}
+
+.nav-toggle[aria-expanded="true"] .ti-cross {
+  transform: rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .ti-arm {
+  stroke-width: 1.75;
+  stroke-dasharray: 14 0;
 }
 
 /* The theme swatch turns while its menu is open, on phones too */
@@ -5110,16 +5916,61 @@ html.theme-switching::view-transition-new(root) {
   stroke-width: 1.5;
 }
 
+/* Lines drawn with pathLength="1" draw themselves in from the start, and crumble into dots on the way out */
+@keyframes line-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+/* Solid, then dashes, then dots, then gone. Used with ease-in-out: the site's
+   ease-out would finish it before the eye catches it. */
+@keyframes line-crumble {
+  0% {
+    stroke-dasharray: 0.05 0;
+    opacity: 1;
+  }
+  45% {
+    stroke-dasharray: 0.014 0.036;
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 0 0.05;
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* A ring leaving a point: taps, the start of a line, a launch, a hit */
+@keyframes ring-out {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
 .centro-arc {
   fill: none;
   stroke: var(--ink);
   stroke-width: 4;
   stroke-linecap: round;
-  transition: opacity 450ms var(--ease);
+  stroke-dasharray: 1;
+  animation: line-draw 450ms var(--ease) both;
 }
 
 .centro-arc.is-gone {
-  opacity: 0;
+  animation: line-crumble 650ms ease-in-out forwards;
 }
 
 .centro-hair {
@@ -5128,14 +5979,46 @@ html.theme-switching::view-transition-new(root) {
   opacity: 0.45;
 }
 
+.centro-mark {
+  animation: plane-in 250ms var(--ease);
+}
+
 .centro-guess {
   fill: color-mix(in srgb, var(--g) 22%, transparent);
   stroke: var(--g);
   stroke-width: 2.5;
 }
 
+.centro-mark .centro-guess {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 350ms var(--spring);
+}
+
+.centro-ripple,
+.centro-hit {
+  fill: none;
+  stroke: var(--g);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: ring-out 500ms var(--ease) forwards;
+}
+
+/* A close guess: a ring goes out from the true centre once it lands */
+.centro-hit {
+  animation-duration: 800ms;
+  animation-delay: 650ms;
+}
+
 .centro-true {
   fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 450ms var(--spring) 550ms both;
 }
 
 .centro-ghost {
@@ -5146,23 +6029,64 @@ html.theme-switching::view-transition-new(root) {
   animation: plane-in 600ms var(--ease) both;
 }
 
+/* From your mark to the centre, drawn after the picture settles */
 .centro-miss {
+  fill: none;
   stroke: var(--g);
   stroke-width: 2;
-  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: line-draw 400ms var(--ease) 150ms both;
 }
 
-.span-target line,
-.span-guess line {
+.span-target :is(line, path),
+.span-guess :is(line, path) {
+  fill: none;
   stroke-width: 4;
   stroke-linecap: round;
 }
 
-.span-target line { stroke: var(--ink); }
-.span-guess line { stroke: var(--g); }
+.span-target :is(line, path) { stroke: var(--ink); }
+.span-guess :is(line, path) { stroke: var(--g); }
 
+/* The segment draws from its start, then the end caps snap on */
+.span-draw > path {
+  stroke-dasharray: 1;
+  animation: line-draw var(--draw-ms, 200ms) var(--ease) var(--draw-delay, 0ms) both;
+}
+
+.span-draw > line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 280ms var(--spring) calc(var(--draw-delay, 0ms) + var(--draw-ms, 200ms) - 40ms) both;
+}
+
+/* In the result your line grows out of the start, slower */
 .span-grow {
-  animation: plane-in 500ms var(--ease) 150ms both;
+  --draw-ms: 550ms;
+  --draw-delay: 200ms;
+}
+
+.span-crumble > path {
+  animation: line-crumble 420ms ease-in-out forwards;
+}
+
+.span-crumble > line {
+  animation: fade-out 200ms ease-in forwards;
+}
+
+/* The mask: short strokes flicker where the line was, so the eye can't hold on to it */
+.mask-stroke {
+  stroke: var(--ink-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: mask-flicker 260ms var(--ease) forwards;
+}
+
+@keyframes mask-flicker {
+  30% { opacity: 0.4; }
+  100% { opacity: 0; }
 }
 
 .span-guide {
@@ -5176,10 +6100,28 @@ html.theme-switching::view-transition-new(root) {
   fill: var(--card);
   stroke: var(--g);
   stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 150ms var(--ease);
+  animation: pop-in 300ms var(--spring);
+}
+
+.plane.is-dragging .span-handle {
+  transform: scale(1.25);
 }
 
 .span-start {
   fill: var(--g);
+}
+
+.span-start-ring {
+  fill: none;
+  stroke: var(--g);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-out 1600ms var(--ease) infinite;
 }
 
 @keyframes plane-in {
@@ -5229,13 +6171,70 @@ html.theme-switching::view-transition-new(root) {
 }
 
 .track-ball { fill: var(--ink); }
-.track-you { fill: var(--g); animation: plane-in 400ms var(--ease) 200ms both; }
+
+/* The seam on the ball turns as it rolls; the trail behind it shows its speed */
+.track-seam {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.track-trail { fill: var(--ink); }
+
+/* A puff at the start line as the ball is let go */
+.track-puff {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ring-out 600ms var(--ease) forwards;
+}
+
+/* A flash along the cover's edge as the ball goes under; the delay is set from the round */
+.track-swallow {
+  stroke: var(--g);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: track-swallow 450ms var(--ease) forwards;
+}
+
+@keyframes track-swallow {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
+}
+
+/* In the result your ball rolls in from the start to where it was */
+.track-you {
+  fill: var(--g);
+  animation: track-slide 650ms var(--ease) 150ms both;
+}
+
+@keyframes track-slide {
+  from { transform: translateX(var(--from, 0px)); }
+}
 
 .track-ghost {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
   stroke-dasharray: 3 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 400ms var(--spring) 650ms both;
+}
+
+.track.is-revealed .track-finish {
+  animation: finish-flash 600ms var(--ease) 750ms;
+}
+
+@keyframes finish-flash {
+  40% { stroke-width: 7; }
 }
 
 /* ───────────── Card previews: Centro, Medida, Chegada ───────────── */
@@ -5323,29 +6322,7 @@ html.theme-switching::view-transition-new(root) {
   100% { transform: translateX(var(--run)); }
 }
 
-/* Glyphs: the arc draws, the ruler stretches, the ball rolls */
-.gl-arc {
-  stroke-dasharray: 90;
-}
-
-.gl-span { transform-origin: left center; }
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-arc {
-  animation: gl-draw 700ms var(--ease);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-center {
-  animation: gl-flash 450ms var(--ease) 350ms both;
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-span {
-  animation: gl-stretch 700ms var(--ease);
-}
-
-:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-ball {
-  animation: gl-roll 800ms var(--ease);
-}
-
+/* Glyph keyframes for the newer games: the arc draws, the ruler stretches, the ball rolls */
 @keyframes gl-draw {
   from { stroke-dashoffset: 90; }
 }
@@ -5363,6 +6340,239 @@ html.theme-switching::view-transition-new(root) {
   61% { opacity: 0; transform: translateX(44px); }
   62% { transform: translateX(0); opacity: 0; }
   100% { transform: translateX(0); opacity: 1; }
+}
+
+/* ───────────── Sound on/off ─────────────
+   A speaker: its waves pulse out when sound comes on, and fold away behind an X when it goes off. */
+
+.sound-toggle {
+  justify-content: center;
+  min-width: 40px;
+  padding: 0 8px;
+}
+
+.sound-icon {
+  flex: none;
+  overflow: visible;
+}
+
+.sp-wave {
+  transform-box: view-box;
+  transform-origin: 11px 12px;
+  transition:
+    opacity 200ms var(--ease),
+    transform 350ms var(--spring);
+}
+
+.sp-x {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 300ms var(--ease) 80ms;
+}
+
+.sound-toggle:not([data-muted]) .sp-wave {
+  animation: sp-pulse 600ms var(--ease);
+}
+
+.sound-toggle:not([data-muted]) .sp-wave-2 {
+  animation-delay: 90ms;
+}
+
+.sound-toggle[data-muted] .sp-wave {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.sound-toggle[data-muted] .sp-x {
+  stroke-dashoffset: 0;
+}
+
+.sound-toggle[data-muted] {
+  color: var(--muted);
+}
+
+@keyframes sp-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* In the games played by ear, when sounds are off */
+.intro-note.is-muted {
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--ink-2);
+}
+
+/* ───────────── Preloader ─────────────
+   The first screen of a visit (once per session; THEME_SCRIPT marks the rest). A ruler
+   draws itself, the letters rise onto it, then the dot drops in like a dart and sticks:
+   it squashes, rings go out, and the tick under it lights up. Then everything lifts away.
+   CSS only, so it leaves on time even if scripts are slow. */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  animation: pl-out 450ms var(--ease) 1450ms forwards;
+}
+
+[data-intro="seen"] .preloader {
+  display: none;
+}
+
+@keyframes pl-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.pl-mark {
+  display: grid;
+  gap: 0.18em;
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  animation: pl-lift 450ms var(--ease) 1450ms forwards;
+}
+
+@keyframes pl-lift {
+  to { transform: translateY(-0.2em) scale(0.97); }
+}
+
+.pl-word {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--ink);
+  font-size: 1em;
+  font-weight: 600;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pl-letter {
+  display: inline-block;
+  opacity: 0;
+  animation: pl-rise 560ms var(--spring) calc(140ms + var(--i) * 45ms) forwards;
+}
+
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The dot and its rings share a spot the size of the dot */
+.pl-hit {
+  position: relative;
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.05em;
+}
+
+.pl-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation:
+    pl-drop 480ms cubic-bezier(0.55, 0, 1, 0.45) 560ms forwards,
+    pl-squash 420ms var(--ease) 1040ms;
+}
+
+/* Falling: speeds up like something thrown */
+@keyframes pl-drop {
+  from {
+    opacity: 1;
+    transform: translateY(-3.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Landing: flattens on impact, springs back */
+@keyframes pl-squash {
+  0% { transform: scale(1.6, 0.5); }
+  45% { transform: scale(0.85, 1.2) translateY(-0.06em); }
+  100% { transform: none; }
+}
+
+.pl-ring {
+  position: absolute;
+  inset: -0.04em;
+  border: 0.025em solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: pl-ring 700ms var(--ease) 1040ms forwards;
+}
+
+.pl-ring + .pl-ring {
+  animation-delay: 1150ms;
+}
+
+@keyframes pl-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+/* The ruler sweeps in from the left; the tick under the dot lights up when it lands */
+.pl-ruler {
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: pl-sweep 650ms var(--ease) 60ms forwards;
+}
+
+.pl-ruler::after {
+  content: "";
+  position: absolute;
+  right: 0.09em;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: pl-tick 350ms var(--spring) 1060ms forwards;
+}
+
+@keyframes pl-sweep {
+  to { transform: none; }
+}
+
+@keyframes pl-tick {
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader {
+    display: none;
+  }
 }
 
 /* ───────────── Narrow screens and big text ─────────────
@@ -5383,11 +6593,25 @@ html.theme-switching::view-transition-new(root) {
   }
 
   .theme-button,
+  .sound-toggle,
   .account-signin {
     justify-content: center;
-    min-width: 40px;
+    min-width: 38px;
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 6px;
+  }
+
+  /* Five things share the header on a phone: a bit less of everything keeps one line */
+  .header-row {
+    column-gap: 4px;
+  }
+
+  .wordmark {
+    font-size: 1.375rem;
+  }
+
+  .nav-toggle {
+    padding: 0 10px;
   }
 }
 
@@ -5403,9 +6627,9 @@ html.theme-switching::view-transition-new(root) {
 
   .nav-toggle {
     justify-content: center;
-    min-width: 40px;
+    min-width: 38px;
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 6px;
   }
 }
 
@@ -5416,7 +6640,7 @@ html.theme-switching::view-transition-new(root) {
   }
 
   .header-row {
-    column-gap: 4px;
+    column-gap: 2px;
   }
 
   .wordmark {
@@ -5425,10 +6649,15 @@ html.theme-switching::view-transition-new(root) {
 
   .theme-button,
   .nav-toggle,
+  .sound-toggle,
   .account-signin {
-    min-width: 36px;
+    min-width: 34px;
     min-height: 36px;
-    padding: 0 6px;
+    padding: 0 5px;
+  }
+
+  .account-slot {
+    width: 34px;
   }
 }
 
@@ -5497,6 +6726,7 @@ html.theme-switching::view-transition-new(root) {
 
   .theme-button,
   .nav-toggle,
+  .sound-toggle,
   .account-signin {
     min-width: 34px;
     padding: 0 4px;

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { CalendarDays, MapPin, Pencil } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -201,9 +200,9 @@ function ProfileLayout({
         <>
           <section className="profile-empty">
             <p>Nada por aqui ainda</p>
-            <Link href="/" className="btn">
+            <NavLink href="/" className="btn">
               Jogar
-            </Link>
+            </NavLink>
           </section>
           <MedalSection medals={data.medals} />
         </>
@@ -316,10 +315,10 @@ function GameTable({ view }: { view: ProfileView }) {
           return (
             <tr key={g.slug} className="game-row" data-game={g.slug}>
               <th scope="row">
-                <Link href={`/${g.slug}`} className="game-row-name">
+                <NavLink href={`/${g.slug}`} className="game-row-name">
                   <GameGlyph slug={g.slug} size={20} />
                   {g.name}
-                </Link>
+                </NavLink>
                 <span className="game-row-plays small muted">
                   {plays ? plural(plays, "desafio", "desafios") : "Ainda não jogou"}
                 </span>

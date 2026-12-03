@@ -7,13 +7,61 @@
 //
 // The analyser lets the wave animation follow what you actually hear, reverb tail included.
 
+import { useSyncExternalStore } from "react";
+
 interface Engine {
   ctx: AudioContext;
   bus: GainNode;
+  master: GainNode;
   analyser: AnalyserNode;
 }
 
 let engine: Engine | null = null;
+
+// ---------- Sound on/off ----------
+// Turning sound off silences the master gain. The engine keeps running: Ritmo and Tempo
+// schedule on the audio clock, which must not stop.
+
+const SOUND_KEY = "cravado:sound";
+const MASTER_GAIN = 0.9;
+let muted: boolean | null = null;
+const soundListeners = new Set<() => void>();
+
+/** Whether the player turned sounds off. Remembered between visits. */
+export function isMuted(): boolean {
+  if (muted === null) {
+    try {
+      muted = localStorage.getItem(SOUND_KEY) === "off";
+    } catch {
+      muted = false;
+    }
+  }
+  return muted;
+}
+
+export function setMuted(next: boolean) {
+  muted = next;
+  try {
+    localStorage.setItem(SOUND_KEY, next ? "off" : "on");
+  } catch {
+    // Storage blocked: the choice still holds for this visit.
+  }
+  if (engine) engine.master.gain.setTargetAtTime(next ? 0 : MASTER_GAIN, engine.ctx.currentTime, 0.015);
+  soundListeners.forEach((l) => l());
+}
+
+export function useMuted(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      soundListeners.add(cb);
+      return () => {
+        soundListeners.delete(cb);
+      };
+    },
+    isMuted,
+    () => false,
+  );
+}
 
 function makeImpulse(ctx: AudioContext, seconds: number, decay: number): AudioBuffer {
   const length = Math.floor(ctx.sampleRate * seconds);
@@ -36,7 +84,7 @@ export function audio(): Engine {
 
     const bus = ctx.createGain();
     const master = ctx.createGain();
-    master.gain.value = 0.9;
+    master.gain.value = isMuted() ? 0 : MASTER_GAIN;
 
     const reverb = ctx.createConvolver();
     reverb.buffer = makeImpulse(ctx, 3.2, 2.6);
@@ -58,7 +106,7 @@ export function audio(): Engine {
     bus.connect(reverb).connect(wet).connect(master);
     master.connect(comp).connect(analyser).connect(ctx.destination);
 
-    engine = { ctx, bus, analyser };
+    engine = { ctx, bus, master, analyser };
   }
   if (engine.ctx.state === "suspended") void engine.ctx.resume();
   return engine;
@@ -200,7 +248,7 @@ export function pluck(freq: number, when?: number, volume = 0.42) {
 }
 
 /** A soft wooden tick for count-ins. */
-export function tick(when?: number, accent = false) {
+export function tick(when?: number, accent = false, volume = 0.16) {
   const { ctx, bus } = audio();
   const t = when ?? ctx.currentTime + 0.005;
   const osc = ctx.createOscillator();
@@ -209,7 +257,7 @@ export function tick(when?: number, accent = false) {
   osc.frequency.exponentialRampToValueAtTime(accent ? 900 : 700, t + 0.04);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.16, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.003);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
   osc.connect(g).connect(bus);
   osc.start(t);
@@ -268,4 +316,132 @@ export function hum(freq: number, when: number, seconds: number, volume = 0.24) 
     osc.start(when);
     osc.stop(when + seconds + release + 0.05);
   }
+}
+
+// ---------- Effects for the drawing and timing games (Centro, Medida, Chegada) ----------
+// None of these carry the answer: no pitch follows a length, no sound plays while the ball is hidden.
+
+/** A short glide between two pitches: a line being drawn, an arc sweeping in. */
+export function swoosh(from: number, to: number, seconds = 0.25, volume = 0.1) {
+  const { ctx, bus } = audio();
+  const t = ctx.currentTime + 0.005;
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + seconds);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + Math.min(0.04, seconds / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(g).connect(bus);
+  osc.start(t);
+  osc.stop(t + seconds + 0.05);
+}
+
+let noiseBuffer: AudioBuffer | null = null;
+
+/** A looping source of white noise, shared buffer. */
+function noise(ctx: AudioContext): AudioBufferSourceNode {
+  if (!noiseBuffer) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  src.loop = true;
+  return src;
+}
+
+/** A breath of filtered noise sliding down: something being wiped away. */
+export function hush(seconds = 0.4, volume = 0.09) {
+  const { ctx, bus } = audio();
+  const t = ctx.currentTime + 0.005;
+  const src = noise(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 0.9;
+  filter.frequency.setValueAtTime(2600, t);
+  filter.frequency.exponentialRampToValueAtTime(500, t + seconds);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + seconds * 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  src.connect(filter).connect(g).connect(bus);
+  src.start(t);
+  src.stop(t + seconds + 0.05);
+}
+
+/**
+ * A ball rolling: low noise with a wobble that speeds up with the ball.
+ * `hide(at)` sends it behind a wall that many seconds from now: a soft thud, then quiet.
+ * `stop()` silences it at once.
+ */
+export function roll(unitsPerSecond: number, volume = 0.2) {
+  const { ctx, bus } = audio();
+  const t = ctx.currentTime + 0.005;
+  const src = noise(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 380;
+  filter.Q.value = 1.4;
+  // The wobble: gain swings around 1 at a rate tied to the speed
+  const wobble = ctx.createGain();
+  wobble.gain.value = 1;
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = Math.min(18, Math.max(4, unitsPerSecond / 12));
+  const depth = ctx.createGain();
+  depth.gain.value = 0.45;
+  lfo.connect(depth).connect(wobble.gain);
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(volume, t + 0.06);
+  src.connect(filter).connect(wobble).connect(amp).connect(bus);
+  src.start(t);
+  lfo.start(t);
+
+  const fadeOut = (when: number, seconds: number) => {
+    amp.gain.cancelScheduledValues(when);
+    amp.gain.setTargetAtTime(0.0001, when, seconds / 3);
+    filter.frequency.setTargetAtTime(140, when, seconds / 3);
+    // stop() may be called again later; the last call wins
+    src.stop(when + seconds + 0.2);
+    lfo.stop(when + seconds + 0.2);
+  };
+
+  let thud: OscillatorNode | null = null;
+
+  return {
+    hide(at: number) {
+      const when = ctx.currentTime + at;
+      fadeOut(when, 0.12);
+      // A soft knock as the ball goes under
+      thud = ctx.createOscillator();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(170, when);
+      thud.frequency.exponentialRampToValueAtTime(90, when + 0.18);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(0.3, when + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.25);
+      thud.connect(g).connect(bus);
+      thud.start(when);
+      thud.stop(when + 0.3);
+    },
+    stop() {
+      const now = ctx.currentTime;
+      fadeOut(now, 0.06);
+      // Tapped before the ball went under: the knock must not play later
+      thud?.stop(now);
+    },
+  };
+}
+
+/** The round's verdict: a rising arpeggio when close, a soft falling pair when far. Matches tier() in format.ts. */
+export function chime(score: number, delay = 0.03) {
+  const { ctx } = audio();
+  const t = ctx.currentTime + delay;
+  const notes =
+    score >= 9.5 ? [784, 988, 1175, 1568] : score >= 8.5 ? [784, 988, 1175] : score >= 6 ? [659, 784] : score >= 3 ? [587, 523] : [440, 370];
+  notes.forEach((f, i) => pluck(f, t + i * 0.085, 0.26));
 }

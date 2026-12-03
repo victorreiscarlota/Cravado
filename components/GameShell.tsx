@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Headphones } from "lucide-react";
+import { ArrowRight, Headphones, VolumeX } from "lucide-react";
+import { setMuted, useMuted } from "@/lib/audio";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
@@ -275,13 +276,30 @@ function Intro({
           Treinar
         </button>
       </div>
-      {AUDIO_GAMES.includes(meta.slug) && (
-        <p className="small muted intro-note">
-          <Headphones size={16} strokeWidth={1.5} aria-hidden />
-          Use fones ou aumente o volume
-        </p>
-      )}
+      {AUDIO_GAMES.includes(meta.slug) && <AudioNote />}
     </section>
+  );
+}
+
+/** Games played by ear: a hint about headphones, or a way back if sounds are off. */
+function AudioNote() {
+  const muted = useMuted();
+  if (muted) {
+    return (
+      <p className="small intro-note is-muted">
+        <VolumeX size={16} strokeWidth={1.5} aria-hidden />
+        Os sons estão desligados
+        <button type="button" className="link-button" onClick={() => setMuted(false)}>
+          Ligar sons
+        </button>
+      </p>
+    );
+  }
+  return (
+    <p className="small muted intro-note">
+      <Headphones size={16} strokeWidth={1.5} aria-hidden />
+      Use fones ou aumente o volume
+    </p>
   );
 }
 
