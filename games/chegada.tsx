@@ -3,45 +3,13 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { audio, chime, roll, tick } from "@/lib/audio";
-import type { Difficulty } from "@/lib/config";
-import type { Rng } from "@/lib/daily";
-import { closeness, fmt1, fmt2 } from "@/lib/format";
+import { fmt1, fmt2 } from "@/lib/format";
 import { buzz } from "@/lib/haptics";
+import { chegadaRules, lateLimit, type ChegadaAnswer, type ChegadaTarget } from "@/lib/rules/chegada";
 import { ReadyPrompt, RoundResult } from "./ui";
 
-interface ChegadaTarget {
-  /** How long the ball is in sight, then how long it travels behind the cover. */
-  visibleMs: number;
-  hiddenMs: number;
-  /** Right to left instead of left to right. */
-  reverse: boolean;
-}
-
-const PARAMS: Record<
-  Difficulty,
-  { visible: [number, number]; hidden: [number, number]; reverse: number; half: number }
-> = {
-  facil: { visible: [1600, 2400], hidden: [500, 1100], reverse: 0, half: 18 },
-  dificil: { visible: [700, 1200], hidden: [1100, 2400], reverse: 0.4, half: 15 },
-};
-
-const pick = (rng: Rng, [lo, hi]: [number, number]) => lo + rng() * (hi - lo);
-
-/**
- * The miss as a share of the time spent hidden, so long stretches forgive more.
- * Under a second hidden it counts as a second: a short stretch is not a reason to be harsh.
- */
-const missPct = (deltaMs: number, hiddenMs: number) => (Math.abs(deltaMs) / Math.max(hiddenMs, 1000)) * 100;
-
-const impl: GameImpl<ChegadaTarget> = {
-  makeTarget(rng, difficulty) {
-    const p = PARAMS[difficulty];
-    return {
-      visibleMs: Math.round(pick(rng, p.visible)),
-      hiddenMs: Math.round(pick(rng, p.hidden)),
-      reverse: rng() < p.reverse,
-    };
-  },
+const impl: GameImpl<ChegadaTarget, ChegadaAnswer> = {
+  makeTarget: chegadaRules.makeTarget,
   Round: ChegadaRound,
 };
 
@@ -60,8 +28,7 @@ const TRAIL_MS = [40, 80, 120];
 
 type Phase = "ready" | "run" | "result";
 
-function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<ChegadaTarget>) {
-  const { half } = PARAMS[difficulty];
+function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<ChegadaTarget, ChegadaAnswer>) {
   const total = target.visibleMs + target.hiddenMs;
   const coverX = START + ((FINISH - START) * target.visibleMs) / total;
   const [phase, setPhase] = useState<Phase>("ready");
@@ -74,17 +41,17 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   // Two taps in one frame must not answer twice.
   const answered = useRef(false);
 
-  const score = closeness(delta === null ? 100 : missPct(delta, target.hiddenMs), half);
+  const score = delta === null ? 0 : chegadaRules.score(target, { delta }, difficulty);
 
   function finish(d: number, tapped: boolean) {
     if (phase !== "run" || answered.current) return;
     answered.current = true;
     rolling.current?.stop();
-    const s = closeness(missPct(d, target.hiddenMs), half);
+    const s = chegadaRules.score(target, { delta: d }, difficulty);
     if (tapped) tick(undefined, true, 0.22);
     chime(s, tapped ? 0.16 : 0.03);
     setDelta(d);
-    onSubmit(s);
+    onSubmit(s, { delta: d });
     setPhase("result");
   }
 
@@ -97,7 +64,7 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     finish(now - t0 - total, true);
   }
 
-  const onTimeout = useEffectEvent(() => finish(Math.max(1200, target.hiddenMs), false));
+  const onTimeout = useEffectEvent(() => finish(lateLimit(target), false));
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if ((e.code !== "Space" && e.key !== "Enter") || e.repeat) return;
     e.preventDefault();
@@ -108,7 +75,7 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   useEffect(() => {
     if (phase !== "run") return;
     let frame = 0;
-    const late = Math.max(1200, target.hiddenMs);
+    const late = lateLimit(target);
     const xAt = (t: number) => START + (FINISH - START) * Math.min(1, Math.max(0, t) / total);
     // The rumble goes quiet the moment the ball goes under, so sound never tells when it arrives.
     const sound = roll(((FINISH - START) / total) * 1000);
@@ -133,7 +100,7 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
       window.removeEventListener("keydown", handler);
       sound.stop();
     };
-  }, [phase, total, target.hiddenMs, target.visibleMs]);
+  }, [phase, total, target]);
 
   if (phase === "ready") {
     return (

@@ -6,40 +6,19 @@ import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShel
 import { useAfter } from "@/components/hooks";
 import { cyclesFor, Waves, wavePath } from "@/components/Waves";
 import { playTone, Voice } from "@/lib/audio";
-import type { Difficulty } from "@/lib/config";
-import { clamp, closeness, fmt0, fmt1 } from "@/lib/format";
+import { fmt0, fmt1 } from "@/lib/format";
 import { buzz } from "@/lib/haptics";
+import { cents, MAX_HZ, MIN_HZ, shift, TOM_PARAMS, tomRules, type TomAnswer, type TomTarget } from "@/lib/rules/tom";
 import { RoundResult } from "./ui";
 
-interface TomTarget {
-  freq: number;
-  start: number;
-}
-
-const PARAMS: Record<Difficulty, { lo: number; hi: number; seconds: number; replays: number }> = {
-  facil: { lo: 220, hi: 660, seconds: 2.2, replays: 1 },
-  dificil: { lo: 130, hi: 1000, seconds: 1.2, replays: 0 },
-};
-
-// The player can tune anywhere in this range.
-const MIN_HZ = 110;
-const MAX_HZ = 1100;
+const PARAMS = TOM_PARAMS;
 /** Dragging across the whole pad moves this many octaves. */
 const OCTAVES_PER_PAD = 2;
 
-const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
-const shift = (f: number, c: number) => clamp(f * Math.pow(2, c / 1200), MIN_HZ, MAX_HZ);
 const position = (f: number) => Math.log(f / MIN_HZ) / Math.log(MAX_HZ / MIN_HZ);
 
-const impl: GameImpl<TomTarget> = {
-  makeTarget(rng, difficulty) {
-    const { lo, hi } = PARAMS[difficulty];
-    const freq = lo * Math.pow(hi / lo, rng());
-    let start = 150 * Math.pow(800 / 150, rng());
-    // Never start within a perfect fourth of the answer.
-    while (Math.abs(cents(start, freq)) < 500) start = 150 * Math.pow(800 / 150, rng());
-    return { freq, start };
-  },
+const impl: GameImpl<TomTarget, TomAnswer> = {
+  makeTarget: tomRules.makeTarget,
   Round: TomRound,
 };
 
@@ -49,7 +28,7 @@ export function TomGame() {
 
 type Phase = "ready" | "listening" | "gap" | "tune" | "result";
 
-function TomRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<TomTarget>) {
+function TomRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<TomTarget, TomAnswer>) {
   const params = PARAMS[difficulty];
   const [phase, setPhase] = useState<Phase>("ready");
   const [freq, setFreq] = useState(target.start);
@@ -69,7 +48,7 @@ function TomRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<T
   useAfter(phase === "gap", 900, () => setPhase("tune"));
 
   const diff = cents(freq, target.freq);
-  const score = closeness(Math.abs(diff), 160);
+  const score = tomRules.score(target, { freq }, difficulty);
 
   async function listen() {
     setPhase("listening");
@@ -142,7 +121,7 @@ function TomRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<T
 
   function confirm() {
     voice.current?.stop(0.3);
-    onSubmit(score);
+    onSubmit(score, { freq });
     setPhase("result");
   }
 

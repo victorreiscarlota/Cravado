@@ -12,6 +12,10 @@ const KEY = "cravado:v2";
 export interface DailyEntry {
   rounds: number[];
   done: boolean;
+  /** Each round's answer, for the ranking's server to score again. Missing in saves from before it. */
+  answers?: unknown[];
+  /** The finished challenge reached the ranking (or was turned away for good): don't send it again. */
+  sent?: boolean;
 }
 
 export interface PracticeEntry {
@@ -97,13 +101,28 @@ export function setLastGame(slug: GameSlug) {
   write(store);
 }
 
-export function saveDailyRounds(slug: GameSlug, difficulty: Difficulty, key: string, rounds: number[]) {
+export function saveDailyRounds(
+  slug: GameSlug,
+  difficulty: Difficulty,
+  key: string,
+  rounds: number[],
+  answers?: unknown[],
+) {
   const store = parse(readRaw());
   const game = store.daily[slug] ?? {};
   const byDay = game[difficulty] ?? {};
-  byDay[key] = { rounds, done: rounds.length >= ROUNDS };
+  byDay[key] = { rounds, done: rounds.length >= ROUNDS, ...(answers ? { answers } : {}) };
   game[difficulty] = byDay;
   store.daily[slug] = game;
+  write(store);
+}
+
+/** Marks a finished daily as handled by the ranking, so it isn't sent again. */
+export function markDailySent(slug: GameSlug, difficulty: Difficulty, key: string) {
+  const store = parse(readRaw());
+  const entry = store.daily[slug]?.[difficulty]?.[key];
+  if (!entry || entry.sent) return;
+  entry.sent = true;
   write(store);
 }
 

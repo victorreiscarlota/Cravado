@@ -1,0 +1,245 @@
+import type { Metadata } from "next";
+import { Suspense, type CSSProperties } from "react";
+import { cacheLife } from "next/cache";
+import { auth, createClerkClient } from "@clerk/nextjs/server";
+import { SignInPrompt } from "@/components/Account";
+import { Avatar } from "@/components/Avatar";
+import { GameGlyph } from "@/components/GameGlyph";
+import { NavLink } from "@/components/NavLink";
+import { PageTransition } from "@/components/PageTransition";
+import { RankingOptIn } from "@/components/RankingOptIn";
+import { AUTH_ENABLED } from "@/lib/auth";
+import { DIFFICULTIES, type Difficulty } from "@/lib/config";
+import { dateKey, formatLongDate } from "@/lib/daily";
+import { fmt1 } from "@/lib/format";
+import { GAMES, type GameSlug } from "@/lib/games";
+import { readProfile } from "@/lib/profile";
+import { avgKey, dayKey, MIN_ALL_DAYS, MIN_GAME_DAYS, readBoard, redis, type Board, type Entry, type Scope } from "@/lib/ranking";
+
+export const metadata: Metadata = {
+  title: "Ranking",
+  description: "Os melhores resultados do desafio diário do Cravado, por jogo e no geral, conferidos pelo servidor.",
+  alternates: { canonical: "/ranking" },
+};
+
+/** Rows shown on a board. */
+const LIMIT = 50;
+
+export default function RankingPage({ searchParams }: PageProps<"/ranking">) {
+  return (
+    <PageTransition>
+      <div className="wrap narrow ranking">
+        <header className="ranking-head">
+          <h1 className="display">Ranking</h1>
+          <p className="muted">
+            Os melhores do desafio diário. Só contam desafios jogados com conta, e o servidor confere cada resposta.
+          </p>
+        </header>
+        <Suspense fallback={<p className="muted ranking-loading">Carregando o ranking</p>}>
+          <RankingBoard searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageTransition>
+  );
+}
+
+type Params = Awaited<PageProps<"/ranking">["searchParams"]>;
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+function readParams(sp: Params) {
+  const scope: Scope = first(sp.quando) === "geral" ? "avg" : "day";
+  const difficulty: Difficulty = first(sp.nivel) === "dificil" ? "dificil" : "facil";
+  const jogo = first(sp.jogo);
+  const board: Board = GAMES.some((g) => g.slug === jogo) ? (jogo as GameSlug) : "all";
+  return { scope, difficulty, board };
+}
+
+/** A link to the same page with one filter changed; defaults stay out of the address. */
+function href(current: ReturnType<typeof readParams>, change: Partial<ReturnType<typeof readParams>>) {
+  const next = { ...current, ...change };
+  const q = new URLSearchParams();
+  if (next.scope === "avg") q.set("quando", "geral");
+  if (next.difficulty === "dificil") q.set("nivel", "dificil");
+  if (next.board !== "all") q.set("jogo", next.board);
+  const s = q.toString();
+  return s ? `/ranking?${s}` : "/ranking";
+}
+
+interface Player {
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+}
+
+/**
+ * Names and pictures for a board's players, from their profiles. Kept for a few minutes,
+ * so a busy board doesn't ask Clerk on every visit.
+ */
+async function lookupPlayers(ids: string[]): Promise<Record<string, Player>> {
+  "use cache";
+  cacheLife("minutes");
+  const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
+  const { data } = await clerk.users.getUserList({ userId: ids, limit: ids.length });
+  return Object.fromEntries(
+    data.map((u) => {
+      const profile = readProfile(u.unsafeMetadata);
+      const name = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.username || "Jogador";
+      return [u.id, { name, image: u.hasImage ? u.imageUrl : null, glyph: profile.avatar === "jogo" ? profile.favorite : null }];
+    }),
+  );
+}
+
+async function RankingBoard({ searchParams }: { searchParams: PageProps<"/ranking">["searchParams"] }) {
+  const params = readParams(await searchParams);
+  const { scope, difficulty, board } = params;
+  const db = redis();
+
+  const filters = <Filters params={params} />;
+  if (!AUTH_ENABLED || !db) {
+    return (
+      <>
+        {filters}
+        <p className="muted ranking-empty">O ranking ainda não está disponível.</p>
+      </>
+    );
+  }
+
+  const { userId } = await auth();
+  const today = dateKey();
+  const key = scope === "day" ? dayKey(today, difficulty, board) : avgKey(difficulty, board);
+  const { rows, me, viewerVisible } = await readBoard(db, key, LIMIT, userId);
+  const ids = [...new Set([...rows.map((r) => r.userId), ...(me ? [me.userId] : [])])];
+  const players = ids.length ? await lookupPlayers(ids.sort()) : {};
+  const meShown = me && rows.some((r) => r.userId === me.userId);
+
+  const caption =
+    scope === "day"
+      ? `${board === "all" ? "Soma dos jogos de hoje" : "Pontos no desafio de hoje"} · ${formatLongDate(today)}`
+      : board === "all"
+        ? `Média por desafio, para quem jogou ${MIN_ALL_DAYS} ou mais`
+        : `Média por desafio, para quem jogou ${MIN_GAME_DAYS} dias ou mais`;
+
+  return (
+    <>
+      {filters}
+      <p className="small muted ranking-caption">{caption}</p>
+      {rows.length ? (
+        <ol className="board" data-game={board === "all" ? undefined : board}>
+          {rows.map((r) => (
+            <Row key={r.userId} entry={r} player={players[r.userId]} isMe={r.userId === userId} />
+          ))}
+        </ol>
+      ) : (
+        <p className="muted ranking-empty">
+          {scope === "day"
+            ? "Ninguém no ranking de hoje ainda. Termine o desafio do dia com sua conta para aparecer aqui."
+            : `O ranking geral começa quando alguém completa ${board === "all" ? MIN_ALL_DAYS : MIN_GAME_DAYS} desafios.`}
+        </p>
+      )}
+      {me && !meShown && (
+        <ol className="board board-me" start={me.rank} aria-label="Sua posição">
+          <Row entry={me} player={players[me.userId]} isMe hidden={!viewerVisible} />
+        </ol>
+      )}
+      <div className="ranking-you">
+        {userId ? (
+          <RankingOptIn initial={viewerVisible} />
+        ) : (
+          <div className="optin">
+            <div className="optin-text">
+              <p className="optin-title">Entre para participar</p>
+              <p className="small muted">Com conta, seus desafios diários contam para o ranking.</p>
+            </div>
+            <SignInPrompt label="Entrar" />
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Row({ entry, player, isMe, hidden }: { entry: Entry; player?: Player; isMe: boolean; hidden?: boolean }) {
+  const name = player?.name ?? "Jogador";
+  return (
+    <li className="board-row" data-me={isMe || undefined} data-top={entry.rank <= 3 || undefined}>
+      <span className="board-rank num">{entry.rank}</span>
+      <Avatar src={player?.image} name={name} glyph={player?.glyph} className="board-avatar" />
+      <span className="board-name">
+        {name}
+        {isMe && <span className="small muted"> · você{hidden ? ", só você vê" : ""}</span>}
+      </span>
+      <span className="board-score num">{fmt1(entry.score / 10)}</span>
+    </li>
+  );
+}
+
+function Filters({ params }: { params: ReturnType<typeof readParams> }) {
+  const scopes: { id: Scope; label: string }[] = [
+    { id: "day", label: "Hoje" },
+    { id: "avg", label: "Geral" },
+  ];
+  return (
+    <nav className="ranking-filters" aria-label="Filtros do ranking">
+      <div className="ranking-switches">
+        <div
+          className="seg"
+          style={{ "--count": 2, "--active": scopes.findIndex((s) => s.id === params.scope) } as CSSProperties}
+        >
+          <span className="seg-thumb" aria-hidden />
+          {scopes.map((s) => (
+            <NavLink
+              key={s.id}
+              href={href(params, { scope: s.id })}
+              scroll={false}
+              className="seg-option"
+              aria-current={params.scope === s.id ? "page" : undefined}
+            >
+              {s.label}
+            </NavLink>
+          ))}
+        </div>
+        <div
+          className="seg"
+          style={{ "--count": 2, "--active": DIFFICULTIES.findIndex((d) => d.id === params.difficulty) } as CSSProperties}
+        >
+          <span className="seg-thumb" aria-hidden />
+          {DIFFICULTIES.map((d) => (
+            <NavLink
+              key={d.id}
+              href={href(params, { difficulty: d.id })}
+              scroll={false}
+              className="seg-option"
+              aria-current={params.difficulty === d.id ? "page" : undefined}
+            >
+              {d.label}
+            </NavLink>
+          ))}
+        </div>
+      </div>
+      <div className="ranking-games">
+        <NavLink
+          href={href(params, { board: "all" })}
+          scroll={false}
+          className="rank-game"
+          aria-current={params.board === "all" ? "page" : undefined}
+        >
+          Todos
+        </NavLink>
+        {GAMES.map((g) => (
+          <NavLink
+            key={g.slug}
+            href={href(params, { board: g.slug })}
+            scroll={false}
+            className="rank-game"
+            data-game={g.slug}
+            aria-current={params.board === g.slug ? "page" : undefined}
+          >
+            <GameGlyph slug={g.slug} size={16} className="nav-glyph" />
+            {g.name}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}

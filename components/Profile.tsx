@@ -4,6 +4,7 @@ import { useUser } from "@clerk/nextjs";
 import { CalendarDays, MapPin, Pencil } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { SignInPrompt } from "@/components/Account";
+import { RankingOptIn } from "@/components/RankingOptIn";
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
@@ -70,6 +71,7 @@ function AccountProfile() {
       <ProfileLayout
         data={data}
         info={info}
+        ranking={<RankingOptIn />}
         hero={
           <ProfileHero
             info={info}
@@ -179,15 +181,19 @@ function ProfileLayout({
   info,
   hero,
   signIn,
+  ranking,
 }: {
   data: Data | null;
   info: ProfileInfo;
   hero: ReactNode;
   signIn?: boolean;
+  /** The switch to appear in the ranking, for a signed-in player. */
+  ranking?: ReactNode;
 }) {
   return (
     <div className="profile" style={{ "--pf": tintColor(info.tint, info.banner) } as CSSProperties}>
       {hero}
+      {ranking && <section className="profile-ranking">{ranking}</section>}
 
       {signIn && (
         <aside className="profile-cta">

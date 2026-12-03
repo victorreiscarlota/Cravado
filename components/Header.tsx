@@ -39,6 +39,7 @@ export function Footer() {
         </div>
         <nav className="footer-links" aria-label="Rodapé">
           <NavLink href="/perfil">Estatísticas</NavLink>
+          <NavLink href="/ranking">Ranking</NavLink>
           <NavLink href="/sobre">Sobre</NavLink>
           <NavLink href="/privacidade">Privacidade</NavLink>
         </nav>

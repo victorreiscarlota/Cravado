@@ -3,37 +3,12 @@
 import { useState, type CSSProperties } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
-import type { Difficulty } from "@/lib/config";
-import { closeness, fmt0, fmt1 } from "@/lib/format";
+import { fmt0, fmt1 } from "@/lib/format";
+import { corRules, deltaE, SHOW_MS, type CorAnswer, type CorTarget, type Hsl } from "@/lib/rules/cor";
 import { ReadyPrompt, RoundResult, TimerBar } from "./ui";
 
-interface Hsl {
-  h: number;
-  s: number;
-  l: number;
-}
-
-interface CorTarget extends Hsl {
-  start: Hsl;
-}
-
-const SHOW_MS: Record<Difficulty, number> = { facil: 4000, dificil: 2000 };
-
-const impl: GameImpl<CorTarget> = {
-  makeTarget(rng, difficulty) {
-    const h = rng() * 360;
-    const s = 40 + rng() * 50;
-    const l = 35 + rng() * 35;
-    const startS = 25 + rng() * 60;
-    return {
-      h,
-      s,
-      l,
-      // Sliders start somewhere clearly different from the answer.
-      // Easy mode locks saturation to the right value, leaving two controls.
-      start: { h: (h + 90 + rng() * 180) % 360, s: difficulty === "facil" ? s : startS, l: 28 + rng() * 48 },
-    };
-  },
+const impl: GameImpl<CorTarget, CorAnswer> = {
+  makeTarget: corRules.makeTarget,
   Round: CorRound,
 };
 
@@ -43,34 +18,9 @@ export function CorGame() {
 
 const css = ({ h, s, l }: Hsl) => `hsl(${h.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
 
-// HSL → sRGB → CIELAB, then CIE76 ΔE: a simple, perceptual-enough color distance.
-function hslToRgb({ h, s, l }: Hsl): [number, number, number] {
-  const sat = s / 100;
-  const lig = l / 100;
-  const k = (n: number) => (n + h / 30) % 12;
-  const a = sat * Math.min(lig, 1 - lig);
-  const f = (n: number) => lig - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-  return [f(0), f(8), f(4)];
-}
-
-function toLab(color: Hsl): [number, number, number] {
-  const [r, g, b] = hslToRgb(color).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
-  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
-  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
-}
-
-function deltaE(a: Hsl, b: Hsl) {
-  const [l1, a1, b1] = toLab(a);
-  const [l2, a2, b2] = toLab(b);
-  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
-}
-
 type Phase = "ready" | "show" | "mask" | "mix" | "result";
 
-function CorRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<CorTarget>) {
+function CorRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<CorTarget, CorAnswer>) {
   const showMs = SHOW_MS[difficulty];
   const [phase, setPhase] = useState<Phase>("ready");
   const [color, setColor] = useState<Hsl>(target.start);
@@ -80,7 +30,7 @@ function CorRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<C
   useAfter(phase === "mask", 450, () => setPhase("mix"));
 
   const dE = deltaE(target, color);
-  const score = closeness(dE, 18);
+  const score = corRules.score(target, color, difficulty);
 
   function set(part: Partial<Hsl>) {
     setColor((c) => ({ ...c, ...part }));
@@ -165,7 +115,7 @@ function CorRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<C
           className="btn btn-game"
           disabled={!touched}
           onClick={() => {
-            onSubmit(score);
+            onSubmit(score, color);
             setPhase("result");
           }}
         >

@@ -36,6 +36,15 @@ export default function Privacidade() {
           pelo menu da conta, e o resumo é apagado junto.
         </p>
 
+        <h2>Ranking (opcional)</h2>
+        <p>
+          Com conta, o resultado de cada desafio diário que você termina vai para o nosso banco de dados, guardado
+          pela Upstash, para montar o ranking: o total do dia em cada jogo e as médias de todos os dias. As respostas
+          de cada rodada são enviadas só para o servidor conferir a pontuação, e não ficam guardadas. Você só aparece
+          no ranking, com o nome e a foto do seu perfil, se ativar &quot;Aparecer no ranking&quot; no perfil ou na página
+          do ranking, e pode sair quando quiser. Ao sair, seu nome some do ranking na hora. Nunca mostramos seu e-mail.
+        </p>
+
         <h2>Visitas</h2>
         <p>
           Contamos visitas e páginas vistas com o{" "}

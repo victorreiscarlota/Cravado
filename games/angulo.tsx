@@ -3,43 +3,16 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
-import type { Difficulty } from "@/lib/config";
-import { closeness, fmt1 } from "@/lib/format";
+import { fmt1 } from "@/lib/format";
+import { angleDiff, ANGULO_PARAMS, anguloRules, type AnguloAnswer, type AnguloTarget, type Shown } from "@/lib/rules/angulo";
 import { ReadyPrompt, RoundResult, TimerBar } from "./ui";
 
-interface AnguloTarget {
-  deg: number;
-  /** Where the pointer is shown: a smaller dial moved off centre, in fractions of the dial's width. */
-  shown: Shown;
-}
-
-interface Shown {
-  x: number;
-  y: number;
-  scale: number;
-}
-
-const PARAMS: Record<Difficulty, { showMs: number; half: number; avoid: number }> = {
-  facil: { showMs: 2000, half: 10, avoid: 0 },
-  dificil: { showMs: 900, half: 8, avoid: 8 },
-};
+const PARAMS = ANGULO_PARAMS;
 const MASK_MS = 500;
 const R = 82;
 
-const impl: GameImpl<AnguloTarget> = {
-  makeTarget(rng, difficulty) {
-    // Hard mode skips the easy ones: anything near the vertical, the horizontal or a diagonal.
-    const { avoid } = PARAMS[difficulty];
-    let deg = rng() * 360;
-    while (deg % 45 < avoid || deg % 45 > 45 - avoid) deg = rng() * 360;
-    // Shown smaller and off centre, so the answer can't be a remembered spot on the screen.
-    // The shrunken dial always stays inside the space of the full one.
-    const scale = 0.55 + rng() * 0.1;
-    const reach = (0.5 - scale / 2) * (0.6 + rng() * 0.4);
-    const turn = rng() * Math.PI * 2;
-    const shown = { x: Math.cos(turn) * reach, y: Math.sin(turn) * reach, scale };
-    return { deg, shown };
-  },
+const impl: GameImpl<AnguloTarget, AnguloAnswer> = {
+  makeTarget: anguloRules.makeTarget,
   Round: AnguloRound,
 };
 
@@ -52,14 +25,12 @@ const tip = (deg: number, r = R) => {
   return { x: Math.sin(rad) * r, y: -Math.cos(rad) * r };
 };
 
-/** Signed shortest difference a → b in degrees, in (-180, 180]. */
-const angleDiff = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180;
 const norm = (d: number) => ((d % 360) + 360) % 360;
 
 type Phase = "ready" | "show" | "mask" | "aim" | "result";
 
-function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<AnguloTarget>) {
-  const { showMs, half } = PARAMS[difficulty];
+function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<AnguloTarget, AnguloAnswer>) {
+  const { showMs } = PARAMS[difficulty];
   const ticks = difficulty === "facil";
   const [phase, setPhase] = useState<Phase>("ready");
   const [guess, setGuess] = useState<number | null>(null);
@@ -68,8 +39,7 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   useAfter(phase === "show", showMs, () => setPhase("mask"));
   useAfter(phase === "mask", MASK_MS, () => setPhase("aim"));
 
-  const error = guess === null ? 180 : Math.abs(angleDiff(target.deg, guess));
-  const score = closeness(error, half);
+  const score = guess === null ? 0 : anguloRules.score(target, { deg: guess }, difficulty);
 
   function angleFromPointer(e: PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -167,7 +137,8 @@ function AnguloRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
           className="btn btn-game"
           disabled={guess === null}
           onClick={() => {
-            onSubmit(score);
+            if (guess === null) return;
+            onSubmit(score, { deg: guess });
             setPhase("result");
           }}
         >

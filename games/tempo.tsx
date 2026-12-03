@@ -5,42 +5,15 @@ import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShel
 import { useAfter } from "@/components/hooks";
 import { Waves } from "@/components/Waves";
 import { hum, sequence, tick, Voice, type ScheduledEvent } from "@/lib/audio";
-import type { Difficulty } from "@/lib/config";
-import { clamp, closeness, fmt0, fmt2 } from "@/lib/format";
+import { clamp, fmt0, fmt2 } from "@/lib/format";
 import { buzz } from "@/lib/haptics";
+import { MAX_HOLD, MIN_HOLD, TEMPO_PARAMS, tempoRules, type TempoAnswer, type TempoTarget } from "@/lib/rules/tempo";
 import { RoundResult } from "./ui";
 
-interface TempoTarget {
-  /** The duration to reproduce, in milliseconds. */
-  ms: number;
-  /** Pitch of the tone that fills it (easy mode). */
-  freq: number;
-}
+const PARAMS = TEMPO_PARAMS;
 
-const PARAMS: Record<
-  Difficulty,
-  { lo: number; hi: number; filled: boolean; replays: number; half: number }
-> = {
-  // A continuous tone you can hear again once.
-  facil: { lo: 1000, hi: 4000, filled: true, replays: 1, half: 18 },
-  // Only a click at each end, and you hold in silence.
-  dificil: { lo: 600, hi: 9000, filled: false, replays: 0, half: 16 },
-};
-
-// Warm notes, one per round.
-const NOTES = [220, 246.94, 261.63, 293.66, 329.63, 392];
-/** Holds shorter than this are treated as a slip of the finger. */
-const MIN_HOLD = 120;
-/** Holds stop by themselves after this long. */
-const MAX_HOLD = 20000;
-
-const impl: GameImpl<TempoTarget> = {
-  makeTarget(rng, difficulty) {
-    const { lo, hi } = PARAMS[difficulty];
-    const ms = Math.round((lo * Math.pow(hi / lo, rng())) / 10) * 10;
-    const freq = NOTES[Math.floor(rng() * NOTES.length)];
-    return { ms, freq };
-  },
+const impl: GameImpl<TempoTarget, TempoAnswer> = {
+  makeTarget: tempoRules.makeTarget,
   Round: TempoRound,
 };
 
@@ -67,7 +40,7 @@ function durationEvents(ms: number, freq: number, filled: boolean, at: number, o
   return events;
 }
 
-function TempoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<TempoTarget>) {
+function TempoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<TempoTarget, TempoAnswer>) {
   const params = PARAMS[difficulty];
   const [phase, setPhase] = useState<Phase>("ready");
   const [lit, setLit] = useState(false);
@@ -134,11 +107,11 @@ function TempoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps
     if (ms < MIN_HOLD) return;
     const guess = Math.round(ms);
     setHeld(guess);
-    onSubmit(scoreFor(guess));
+    onSubmit(scoreFor(guess), { ms: guess });
     setPhase("result");
   }
 
-  const scoreFor = (guess: number) => closeness(Math.abs(guess / target.ms - 1) * 100, params.half);
+  const scoreFor = (guess: number) => tempoRules.score(target, { ms: guess }, difficulty);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.code !== "Space") return;

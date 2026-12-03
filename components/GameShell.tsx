@@ -2,6 +2,7 @@
 
 import { ArrowRight, Headphones, VolumeX } from "lucide-react";
 import { setMuted, useMuted } from "@/lib/audio";
+import { AUTH_ENABLED } from "@/lib/auth";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { Countdown } from "@/components/Countdown";
@@ -28,20 +29,23 @@ import {
   type Store,
 } from "@/lib/storage";
 
-export interface RoundProps<T> {
+export interface RoundProps<T, A = unknown> {
   target: T;
   difficulty: Difficulty;
   isLast: boolean;
-  /** Call once, as soon as the player commits an answer. The score is saved immediately. */
-  onSubmit: (score: number) => void;
+  /**
+   * Call once, as soon as the player commits an answer. The score and the answer are saved
+   * immediately; the answer is what the ranking's server scores again (see lib/rules).
+   */
+  onSubmit: (score: number, answer: A) => void;
   /** Call when the player leaves the round's feedback screen. */
   onNext: () => void;
 }
 
-export interface GameImpl<T> {
+export interface GameImpl<T, A = unknown> {
   /** Builds round `index` from the seeded generator. Must only use `rng` for randomness. */
   makeTarget: (rng: Rng, difficulty: Difficulty, index: number) => T;
-  Round: ComponentType<RoundProps<T>>;
+  Round: ComponentType<RoundProps<T, A>>;
 }
 
 type Mode = "daily" | "practice";
@@ -53,6 +57,8 @@ interface Run<T> {
   day: string;
   targets: T[];
   scores: number[];
+  /** Each round's answer, lined up with `scores`; null where an older save has none. */
+  answers: unknown[];
   index: number;
 }
 
@@ -65,7 +71,7 @@ interface Finished {
 
 const AUDIO_GAMES: GameSlug[] = ["tom", "ritmo", "tempo"];
 
-export function GameShell<T>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T> }) {
+export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T, A> }) {
   const meta = getGame(slug);
   const today = useToday();
   const store = useStore();
@@ -107,6 +113,7 @@ export function GameShell<T>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T>
       day: today,
       targets: buildTargets(dailyRng(slug, difficulty, today), difficulty),
       scores: played,
+      answers: played.map((_, i) => entry?.answers?.[i] ?? null),
       index: played.length,
     });
   }
@@ -121,16 +128,18 @@ export function GameShell<T>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T>
       day: today ?? "",
       targets: buildTargets(mulberry32(seed), difficulty),
       scores: [],
+      answers: [],
       index: 0,
     });
   }
 
-  function submit(score: number) {
+  function submit(score: number, answer: A) {
     if (!run || run.scores.length > run.index) return;
     const scores = [...run.scores, score];
-    if (run.mode === "daily") saveDailyRounds(slug, run.difficulty, run.day, scores);
+    const answers = [...run.answers, answer];
+    if (run.mode === "daily") saveDailyRounds(slug, run.difficulty, run.day, scores, answers);
     else if (scores.length >= ROUNDS) recordPractice(slug, run.difficulty, sum(scores));
-    setRun({ ...run, scores });
+    setRun({ ...run, scores, answers });
   }
 
   function next() {
@@ -416,6 +425,16 @@ function ResultPanel({
           </NavLink>
         ) : (
           daily && <p className="small muted">Tudo feito por hoje</p>
+        )}
+
+        {daily && AUTH_ENABLED && (
+          <NavLink
+            href={`/ranking?jogo=${meta.slug}${result.difficulty === "dificil" ? "&nivel=dificil" : ""}`}
+            className="ranking-link small"
+          >
+            Ver o ranking de hoje
+            <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+          </NavLink>
         )}
       </section>
       <AdSlot slot="result" />

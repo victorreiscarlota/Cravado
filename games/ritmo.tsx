@@ -3,56 +3,15 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { pluck, sequence, tick, type ScheduledEvent } from "@/lib/audio";
-import type { Difficulty } from "@/lib/config";
-import { clamp, closeness, fmt0 } from "@/lib/format";
+import { fmt0 } from "@/lib/format";
 import { buzz } from "@/lib/haptics";
+import { BAR_BEATS, RITMO_PARAMS, ritmoResult, ritmoRules, targetTimes, type RitmoAnswer, type RitmoTarget } from "@/lib/rules/ritmo";
 import { RoundResult } from "./ui";
 
-interface RitmoTarget {
-  bpm: number;
-  /** Grid positions of each note; the first is always 0. */
-  steps: number[];
-  /** Length of one grid step, in beats. */
-  stepBeats: number;
-  notes: number[];
-}
+const PARAMS = RITMO_PARAMS;
 
-// C major pentatonic, C4 to E5: any order sounds pleasant.
-const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-const BAR_BEATS = 4;
-
-const PARAMS: Record<
-  Difficulty,
-  { hits: number; grid: number; stepBeats: number; bpm: [number, number]; normalize: boolean; replays: number; half: number }
-> = {
-  // Eighth-note grid, tempo ignored when scoring.
-  facil: { hits: 4, grid: 8, stepBeats: 0.5, bpm: [84, 100], normalize: true, replays: 1, half: 110 },
-  // Sixteenth-note grid, absolute timing.
-  dificil: { hits: 6, grid: 16, stepBeats: 0.25, bpm: [92, 112], normalize: false, replays: 0, half: 100 },
-};
-
-const evenlySpaced = (steps: number[]) => steps.every((s, i) => i < 2 || s - steps[i - 1] === steps[1] - steps[0]);
-
-const impl: GameImpl<RitmoTarget> = {
-  makeTarget(rng, difficulty) {
-    const p = PARAMS[difficulty];
-    let steps: number[];
-    do {
-      const set = new Set([0]);
-      while (set.size < p.hits) set.add(1 + Math.floor(rng() * (p.grid - 1)));
-      steps = [...set].sort((a, b) => a - b);
-    } while (evenlySpaced(steps));
-
-    // A gentle random walk through the scale.
-    let idx = 2 + Math.floor(rng() * 3);
-    const notes = steps.map((_, i) => {
-      if (i > 0) idx = clamp(idx + [-2, -1, 1, 2][Math.floor(rng() * 4)], 0, SCALE.length - 1);
-      return SCALE[idx];
-    });
-
-    const bpm = Math.round((p.bpm[0] + rng() * (p.bpm[1] - p.bpm[0])) * 10) / 10;
-    return { bpm, steps, stepBeats: p.stepBeats, notes };
-  },
+const impl: GameImpl<RitmoTarget, RitmoAnswer> = {
+  makeTarget: ritmoRules.makeTarget,
   Round: RitmoRound,
 };
 
@@ -62,11 +21,11 @@ export function RitmoGame() {
 
 type Phase = "ready" | "listening" | "tap" | "result";
 
-function RitmoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<RitmoTarget>) {
+function RitmoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<RitmoTarget, RitmoAnswer>) {
   const params = PARAMS[difficulty];
   const n = target.steps.length;
   const beat = 60 / target.bpm;
-  const targetMs = target.steps.map((s) => s * target.stepBeats * beat * 1000);
+  const targetMs = targetTimes(target);
 
   const [phase, setPhase] = useState<Phase>("ready");
   const [count, setCount] = useState(-1);
@@ -109,14 +68,9 @@ function RitmoRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps
 
   function finish(times: number[]) {
     const raw = times.map((t) => t - times[0]);
-    const span = raw[n - 1];
-    const compared = params.normalize && span > 30 ? raw.map((r) => (r * targetMs[n - 1]) / span) : raw;
-    // In easy mode the last note is pinned by the rescale, so only the inner notes count.
-    const errors = compared.slice(1, params.normalize ? n - 1 : n).map((c, i) => Math.abs(c - targetMs[i + 1]));
-    const meanError = span > 30 ? errors.reduce((a, b) => a + b, 0) / errors.length : 999;
-    const score = closeness(meanError, params.half);
+    const { score, compared, meanError } = ritmoResult(target, raw, difficulty);
     setResult({ score, compared, raw, meanError });
-    onSubmit(score);
+    onSubmit(score, { taps: raw });
     setPhase("result");
   }
 

@@ -4,64 +4,16 @@ import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
 import { chime, hush, swoosh, tick } from "@/lib/audio";
-import type { Difficulty } from "@/lib/config";
-import type { Rng } from "@/lib/daily";
-import { clamp, closeness, fmt1 } from "@/lib/format";
+import { clamp, fmt1 } from "@/lib/format";
 import { buzz } from "@/lib/haptics";
+import { dir, MAX_LEN, MEDIDA_PARAMS, medidaRules, MIN_LEN, type MedidaAnswer, type MedidaTarget, type Point } from "@/lib/rules/medida";
 import { Plane, ReadyPrompt, RoundResult, TimerBar, svgPoint } from "./ui";
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-interface MedidaTarget {
-  len: number;
-  /** The line to memorize: its middle and its direction in degrees. */
-  shown: Point;
-  shownDeg: number;
-  /** Where the answer starts and which way it runs. */
-  anchor: Point;
-  answerDeg: number;
-}
-
-const PARAMS: Record<Difficulty, { showMs: number; len: [number, number]; turn: [number, number]; half: number }> = {
-  facil: { showMs: 2000, len: [50, 150], turn: [0, 0], half: 10 },
-  dificil: { showMs: 900, len: [45, 165], turn: [60, 120], half: 12 },
-};
+const PARAMS = MEDIDA_PARAMS;
 const MASK_MS = 500;
-/** The longest line the answer guide allows. */
-const MAX_LEN = 180;
-const MIN_LEN = 6;
 
-const dir = (deg: number): Point => ({ x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) });
-const pick = (rng: Rng, [lo, hi]: [number, number]) => lo + rng() * (hi - lo);
-
-const impl: GameImpl<MedidaTarget> = {
-  makeTarget(rng, difficulty) {
-    const { len: range, turn } = PARAMS[difficulty];
-    const len = pick(rng, range);
-    const shownDeg = rng() * 180;
-    const d = dir(shownDeg);
-    // The line to memorize sits somewhere on the plane, never where the answer starts.
-    let shown = { x: 0, y: 0 };
-    for (let i = 0; i < 100; i++) {
-      const c = { x: pick(rng, [-50, 50]), y: pick(rng, [-50, 50]) };
-      const ends = [c.x + (d.x * len) / 2, c.x - (d.x * len) / 2, c.y + (d.y * len) / 2, c.y - (d.y * len) / 2];
-      if (ends.every((v) => Math.abs(v) <= 88)) {
-        shown = c;
-        break;
-      }
-    }
-    // Hard mode turns the answer 60 to 120 degrees, either way.
-    const sign = rng() < 0.5 ? -1 : 1;
-    const answerDeg = shownDeg + sign * pick(rng, turn);
-    const a = dir(answerDeg);
-    // The answer runs from one side of the plane towards the other, nudged off the middle line.
-    const off = pick(rng, [-14, 14]);
-    const anchor = { x: -a.x * 88 - a.y * off, y: -a.y * 88 + a.x * off };
-    return { len, shown, shownDeg, anchor, answerDeg };
-  },
+const impl: GameImpl<MedidaTarget, MedidaAnswer> = {
+  makeTarget: medidaRules.makeTarget,
   Round: MedidaRound,
 };
 
@@ -108,8 +60,8 @@ function maskStrokes(t: MedidaTarget) {
 
 type Phase = "ready" | "show" | "mask" | "aim" | "result";
 
-function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<MedidaTarget>) {
-  const { showMs, half } = PARAMS[difficulty];
+function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<MedidaTarget, MedidaAnswer>) {
+  const { showMs } = PARAMS[difficulty];
   const [phase, setPhase] = useState<Phase>("ready");
   const [guess, setGuess] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -124,7 +76,7 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
   useAfter(phase === "mask", MASK_MS, () => setPhase("aim"));
 
   const ratio = guess ? guess / target.len : 1;
-  const score = closeness(Math.abs(Math.log(ratio)) * 100, half);
+  const score = guess ? medidaRules.score(target, { len: guess }, difficulty) : 0;
   const d = dir(target.answerDeg);
   const shownStart = {
     x: target.shown.x - (dir(target.shownDeg).x * target.len) / 2,
@@ -268,7 +220,8 @@ function MedidaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProp
           className="btn btn-game"
           disabled={!guess}
           onClick={() => {
-            onSubmit(score);
+            if (!guess) return;
+            onSubmit(score, { len: guess });
             chime(score);
             setPhase("result");
           }}

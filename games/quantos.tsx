@@ -4,38 +4,14 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
-import type { Difficulty } from "@/lib/config";
-import { clamp, closeness, fmt0, signed } from "@/lib/format";
+import { clamp, fmt0, signed } from "@/lib/format";
+import { INPUT_MAX, QUANTOS_PARAMS, quantosRules, TYPED_MAX, type QuantosAnswer, type QuantosTarget } from "@/lib/rules/quantos";
 import { ReadyPrompt, RoundResult, TimerBar } from "./ui";
 
-interface QuantosTarget {
-  n: number;
-  dots: [number, number][];
-}
+const PARAMS = QUANTOS_PARAMS;
 
-const PARAMS: Record<Difficulty, { showMs: number; min: number; max: number }> = {
-  facil: { showMs: 1800, min: 8, max: 80 },
-  dificil: { showMs: 850, min: 30, max: 400 },
-};
-const INPUT_MAX = 600;
-
-const impl: GameImpl<QuantosTarget> = {
-  makeTarget(rng, difficulty) {
-    const { min, max } = PARAMS[difficulty];
-    const n = Math.round(min * Math.pow(max / min, rng()));
-    // Scatter dots inside a 100×100 box, keeping them from touching.
-    const minDist = Math.min(9, 0.72 * Math.sqrt(8100 / n));
-    const dots: [number, number][] = [];
-    let tries = 0;
-    while (dots.length < n) {
-      const x = 5 + rng() * 90;
-      const y = 5 + rng() * 90;
-      tries++;
-      if (tries < 20000 && dots.some(([dx, dy]) => Math.hypot(dx - x, dy - y) < minDist)) continue;
-      dots.push([x, y]);
-    }
-    return { n, dots };
-  },
+const impl: GameImpl<QuantosTarget, QuantosAnswer> = {
+  makeTarget: quantosRules.makeTarget,
   Round: QuantosRound,
 };
 
@@ -49,7 +25,7 @@ const fromPos = (p: number) => Math.max(1, Math.round(Math.pow(INPUT_MAX, p)));
 
 type Phase = "ready" | "show" | "mask" | "guess" | "result";
 
-function QuantosRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<QuantosTarget>) {
+function QuantosRound({ target, difficulty, isLast, onSubmit, onNext }: RoundProps<QuantosTarget, QuantosAnswer>) {
   const { showMs } = PARAMS[difficulty];
   const [phase, setPhase] = useState<Phase>("ready");
   const [text, setText] = useState("");
@@ -57,10 +33,9 @@ function QuantosRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   useAfter(phase === "show", showMs, () => setPhase("mask"));
   useAfter(phase === "mask", 400, () => setPhase("guess"));
 
-  const value = clamp(Math.round(Number(text) || 0), 0, INPUT_MAX * 10);
+  const value = clamp(Math.round(Number(text) || 0), 0, TYPED_MAX);
   const valid = value >= 1;
-  const ratio = valid ? Math.log(value / target.n) : 0;
-  const score = closeness(Math.abs(ratio), 0.3);
+  const score = valid ? quantosRules.score(target, { n: value }, difficulty) : 0;
 
   function step(delta: number) {
     setText(String(clamp((valid ? value : 50) + delta, 1, INPUT_MAX)));
@@ -109,7 +84,7 @@ function QuantosRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
-        onSubmit(score);
+        onSubmit(score, { n: value });
         setPhase("result");
       }}
     >

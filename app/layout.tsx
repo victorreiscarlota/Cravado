@@ -6,6 +6,7 @@ import { ptBR } from "@clerk/localizations";
 import { CloudSync } from "@/components/Account";
 import { Footer, Header } from "@/components/Header";
 import { Preloader } from "@/components/Preloader";
+import { RankingSync } from "@/components/RankingSync";
 import { AUTH_ENABLED } from "@/lib/auth";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { ADS, DEFAULT_THEME, THEME_SCRIPT } from "@/lib/config";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <main className="site-main">{children}</main>
       <Footer />
       <CloudSync />
+      <RankingSync />
     </>
   );
 
