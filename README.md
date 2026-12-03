@@ -34,16 +34,16 @@ pnpm build         # production build (all pages are static)
 
 Ad slots are already placed: under the home game grid, on every results screen (each finished game, practice runs too, gets a fresh ad view), and below the game text. None sit next to the game controls, since AdSense penalizes layouts that invite accidental clicks.
 
-1. Deploy to your own domain first. AdSense reviews a live site and works better on a real domain than on `*.vercel.app`.
-2. Replace `contactEmail` in `lib/site.ts`, and review `/privacidade`.
-3. Apply at adsense.google.com. Once approved, create three **responsive display** ad units.
+1. The site runs on its own domain, `ocravado.com.br` (AdSense won't accept a `*.vercel.app` address). `NEXT_PUBLIC_SITE_URL` in Vercel should match it.
+2. The contact address is `contactEmail` in `lib/site.ts`; review `/privacidade` before applying.
+3. Apply at adsense.google.com with the domain. Once approved, create three **responsive display** ad units.
 4. Set the env vars from `.env.example` (`NEXT_PUBLIC_ADSENSE_CLIENT` plus the three slot ids) in Vercel and redeploy. This turns on:
    - the AdSense script and the `google-adsense-account` verification meta tag,
    - `/ads.txt`, generated from your publisher id,
    - real ad units in place of the dev placeholders.
 5. In AdSense → Privacy & messaging, enable the consent message (needed for EEA/UK visitors; good practice for LGPD).
 
-Until the client id is set, no ad code loads. In `pnpm dev` the slots show as dashed boxes.
+Until the client id is set, no ad code loads. In `pnpm dev` the slots show as dashed boxes. Each slot holds its space while the ad loads, and disappears when Google has no ad to fill it.
 
 ## Accounts and stats (Clerk)
 

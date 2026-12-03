@@ -23,6 +23,9 @@
   --quantos: #e0a106;
   --ritmo: #0a7480;
   --tempo: #a23a78;
+  --centro: #6a4bc4;
+  --medida: #8a5a2b;
+  --chegada: #5e7a10;
   --on-game: #fbf9f4;
   --on-quantos: #1f1b16;
 
@@ -56,6 +59,9 @@
   --quantos: #ebb22a;
   --ritmo: #2fb3bf;
   --tempo: #e07ab8;
+  --centro: #a58cff;
+  --medida: #d49a5e;
+  --chegada: #a8c94a;
   --on-game: #161513;
   --on-quantos: #161513;
 
@@ -89,6 +95,9 @@
   --quantos: #f5c24b;
   --ritmo: #52cfdc;
   --tempo: #f08cc4;
+  --centro: #b39dff;
+  --medida: #e0a872;
+  --chegada: #b5d65a;
   --on-game: #0b0f18;
   --on-quantos: #0b0f18;
 
@@ -122,6 +131,9 @@
   --quantos: #dc9b00;
   --ritmo: #0a717d;
   --tempo: #9c3672;
+  --centro: #6047b8;
+  --medida: #7f5226;
+  --chegada: #557010;
   --on-game: #fafcfa;
   --on-quantos: #14201a;
 
@@ -142,6 +154,9 @@
 [data-game="quantos"] { --g: var(--quantos); --g-ink: var(--on-quantos); }
 [data-game="ritmo"] { --g: var(--ritmo); --g-ink: var(--on-game); }
 [data-game="tempo"] { --g: var(--tempo); --g-ink: var(--on-game); }
+[data-game="centro"] { --g: var(--centro); --g-ink: var(--on-game); }
+[data-game="medida"] { --g: var(--medida); --g-ink: var(--on-game); }
+[data-game="chegada"] { --g: var(--chegada); --g-ink: var(--on-game); }
 
 /* Shared scale: one easing, a few durations, radius by size */
 :root {
@@ -175,9 +190,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* A word longer than its box breaks instead of pushing the page sideways */
+  overflow-wrap: break-word;
 }
 
 a {
@@ -232,7 +249,7 @@ h3 {
 }
 
 .muted { color: var(--muted); }
-.small { font-size: 14px; line-height: 20px; }
+.small { font-size: 0.875rem; line-height: 1.25rem; }
 .block { display: block; }
 .center { text-align: center; }
 
@@ -254,8 +271,8 @@ kbd {
   border-bottom-width: 2px;
   border-radius: var(--r-tag);
   font-family: var(--font-mono), monospace;
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
   text-align: center;
 }
 
@@ -319,23 +336,28 @@ kbd {
   border-bottom: 1px solid var(--line);
 }
 
+/* Wraps onto a second line only as a last resort, at very large text on very small phones */
 .header-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  height: var(--header-h);
+  gap: 8px 16px;
+  min-height: var(--header-h);
+  padding-block: 8px;
 }
 
 .home-link {
+  flex-shrink: 0;
   text-decoration: none;
 }
 
 .wordmark {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   font-stretch: 125%;
   letter-spacing: -0.02em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .wordmark-dot {
@@ -347,20 +369,15 @@ kbd {
   margin-left: auto;
 }
 
-.nav-inline {
-  display: flex;
-  gap: 4px;
-}
-
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: var(--r-control);
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -397,7 +414,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  min-height: 36px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--r-control);
@@ -405,7 +422,7 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--line-2);
   color: var(--ink-2);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -419,8 +436,22 @@ kbd {
   color: var(--ink);
 }
 
+/* Nine games don't fit in a row of links, so they live in one menu at every size */
 .nav-toggle {
-  display: none;
+  display: inline-flex;
+}
+
+.nav-menu {
+  max-height: calc(100svh - var(--header-h) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 35.0625em) {
+  .popover.nav-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(30rem, calc(100vw - 32px));
+  }
 }
 
 .popover {
@@ -441,8 +472,8 @@ kbd {
 }
 
 .nav-menu .nav-link {
-  height: 48px;
-  font-size: 16px;
+  min-height: 48px;
+  font-size: 1rem;
 }
 
 .nav-menu .nav-link:hover,
@@ -491,14 +522,14 @@ kbd {
   align-items: center;
   gap: 12px;
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   padding: 0 12px 0 10px;
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -529,7 +560,7 @@ kbd {
 }
 
 .footer-row .wordmark {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .footer-row p {
@@ -538,12 +569,13 @@ kbd {
 
 .footer-links {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .footer-links a {
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-decoration: none;
   transition: color var(--t-fast) var(--ease);
 }
@@ -569,9 +601,9 @@ kbd {
   background: var(--ink);
   color: var(--paper);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1.25rem;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -660,7 +692,7 @@ kbd {
 
 .hero-title {
   margin: 0;
-  font-size: clamp(40px, 5.4vw, 64px);
+  font-size: clamp(2.5rem, 5.4vw, 4rem);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -669,8 +701,8 @@ kbd {
   max-width: 36rem;
   margin: 24px 0 0;
   color: var(--ink-2);
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .today {
@@ -689,7 +721,7 @@ kbd {
 
 .today-number.num {
   font-family: var(--font-sans), sans-serif;
-  font-size: 48px;
+  font-size: 3rem;
   line-height: 1;
 }
 
@@ -715,8 +747,8 @@ kbd {
 
 .today-stats dd {
   margin: 4px 0 0;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .board {
@@ -775,20 +807,21 @@ kbd {
 }
 
 .card-name {
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.1;
 }
 
 .card-short {
   color: var(--ink-2);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .card-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 4px 16px;
   margin-top: auto;
   padding-top: 12px;
 }
@@ -798,8 +831,8 @@ kbd {
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .mode.is-done::before {
@@ -848,13 +881,13 @@ kbd {
 }
 
 .is-featured .card-name {
-  font-size: 48px;
+  font-size: 3rem;
 }
 
 .is-featured .card-short {
   max-width: 28rem;
-  font-size: 18px;
-  line-height: 28px;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
 }
 
 .is-featured .card-status {
@@ -906,15 +939,15 @@ kbd {
 
 .how h2 {
   margin: 0 0 8px;
-  font-size: 18px;
-  line-height: 24px;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
 }
 
 .how p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 15px;
-  line-height: 24px;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
 }
 
 /* ───────────── Game page ───────────── */
@@ -933,7 +966,7 @@ kbd {
 
 .game-title h1 {
   margin: 0;
-  font-size: 48px;
+  font-size: 3rem;
 }
 
 .game-short {
@@ -954,14 +987,14 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  min-height: 32px;
   padding: 0 16px;
   border: 0;
   border-radius: var(--r-tag);
   background: transparent;
   color: var(--ink-2);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
   transition:
@@ -1006,7 +1039,7 @@ kbd {
 .eyebrow {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -1080,8 +1113,8 @@ kbd {
 
 .ready-text {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
   font-weight: 500;
 }
 
@@ -1139,13 +1172,13 @@ kbd {
 }
 
 .rr-points {
-  font-size: 48px;
+  font-size: 3rem;
   font-weight: 500;
   line-height: 1;
 }
 
 .rr-max {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .text-great { color: var(--great-text); }
@@ -1166,7 +1199,7 @@ kbd {
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-align: left;
 }
 
@@ -1174,7 +1207,7 @@ kbd {
 
 .rr-rows dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: right;
 }
 
@@ -1197,14 +1230,14 @@ kbd {
 
 .readout {
   margin: 0;
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 500;
-  line-height: 48px;
+  line-height: 3rem;
   text-align: center;
 }
 
 .readout .muted {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .hold-pad {
@@ -1238,8 +1271,8 @@ kbd {
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--muted);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
@@ -1250,7 +1283,7 @@ kbd {
   grid-template-columns: auto 1fr auto;
   align-items: end;
   gap: 12px;
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 /* Semitone ticks, with a taller mark at every octave (110 Hz to 1100 Hz) */
@@ -1478,9 +1511,9 @@ kbd {
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 56px;
+  font-size: 3.5rem;
   font-weight: 500;
-  line-height: 64px;
+  line-height: 4rem;
   text-align: center;
   transition: border-color var(--t-fast) var(--ease);
 }
@@ -1579,7 +1612,7 @@ kbd {
 
 .tap-pad-label {
   position: relative;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 600;
   font-stretch: 125%;
   letter-spacing: -0.02em;
@@ -1677,7 +1710,7 @@ kbd {
   background: var(--g);
   color: var(--g-ink);
   font-family: var(--font-mono), monospace;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 500;
   opacity: 0.25;
 }
@@ -1703,6 +1736,8 @@ kbd {
 /* Easy mode: notes appear on a bar as they play */
 .timeline {
   position: relative;
+  /* The sweep slides its own width to the right; past the end it must not widen the page */
+  overflow: hidden;
   width: 100%;
   max-width: 440px;
   height: 36px;
@@ -1781,7 +1816,7 @@ kbd {
 
 .score-big .num {
   font-family: var(--font-sans), sans-serif;
-  font-size: clamp(64px, 14vw, 96px);
+  font-size: clamp(4rem, 14vw, 6rem);
   font-weight: 600;
   font-stretch: 125%;
   letter-spacing: -0.03em;
@@ -1790,15 +1825,15 @@ kbd {
 .score-max {
   margin-left: 4px;
   color: var(--muted);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 500;
 }
 
 .verdict {
   margin: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 500;
-  line-height: 28px;
+  line-height: 1.75rem;
 }
 
 /* The five rounds on a 0–10 ruler */
@@ -1830,8 +1865,8 @@ kbd {
 
 .scale-label {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   text-align: left;
 }
 
@@ -1882,19 +1917,19 @@ kbd {
 
 .scale-value {
   color: var(--tier-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 1rem;
   text-align: right;
 }
 
 .scale-axis {
   position: relative;
-  height: 16px;
+  height: 1rem;
   margin: 8px 52px 0 28px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .scale-axis span {
@@ -1926,15 +1961,15 @@ kbd {
 
 .stats dt {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .stats dd {
   margin: 4px 0 0;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 
 .next-game {
@@ -1967,7 +2002,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 500;
 }
 
@@ -2050,13 +2085,13 @@ kbd {
 
 .more h2 {
   margin: 0 0 12px;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .more-list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -2087,7 +2122,7 @@ kbd {
 }
 
 .more-name {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
 }
 
@@ -2105,8 +2140,24 @@ kbd {
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
+}
+
+/* Room held for the ad before it loads, so the page doesn't jump when it arrives */
+.ad-unit {
+  min-height: 250px;
+}
+
+@media (min-width: 35.0625em) {
+  .ad-unit {
+    min-height: 100px;
+  }
+}
+
+/* Google had no ad for this visit: the space goes away */
+.ad:has(ins[data-ad-status="unfilled"]) {
+  display: none;
 }
 
 .ad-placeholder {
@@ -2116,20 +2167,20 @@ kbd {
   border: 1px dashed var(--line-2);
   border-radius: var(--r-inner);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* ───────────── Text pages ───────────── */
 
 .prose h1 {
   margin: 0 0 24px;
-  font-size: clamp(36px, 6vw, 48px);
+  font-size: clamp(2.25rem, 6vw, 3rem);
 }
 
 .prose h2 {
   margin: 40px 0 8px;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .prose p,
@@ -2148,7 +2199,7 @@ kbd {
 
 /* ───────────── Responsive ───────────── */
 
-@media (max-width: 960px) {
+@media (max-width: 60em) {
   .hero {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -2159,21 +2210,11 @@ kbd {
   }
 
   .is-featured .card-name {
-    font-size: 40px;
+    font-size: 2.5rem;
   }
 }
 
-@media (max-width: 980px) {
-  .nav-inline {
-    display: none;
-  }
-
-  .nav-toggle {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .game-card.is-featured {
     grid-template-columns: 1fr;
   }
@@ -2195,7 +2236,7 @@ kbd {
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .wrap {
     padding: 0 16px;
   }
@@ -2209,13 +2250,13 @@ kbd {
   }
 
   .hero-title {
-    font-size: 40px;
+    font-size: 2.5rem;
   }
 
   .hero-sub {
     margin-top: 16px;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 
   .today {
@@ -2262,7 +2303,7 @@ kbd {
   }
 
   .card-name {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .is-featured .card-body {
@@ -2270,16 +2311,16 @@ kbd {
   }
 
   .is-featured .card-name {
-    font-size: 32px;
+    font-size: 2rem;
   }
 
   .is-featured .card-short {
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 
   .game-title h1 {
-    font-size: 40px;
+    font-size: 2.5rem;
   }
 
   .stage {
@@ -2291,8 +2332,8 @@ kbd {
   }
 
   .readout {
-    font-size: 32px;
-    line-height: 40px;
+    font-size: 2rem;
+    line-height: 2.5rem;
   }
 
   .hold-pad {
@@ -2304,29 +2345,28 @@ kbd {
   }
 }
 
-@media (max-width: 400px) {
-  .theme-button-label {
-    display: none;
-  }
+/* ───────────── Home grid: featured card, then rows of three ───────────── */
 
-  .theme-button {
-    padding: 0 8px;
-  }
-}
-
-/* ───────────── Home grid: featured card, then three + two ───────────── */
-
-@media (min-width: 961px) {
+@media (min-width: 60.0625em) {
   .card-grid > .game-card {
     grid-column: span 2;
   }
 
-  .card-grid > .game-card:nth-child(n + 4) {
+  /* A last row of two: wider cards, picture beside the text */
+  .card-grid > .game-card:nth-child(3n + 1):nth-last-child(2),
+  .card-grid > .game-card:nth-child(3n + 1):nth-last-child(2) + .game-card {
     grid-column: span 3;
     flex-direction: row;
   }
 
-  .card-grid > .game-card:nth-child(n + 4) .card-preview {
+  /* A last row of one fills it */
+  .card-grid > .game-card:nth-child(3n + 1):last-child {
+    grid-column: span 6;
+    flex-direction: row;
+  }
+
+  .card-grid > .game-card:nth-child(3n + 1):nth-last-child(-n + 2) .card-preview,
+  .card-grid > .game-card:nth-child(3n + 1):nth-last-child(2) + .game-card .card-preview {
     flex-shrink: 0;
     width: 46%;
     aspect-ratio: auto;
@@ -2335,7 +2375,7 @@ kbd {
   }
 }
 
-@media (min-width: 561px) and (max-width: 960px) {
+@media (min-width: 35.0625em) and (max-width: 60em) {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2804,7 +2844,7 @@ kbd {
   display: block;
   margin-bottom: 4px;
   color: var(--great-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   animation: phase-in 400ms var(--ease) 300ms both;
 }
@@ -3028,11 +3068,11 @@ kbd {
 .time-labels {
   position: relative;
   display: block;
-  height: 16px;
+  height: 1rem;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .time-labels span {
@@ -3048,7 +3088,7 @@ kbd {
   scroll-margin-top: calc(var(--header-h) + env(safe-area-inset-top) + 12px);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   :root {
     --header-h: 56px;
   }
@@ -3082,7 +3122,7 @@ kbd {
   .difficulty-option {
     flex: 1;
     justify-content: center;
-    height: 40px;
+    min-height: 40px;
   }
 
   .game-title {
@@ -3096,12 +3136,12 @@ kbd {
   }
 
   .game-title h1 {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
 
   .game-short {
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
   }
 
   .stage.is-playing {
@@ -3118,8 +3158,8 @@ kbd {
   }
 
   .ready-text {
-    font-size: 18px;
-    line-height: 26px;
+    font-size: 1.125rem;
+    line-height: 1.625rem;
   }
 
   .time-row {
@@ -3136,7 +3176,7 @@ kbd {
 }
 
 /* Phones held sideways: keep the pads inside the short screen */
-@media (max-height: 500px) and (orientation: landscape) {
+@media (max-height: 31.25em) and (orientation: landscape) {
   .hold-pad,
   .tap-pad {
     height: clamp(120px, 40svh, 180px);
@@ -3166,6 +3206,11 @@ kbd {
   flex-shrink: 0;
 }
 
+/* Clerk's "Secured by Clerk" line inside the account window, which has no appearance key */
+[class*="cl-"]:has(> a[href*="go.clerk.com"]) {
+  display: none !important;
+}
+
 .today-link {
   display: inline-flex;
   align-items: center;
@@ -3175,7 +3220,7 @@ kbd {
   padding: 12px;
   border-radius: var(--r-control);
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -3231,7 +3276,7 @@ kbd {
 .profile-avatar {
   width: 104px;
   height: 104px;
-  font-size: 36px;
+  font-size: 2.25rem;
   box-shadow:
     0 0 0 4px var(--paper),
     inset 0 0 0 1px var(--line);
@@ -3264,7 +3309,7 @@ kbd {
 
 .profile-text h1 {
   margin: 0;
-  font-size: clamp(32px, 6vw, 44px);
+  font-size: clamp(2rem, 6vw, 2.75rem);
   overflow-wrap: anywhere;
 }
 
@@ -3272,8 +3317,8 @@ kbd {
   max-width: 56ch;
   margin: 0;
   color: var(--ink-2);
-  font-size: 17px;
-  line-height: 26px;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -3332,7 +3377,7 @@ kbd {
 .bn-label {
   fill: var(--muted);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 .bn-accent-line { stroke: var(--g); stroke-width: 2; }
 .bn-accent-fill { fill: var(--g); }
@@ -3560,8 +3605,8 @@ html:has(.editor[open]) {
 
 .editor-head h2 {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .editor-close {
@@ -3605,7 +3650,7 @@ html:has(.editor[open]) {
 .editor-avatar {
   width: 80px;
   height: 80px;
-  font-size: 28px;
+  font-size: 1.75rem;
   box-shadow:
     0 0 0 4px var(--card),
     inset 0 0 0 1px var(--line);
@@ -3656,7 +3701,7 @@ html:has(.editor[open]) {
 .editor-label {
   padding: 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
 }
 
@@ -3677,8 +3722,8 @@ html:has(.editor[open]) {
   box-shadow: inset 0 0 0 1px var(--line-2);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   transition: box-shadow var(--t-fast) var(--ease);
 }
 
@@ -3725,8 +3770,8 @@ html:has(.editor[open]) {
 
 .banner-option-label {
   color: var(--ink-2);
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 0.8125rem;
+  line-height: 1rem;
   transition: color var(--t-fast) var(--ease);
 }
 
@@ -3762,7 +3807,7 @@ html:has(.editor[open]) {
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--bad) 10%, var(--card));
   color: var(--bad-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .editor-foot {
@@ -3820,28 +3865,28 @@ html:has(.editor[open]) {
 
 .profile-stats dt {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .profile-stats dd {
   margin: 4px 0 0;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 500;
-  line-height: 32px;
+  line-height: 2rem;
   white-space: nowrap;
 }
 
 .stat-unit {
   margin-left: 2px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
 }
 
 .profile-section h2 {
   margin: 0 0 4px;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .profile-section > .small {
@@ -3921,8 +3966,8 @@ html:has(.editor[open]) {
   grid-column: 2;
   grid-row: 1;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .daily-y span {
@@ -3946,8 +3991,8 @@ html:has(.editor[open]) {
   justify-content: space-between;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 /* Per game: one table, smaller and different in kind from the chart above.
@@ -3980,9 +4025,9 @@ html:has(.editor[open]) {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 1.25rem;
 }
 
 .game-table tbody tr + tr > * {
@@ -4002,7 +4047,7 @@ html:has(.editor[open]) {
   align-items: center;
   gap: 10px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 1.5rem;
   text-decoration: none;
 }
 
@@ -4082,17 +4127,17 @@ html:has(.editor[open]) {
 }
 
 .mode-avg {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .profile-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .profile {
     gap: 24px;
   }
@@ -4105,7 +4150,7 @@ html:has(.editor[open]) {
   .profile-avatar {
     width: 80px;
     height: 80px;
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 
   .profile-text {
@@ -4114,8 +4159,8 @@ html:has(.editor[open]) {
   }
 
   .profile-bio {
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 
   /* The edit window becomes a sheet from the bottom edge */
@@ -4161,8 +4206,8 @@ html:has(.editor[open]) {
   }
 
   .profile-stats dd {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
   }
 
   .daily-chart {
@@ -4177,7 +4222,7 @@ html:has(.editor[open]) {
   }
 
   .stat-unit {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .profile-banner .bn-label {
@@ -4212,17 +4257,7 @@ html:has(.editor[open]) {
   }
 
   .header-row {
-    gap: 8px;
-  }
-}
-
-@media (max-width: 400px) {
-  .account-label {
-    display: none;
-  }
-
-  .account-signin {
-    padding: 0 9px;
+    column-gap: 8px;
   }
 }
 
@@ -4240,13 +4275,13 @@ html:has(.editor[open]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  min-height: 28px;
   padding: 0 12px 0 10px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--pf) 14%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf) 28%, transparent);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   animation: badge-in 600ms var(--spring) 200ms backwards;
@@ -4381,7 +4416,7 @@ html:has(.editor[open]) {
 
 .medal-title {
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1.25rem;
 }
 
 .medal:not(.is-earned) .medal-title {
@@ -4390,8 +4425,8 @@ html:has(.editor[open]) {
 
 .medal-goal {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 .medal-progress {
@@ -4400,8 +4435,8 @@ html:has(.editor[open]) {
   gap: 8px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .medal-bar {
@@ -4449,9 +4484,9 @@ html:has(.editor[open]) {
 }
 
 .editor-preview .badge-chip {
-  height: 24px;
+  min-height: 24px;
   padding: 0 10px 0 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   animation: none;
 }
 
@@ -4484,14 +4519,14 @@ html:has(.editor[open]) {
 .seg-option {
   position: relative;
   z-index: 1;
-  height: 36px;
+  min-height: 36px;
   padding: 0 8px;
   border: 0;
   border-radius: var(--r-tag);
   background: transparent;
   color: var(--ink-2);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
   transition: color var(--t-fast) var(--ease);
@@ -4570,8 +4605,8 @@ html:has(.editor[open]) {
 
 .tint-label {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   text-align: center;
 }
 
@@ -4594,12 +4629,12 @@ html:has(.editor[open]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
+  min-height: 36px;
   padding: 0 14px;
   border-radius: 18px;
   box-shadow: inset 0 0 0 1px var(--line-2);
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: 0.9375rem;
   transition:
     background-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease),
@@ -4651,8 +4686,8 @@ html:has(.editor[open]) {
 
 .game-option-label {
   color: var(--ink-2);
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 0.8125rem;
+  line-height: 1rem;
 }
 
 .game-option:has(input:checked) {
@@ -4683,7 +4718,7 @@ html:has(.editor[open]) {
 .game-option:has(input:checked) .gl-glass { animation: gl-flip 700ms var(--ease); }
 .game-option:has(input:checked) .gl-sand { animation: gl-sand 700ms var(--ease); }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .editor {
     height: min(88svh, 760px);
   }
@@ -4974,7 +5009,7 @@ html.theme-switching::view-transition-new(root) {
   display: none;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 35em) {
   .difficulty {
     display: grid;
   }
@@ -5039,5 +5074,431 @@ html.theme-switching::view-transition-new(root) {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ───────────── Centro and Medida: the drawing plane ───────────── */
+
+.plane {
+  display: block;
+  width: min(328px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.plane-small {
+  width: min(220px, 70%);
+}
+
+.plane.is-interactive {
+  cursor: crosshair;
+}
+
+.plane:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.plane-bg {
+  fill: var(--paper);
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+
+.centro-arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: opacity 450ms var(--ease);
+}
+
+.centro-arc.is-gone {
+  opacity: 0;
+}
+
+.centro-hair {
+  stroke: var(--g);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.centro-guess {
+  fill: color-mix(in srgb, var(--g) 22%, transparent);
+  stroke: var(--g);
+  stroke-width: 2.5;
+}
+
+.centro-true {
+  fill: var(--ink);
+}
+
+.centro-ghost {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  animation: plane-in 600ms var(--ease) both;
+}
+
+.centro-miss {
+  stroke: var(--g);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.span-target line,
+.span-guess line {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.span-target line { stroke: var(--ink); }
+.span-guess line { stroke: var(--g); }
+
+.span-grow {
+  animation: plane-in 500ms var(--ease) 150ms both;
+}
+
+.span-guide {
+  stroke: var(--rule);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.span-handle {
+  fill: var(--card);
+  stroke: var(--g);
+  stroke-width: 3;
+}
+
+.span-start {
+  fill: var(--g);
+}
+
+@keyframes plane-in {
+  from { opacity: 0; }
+}
+
+/* ───────────── Chegada: the lane ───────────── */
+
+.track {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.track-lane {
+  stroke: var(--rule);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.track-start {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.track-finish {
+  stroke: var(--g);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.track-cover {
+  fill: url(#track-hatch);
+  stroke: var(--line-2);
+  stroke-width: 1;
+  transition: opacity 500ms var(--ease);
+}
+
+.track-cover-bg { fill: var(--raised); }
+.track-hatch { stroke: var(--line-2); stroke-width: 3; }
+
+.track.is-revealed .track-cover {
+  opacity: 0.35;
+}
+
+.track-ball { fill: var(--ink); }
+.track-you { fill: var(--g); animation: plane-in 400ms var(--ease) 200ms both; }
+
+.track-ghost {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+/* ───────────── Card previews: Centro, Medida, Chegada ───────────── */
+
+.pv-ghost {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.pv-arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.pv-cross {
+  transform: translate(var(--dx), var(--dy));
+  transition: transform 800ms var(--ease);
+}
+
+.pv-cross line {
+  stroke: var(--g);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.pv-cross circle {
+  fill: color-mix(in srgb, var(--g) 22%, transparent);
+  stroke: var(--g);
+  stroke-width: 3;
+}
+
+:is(.game-card, .intro-art):is(:hover, [data-live]) .pv-cross {
+  transform: translate(0, 0);
+  transition-delay: 80ms;
+}
+
+.pv-span line {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.pv-span-ink line { stroke: var(--ink); }
+.pv-span-g line { stroke: var(--g); }
+
+.pv-span-grow {
+  transform-box: view-box;
+  transform-origin: 60px 0;
+  transform: scaleX(var(--s));
+  transition: transform 900ms var(--ease);
+}
+
+:is(.game-card, .intro-art):is(:hover, [data-live]) .pv-span-grow {
+  transform: scaleX(1);
+}
+
+.pv-lane {
+  stroke: var(--rule);
+  stroke-width: 2;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+}
+
+.pv-ball { fill: var(--ink); }
+.pv-cover { fill: url(#pv-hatch); stroke: var(--line-2); stroke-width: 1; }
+.pv-cover-bg { fill: color-mix(in srgb, var(--g) 12%, var(--card)); }
+.pv-hatch { stroke: color-mix(in srgb, var(--g) 30%, transparent); stroke-width: 3; }
+
+.pv-finish {
+  stroke: var(--g);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+:is(.game-card, .intro-art):is(:hover, [data-live]) .pv-ball {
+  animation: pv-roll 2.2s linear infinite;
+}
+
+@keyframes pv-roll {
+  0% { transform: translateX(0); }
+  70%,
+  100% { transform: translateX(var(--run)); }
+}
+
+/* Glyphs: the arc draws, the ruler stretches, the ball rolls */
+.gl-arc {
+  stroke-dasharray: 90;
+}
+
+.gl-span { transform-origin: left center; }
+
+:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-arc {
+  animation: gl-draw 700ms var(--ease);
+}
+
+:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-center {
+  animation: gl-flash 450ms var(--ease) 350ms both;
+}
+
+:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-span {
+  animation: gl-stretch 700ms var(--ease);
+}
+
+:is(.nav-link:hover, .nav-link:focus-visible, .more-link:hover, .game-title:hover) .gl-ball {
+  animation: gl-roll 800ms var(--ease);
+}
+
+@keyframes gl-draw {
+  from { stroke-dashoffset: 90; }
+}
+
+@keyframes gl-stretch {
+  0% { transform: scaleX(1); }
+  40% { transform: scaleX(0.6); }
+  75% { transform: scaleX(1.08); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes gl-roll {
+  0% { transform: translateX(0); }
+  60% { transform: translateX(44px); opacity: 1; }
+  61% { opacity: 0; transform: translateX(44px); }
+  62% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* ───────────── Narrow screens and big text ─────────────
+   Last in the file so these win over the phone rules above. Breakpoints are in em,
+   so they also kick in when someone sets a bigger text size. */
+
+/* Small phones, or big text: the header buttons keep only their icons.
+   The labels stay readable to screen readers. */
+@media (max-width: 30em) {
+  .theme-button-label,
+  .account-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .theme-button,
+  .account-signin {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 23em) {
+  .nav-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav-toggle {
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+  }
+}
+
+/* Very small layouts (Android turns a big system font into a narrower page) */
+@media (max-width: 18em) {
+  .wrap {
+    padding: 0 12px;
+  }
+
+  .header-row {
+    column-gap: 4px;
+  }
+
+  .wordmark {
+    font-size: 1.25rem;
+  }
+
+  .theme-button,
+  .nav-toggle,
+  .account-signin {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 6px;
+  }
+}
+
+/* Too narrow for a picture beside the text: the small cards stack */
+@media (max-width: 19.5em) {
+  .game-card:not(.is-featured) {
+    flex-direction: column;
+  }
+
+  .game-card:not(.is-featured) .card-preview {
+    width: auto;
+    height: 112px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .today-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 18em) {
+  .game-title {
+    gap: 8px;
+  }
+
+  .game-title > svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .game-title h1 {
+    font-size: 1.75rem;
+  }
+
+  .stage {
+    padding: 12px;
+  }
+}
+
+.game-title > div {
+  min-width: 0;
+}
+
+@media (max-width: 47.5em) {
+  .game-card.is-featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 18em) {
+  .is-featured .card-name {
+    font-size: 1.75rem;
+  }
+
+  .is-featured .card-body {
+    padding: 16px;
+  }
+}
+
+/* Android at its largest text size: about 206px wide */
+@media (max-width: 16em) {
+  .wordmark {
+    font-size: 1.125rem;
+  }
+
+  .theme-button,
+  .nav-toggle,
+  .account-signin {
+    min-width: 34px;
+    padding: 0 4px;
   }
 }

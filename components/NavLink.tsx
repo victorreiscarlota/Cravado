@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 
 /**
- * The site laid out left to right: home, the six games in menu order, then the
+ * The site laid out left to right: home, the games in menu order, then the
  * pages in the footer. Going right slides the page in from the right, going
  * left slides it in from the left, so the motion matches where things sit.
  */
-const ORDER = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/perfil", "/sobre", "/privacidade"];
+const ORDER = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/perfil", "/sobre", "/privacidade"];
 
 export function navDirection(from: string, to: string): "nav-forward" | "nav-back" | null {
   const a = ORDER.indexOf(from);

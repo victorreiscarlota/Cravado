@@ -41,6 +41,9 @@ export const TINTS = [
   { id: "quantos", label: "Amarelo" },
   { id: "ritmo", label: "Petróleo" },
   { id: "tempo", label: "Magenta" },
+  { id: "centro", label: "Violeta" },
+  { id: "medida", label: "Ocre" },
+  { id: "chegada", label: "Oliva" },
   { id: "grafite", label: "Grafite" },
 ] as const;
 

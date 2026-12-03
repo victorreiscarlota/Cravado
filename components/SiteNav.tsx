@@ -11,7 +11,7 @@ import { useDismiss, usePresence } from "@/components/hooks";
 /** How long the menu takes to animate out; matches menu-out in globals.css. */
 const MENU_EXIT_MS = 180;
 
-/** Game links: inline on wide screens, one menu button on phones. */
+/** The games, behind one menu button. */
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -44,9 +44,6 @@ export function SiteNav() {
 
   return (
     <div className="site-nav" ref={root}>
-      <nav className="nav-inline" aria-label="Jogos">
-        {links}
-      </nav>
       <button
         type="button"
         className="icon-button nav-toggle"
@@ -61,7 +58,7 @@ export function SiteNav() {
           <Menu size={18} strokeWidth={1.5} />
           <X size={18} strokeWidth={1.5} />
         </span>
-        <span>Jogos</span>
+        <span className="nav-toggle-label">Jogos</span>
       </button>
       {menu.mounted && !(leaving && !open) && (
         <nav id="nav-menu" className="popover nav-menu" data-state={menu.state} aria-label="Jogos">

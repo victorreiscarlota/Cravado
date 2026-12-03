@@ -11,7 +11,7 @@ import { useToday } from "@/lib/clock";
 import { formatLongDate, puzzleNumber } from "@/lib/daily";
 import { fmt1, plural, sum } from "@/lib/format";
 import { GAMES, type GameMeta } from "@/lib/games";
-import { anyStreak, dailyEntry, useStore, type Store } from "@/lib/storage";
+import { anyStreak, dailyEntry, lastGame, useStore, type Store } from "@/lib/storage";
 
 const TOTAL_CHALLENGES = GAMES.length * DIFFICULTIES.length;
 
@@ -71,12 +71,14 @@ export function TodayPanel() {
   );
 }
 
-/** Today's games. A different one leads each day. */
+/** Today's games. The one opened last leads; until there is one, a different game leads each day. */
 export function GameBoard() {
   const { today, store } = useBoard();
   const offset = today ? (puzzleNumber(today) - 1) % GAMES.length : 0;
-  const ordered = [...GAMES.slice(offset), ...GAMES.slice(0, offset)];
-  const [featured, ...rest] = ordered;
+  const daily = [...GAMES.slice(offset), ...GAMES.slice(0, offset)];
+  const last = lastGame(store);
+  const featured = daily.find((g) => g.slug === last) ?? daily[0];
+  const rest = daily.filter((g) => g !== featured);
 
   return (
     <section className="board" aria-label="Jogos de hoje">

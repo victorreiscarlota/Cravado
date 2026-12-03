@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { DIFFICULTIES, ROUNDS, type Difficulty } from "./config";
 import { addDays } from "./daily";
-import type { GameSlug } from "./games";
+import { GAMES, type GameSlug } from "./games";
 
 // Everything lives in this browser's localStorage: no accounts, no server.
 
@@ -25,7 +25,7 @@ export interface Store {
   /** daily[game][difficulty][YYYY-MM-DD] */
   daily: Partial<Record<GameSlug, ByDifficulty<Record<string, DailyEntry>>>>;
   practice: Partial<Record<GameSlug, ByDifficulty<PracticeEntry>>>;
-  prefs: { difficulty?: Difficulty };
+  prefs: { difficulty?: Difficulty; lastGame?: GameSlug };
 }
 
 const empty = (): Store => ({ daily: {}, practice: {}, prefs: {} });
@@ -81,6 +81,19 @@ export function preferredDifficulty(store: Store | null): Difficulty {
 export function setPreferredDifficulty(difficulty: Difficulty) {
   const store = parse(readRaw());
   store.prefs.difficulty = difficulty;
+  write(store);
+}
+
+/** The game this browser opened most recently, or `null` before the first one. */
+export function lastGame(store: Store | null): GameSlug | null {
+  const slug = store?.prefs.lastGame;
+  return slug && GAMES.some((g) => g.slug === slug) ? slug : null;
+}
+
+export function setLastGame(slug: GameSlug) {
+  const store = parse(readRaw());
+  if (store.prefs.lastGame === slug) return;
+  store.prefs.lastGame = slug;
   write(store);
 }
 

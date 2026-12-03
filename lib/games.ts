@@ -2,7 +2,16 @@
 
 import type { Difficulty } from "./config";
 
-export type GameSlug = "tom" | "cor" | "angulo" | "quantos" | "ritmo" | "tempo";
+export type GameSlug =
+  | "tom"
+  | "cor"
+  | "angulo"
+  | "quantos"
+  | "ritmo"
+  | "tempo"
+  | "centro"
+  | "medida"
+  | "chegada";
 
 export interface GameMeta {
   slug: GameSlug;
@@ -101,6 +110,48 @@ export const GAMES: GameMeta[] = [
     about: [
       "Não temos um órgão para o tempo, mas o cérebro mantém um relógio interno bem razoável. Ele erra de um jeito previsível: quanto mais longa a duração, maior o erro em segundos, enquanto o erro proporcional fica parecido. Por isso o Tempo pontua pela porcentagem, não pelos milissegundos.",
       "No difícil a duração vem vazia, só com uma batida no começo e outra no fim. Intervalos vazios costumam parecer mais curtos do que intervalos preenchidos por som, um efeito conhecido da psicologia da percepção.",
+    ],
+  },
+  {
+    slug: "centro",
+    name: "Centro",
+    short: "Veja um arco e ache o centro",
+    seoTitle: "Centro: teste seu olho para geometria",
+    modes: {
+      facil: "Um arco longo, que fica na tela enquanto você mira",
+      dificil: "Um arco curto, quase reto, que some em 2 segundos",
+    },
+    about: [
+      "Com um pedaço de círculo à vista, o olho completa o resto e estima onde fica o meio. Quanto mais curto o arco, mais difícil: um arco curto parece quase reto, e um errinho na curva empurra o centro para longe.",
+      "A pontuação mede a distância até o centro de verdade em relação ao raio, então círculos grandes e pequenos valem o mesmo.",
+    ],
+  },
+  {
+    slug: "medida",
+    name: "Medida",
+    short: "Veja uma linha e trace do mesmo tamanho",
+    seoTitle: "Medida: teste seu olho para comprimentos",
+    modes: {
+      facil: "2 segundos para olhar, e você traça na mesma direção",
+      dificil: "Menos de 1 segundo, e você traça numa direção diferente",
+    },
+    about: [
+      "Comparar comprimentos parece fácil até a linha mudar de direção. Uma linha em pé costuma parecer mais longa do que a mesma linha deitada, um efeito clássico da percepção chamado ilusão vertical-horizontal.",
+      "Por isso o modo difícil pede a resposta em outra direção. A pontuação vai pela porcentagem do erro: errar 5% numa linha curta ou numa longa vale o mesmo.",
+    ],
+  },
+  {
+    slug: "chegada",
+    name: "Chegada",
+    short: "Veja a bola sumir e toque quando ela chegar",
+    seoTitle: "Chegada: teste sua noção de movimento",
+    modes: {
+      facil: "A bola fica bastante tempo à vista e some perto da chegada",
+      dificil: "Pouco tempo à vista, um longo trecho escondido e às vezes no sentido contrário",
+    },
+    about: [
+      "Para pegar uma bola ou atravessar a rua, o cérebro prevê onde as coisas vão estar daqui a pouco. Na Chegada a bola some atrás de uma faixa e você segue o movimento de cabeça.",
+      "O erro conta em proporção ao tempo escondido: chegar 0,1 segundo antes num trecho de 1 segundo vale o mesmo que 0,2 segundo num trecho de 2. Trechos mais curtos que 1 segundo contam como 1 segundo.",
     ],
   },
 ];

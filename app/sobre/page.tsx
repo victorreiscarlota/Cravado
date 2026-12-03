@@ -15,7 +15,7 @@ export default function Sobre() {
     <PageTransition>
       <article className="wrap narrow prose">
         <h1 className="display">Sobre o Cravado</h1>
-        <p>Jogos curtos de percepção: ouvido, cor, direção, estimativa, ritmo e tempo.</p>
+        <p>Jogos curtos de percepção: ouvido, cor, direção, estimativa, ritmo, tempo, geometria, medida e movimento.</p>
         <h2>Como funciona</h2>
         <p>
           Todo dia à meia-noite, no horário de Brasília, cada jogo ganha cinco rodadas novas, iguais para todo mundo.

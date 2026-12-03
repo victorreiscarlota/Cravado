@@ -24,4 +24,10 @@ export const clerkAppearance = {
     // instance is still a development one (100-user cap) until it moves to a domain of our own.
     unsafe_disableDevelopmentModeWarnings: true,
   },
+  elements: {
+    // The "Secured by Clerk" line under the sign-in box and under the account menu.
+    // The account window draws it without a public name, so globals.css hides that one.
+    footerItem: { display: "none" },
+    userButtonPopoverFooter: { display: "none" },
+  },
 };

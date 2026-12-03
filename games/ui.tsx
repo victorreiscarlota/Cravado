@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { CountUp } from "@/components/CountUp";
 import { tier } from "@/lib/format";
 
@@ -61,11 +61,56 @@ export function ReadyPrompt({ text, action, onGo }: { text: string; action: stri
   );
 }
 
+/** Where a pointer event lands, in the SVG's own viewBox coordinates. */
+export function svgPoint(e: { clientX: number; clientY: number; currentTarget: SVGSVGElement }) {
+  const m = e.currentTarget.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+
 /** A thin bar that empties over `ms`, so players see how long they have to memorize. */
 export function TimerBar({ ms }: { ms: number }) {
   return (
     <div className="timer-bar ruler" aria-hidden>
       <div className="timer-fill" style={{ animationDuration: `${ms}ms` }} />
     </div>
+  );
+}
+
+/** The square play area shared by the drawing games: -100 to 100 on both axes. */
+export function Plane({
+  children,
+  small,
+  interactive,
+  dragging,
+  valueText,
+  label,
+  ...handlers
+}: {
+  children?: ReactNode;
+  small?: boolean;
+  interactive?: boolean;
+  dragging?: boolean;
+  valueText?: string;
+  label?: string;
+  onPointerDown?: (e: PointerEvent<SVGSVGElement>) => void;
+  onPointerMove?: (e: PointerEvent<SVGSVGElement>) => void;
+  onPointerUp?: () => void;
+  onPointerCancel?: () => void;
+  onKeyDown?: (e: KeyboardEvent<SVGSVGElement>) => void;
+}) {
+  return (
+    <svg
+      className={`plane ${small ? "plane-small" : ""} ${interactive ? "is-interactive" : ""} ${dragging ? "is-dragging" : ""}`}
+      viewBox="-100 -100 200 200"
+      {...(interactive
+        ? { role: "slider", tabIndex: 0, "aria-label": label, "aria-valuetext": valueText }
+        : { "aria-hidden": true })}
+      {...handlers}
+    >
+      <rect x={-100} y={-100} width={200} height={200} rx={10} className="plane-bg" />
+      {children}
+    </svg>
   );
 }

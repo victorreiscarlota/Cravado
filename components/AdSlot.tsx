@@ -39,7 +39,7 @@ export function AdSlot({ slot, className = "" }: { slot: keyof typeof ADS.slots;
     <aside className={`ad ${className}`} aria-label="Publicidade">
       <span className="ad-label">Publicidade</span>
       <ins
-        className="adsbygoogle"
+        className="adsbygoogle ad-unit"
         style={{ display: "block" }}
         data-ad-client={ADS.client}
         data-ad-slot={id}

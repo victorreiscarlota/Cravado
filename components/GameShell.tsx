@@ -21,6 +21,7 @@ import {
   preferredDifficulty,
   recordPractice,
   saveDailyRounds,
+  setLastGame,
   setPreferredDifficulty,
   useStore,
   type Store,
@@ -71,6 +72,9 @@ export function GameShell<T>({ slug, impl }: { slug: GameSlug; impl: GameImpl<T>
   const [finished, setFinished] = useState<Finished | null>(null);
   const stageRef = useRef<HTMLElement>(null);
   const roundKey = run ? `${run.id}-${run.index}` : null;
+
+  // The home page puts this game first next time.
+  useEffect(() => setLastGame(slug), [slug]);
 
   // On phones the title and switch push the play area down: scroll it into view each round.
   useEffect(() => {

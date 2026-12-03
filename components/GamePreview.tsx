@@ -219,5 +219,72 @@ export function GamePreview({ slug }: { slug: GameSlug }) {
         </svg>
       );
     }
+    case "centro": {
+      // An arc of a circle, the rest of it dashed, and a guess that slides onto the centre.
+      const c = { x: 166, y: 104 };
+      const rad = 72;
+      const pt = (deg: number) => {
+        const a = (deg * Math.PI) / 180;
+        return { x: r2(c.x + Math.sin(a) * rad), y: r2(c.y - Math.cos(a) * rad) };
+      };
+      const a = pt(225);
+      const b = pt(25);
+      return (
+        <svg {...common}>
+          <circle cx={c.x} cy={c.y} r={rad} className="pv-ghost" />
+          <path d={`M${a.x} ${a.y} A${rad} ${rad} 0 0 1 ${b.x} ${b.y}`} className="pv-arc" />
+          <circle cx={c.x} cy={c.y} r="4" className="pv-pin" />
+          <g className="pv-cross" style={vars({ "--dx": "-22px", "--dy": "18px" })}>
+            <line x1={c.x - 22} x2={c.x + 22} y1={c.y} y2={c.y} />
+            <line x1={c.x} x2={c.x} y1={c.y - 22} y2={c.y + 22} />
+            <circle cx={c.x} cy={c.y} r="9" />
+          </g>
+        </svg>
+      );
+    }
+
+    case "medida": {
+      // The line to match, and yours stretching to the same length.
+      const x0 = 60;
+      const len = 200;
+      const span = (y: number) => (
+        <>
+          <line x1={x0} x2={x0 + len} y1={y} y2={y} vectorEffect="non-scaling-stroke" />
+          <line x1={x0} x2={x0} y1={y - 12} y2={y + 12} vectorEffect="non-scaling-stroke" />
+          <line x1={x0 + len} x2={x0 + len} y1={y - 12} y2={y + 12} vectorEffect="non-scaling-stroke" />
+        </>
+      );
+      return (
+        <svg {...common}>
+          <g className="pv-span pv-span-ink">{span(76)}</g>
+          <g className="pv-span pv-span-g pv-span-grow" style={vars({ "--s": 0.72 })}>
+            {span(124)}
+          </g>
+          <line x1={x0 + len} x2={x0 + len} y1="52" y2="148" className="pv-target-line" />
+        </svg>
+      );
+    }
+
+    case "chegada": {
+      // A ball rolling into a covered stretch of lane, towards the finish line.
+      const lane = 112;
+      const cover = 186;
+      const finish = 266;
+      return (
+        <svg {...common}>
+          <defs>
+            <pattern id="pv-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="10" height="10" className="pv-cover-bg" />
+              <line x1="0" x2="0" y1="0" y2="10" className="pv-hatch" />
+            </pattern>
+          </defs>
+          <line x1="40" x2={W - 30} y1={lane} y2={lane} className="pv-lane" />
+          <line x1="40" x2="40" y1={lane - 22} y2={lane + 22} className="pv-tick-major" />
+          <circle cx="64" cy={lane} r="13" className="pv-ball" style={vars({ "--run": `${finish - 64}px` })} />
+          <rect x={cover} y={lane - 46} width={W - 30 - cover} height="92" rx="10" className="pv-cover" />
+          <line x1={finish} x2={finish} y1={lane - 54} y2={lane + 54} className="pv-finish" />
+        </svg>
+      );
+    }
   }
 }
