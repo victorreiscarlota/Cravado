@@ -1,0 +1,28 @@
+@AGENTS.md
+
+# Cravado
+
+Next.js 16 game site (pt-BR) at ocravado.com.br. pnpm, Vitest (unit), Playwright (browser), Vercel, Clerk, Upstash Redis.
+
+## Branches and releases
+
+- `develop` is where work lands; `master` is production. Vercel deploys `master` to production and every other branch to a private preview.
+- Work on a branch off `develop` (`feat/...`, `fix/...`), open a PR into `develop`. CI (`.github/workflows/ci.yml`) must pass.
+- Release by opening a PR `develop` → `master`. Only `develop` or `hotfix/*` may target `master` (`release-gate.yml`).
+- Never push straight to `master`. Commit or push only when asked.
+- Before pushing: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`. `pnpm build` runs the unit tests first.
+- Never print values from `.env.local` (Clerk and Redis keys).
+
+## Product rules
+
+- It must work at any text size and on narrow phones (320px): use rem/em, check before reporting done.
+- Don't hide AdSense ads with CSS. No fake numbers shown to real visitors (simulated counters only on dev and previews).
+
+## Which model to use
+
+The model of the main session is set by the user (`/model`; `opusplan` plans on Opus and builds on Sonnet). A file cannot switch it. What routes work automatically are the fixed-model agents in `.claude/agents/`:
+
+- **`sonnet-worker`**: simple, well-defined work (lookups, small edits, renames, formatting, summaries, running and reading tests, commit messages, quick questions).
+- **`opus-worker`**: complex work (designs and features across several files, hard debugging, scoring or ranking logic, security, refactors, reviews).
+
+For each task, decide which kind it is and hand it to the matching agent with the Agent tool, unless the main session is already on the right model. Say which one you chose in a line.

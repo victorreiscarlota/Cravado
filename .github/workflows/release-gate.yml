@@ -1,0 +1,24 @@
+# Production only takes what has been through develop: a pull request into master must come
+# from develop (or from a hotfix/ branch for emergencies).
+name: Release gate
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  from-develop:
+    name: Comes from develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        run: |
+          case "$HEAD" in
+            develop|hotfix/*) echo "ok: $HEAD -> master" ;;
+            *) echo "::error::Pull requests into master must come from develop or hotfix/*, not $HEAD"; exit 1 ;;
+          esac
+        env:
+          HEAD: ${{ github.head_ref }}
