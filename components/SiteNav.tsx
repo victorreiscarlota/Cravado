@@ -96,11 +96,18 @@ export function SiteNav() {
 
   // The marker rests under the game you're on, and follows when the names change size
   // (fonts loading, text size, window width). It glides only after its first placement.
+  // A name being pointed at or focused keeps it, even if the names change size meanwhile.
   useEffect(() => {
     const el = row.current;
     const m = marker.current;
     if (!el || !m || !fits) return;
-    const rest = () => placeMarker(el, m, el.querySelector<HTMLElement>('.row-link[aria-current="page"]'));
+    const rest = () =>
+      placeMarker(
+        el,
+        m,
+        el.querySelector<HTMLElement>(".row-link:is(:hover, :focus-visible)") ??
+          el.querySelector<HTMLElement>('.row-link[aria-current="page"]'),
+      );
     rest();
     const frame = requestAnimationFrame(() => m.setAttribute("data-ready", ""));
     const ro = new ResizeObserver(rest);

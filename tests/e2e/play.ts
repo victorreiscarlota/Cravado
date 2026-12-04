@@ -1,0 +1,96 @@
+// Plays rounds of the drawing and timing games through the real interface, answering
+// from what is drawn on screen: exactly, or off by a chosen amount.
+import { expect, type Page } from "@playwright/test";
+import { svgToScreen } from "./fixtures";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+/** The round's score as shown, once its count-up has settled (two equal reads in a row). */
+export async function readPoints(page: Page): Promise<number> {
+  const el = page.locator(".rr-points");
+  await expect(el).toBeVisible();
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const now = (await el.textContent()) ?? "";
+        const settled = now === last;
+        last = now;
+        return settled;
+      },
+      { intervals: [250], message: "the score never stopped counting" },
+    )
+    .toBe(true);
+  return Number(last.replace(",", "."));
+}
+
+/** Leaves the round's result screen. */
+export async function nextRound(page: Page, last: boolean) {
+  await expect(page.locator(".round-result")).toBeVisible();
+  await button(page, last ? "Ver resultado" : "Próxima rodada").click();
+}
+
+/** Centro: finds the circle's centre from three points on the arc and marks it, `off` units to the right. */
+export async function playCentro(page: Page, off: number) {
+  const ready = button(page, "Mostrar");
+  if (await ready.isVisible()) await ready.click();
+  const plane = page.locator(".plane.is-interactive");
+  await expect(plane).toBeVisible();
+  await page.waitForTimeout(900); // the stage scrolls into view each round on phones
+  const c = await page.evaluate(() => {
+    const path = document.querySelector(".plane .centro-arc") as SVGPathElement;
+    const L = path.getTotalLength();
+    const [a, b, d] = [0.05, 0.5, 0.95].map((f) => path.getPointAtLength(L * f));
+    const D = 2 * (a.x * (b.y - d.y) + b.x * (d.y - a.y) + d.x * (a.y - b.y));
+    const sq = (p: DOMPoint) => p.x ** 2 + p.y ** 2;
+    return {
+      x: (sq(a) * (b.y - d.y) + sq(b) * (d.y - a.y) + sq(d) * (a.y - b.y)) / D,
+      y: (sq(a) * (d.x - b.x) + sq(b) * (a.x - d.x) + sq(d) * (b.x - a.x)) / D,
+    };
+  });
+  const s = await svgToScreen(page, ".plane.is-interactive", c.x + off, c.y);
+  await page.mouse.click(s.x, s.y);
+  await button(page, "Confirmar").click();
+}
+
+/** Medida: reads the shown line's length, then draws one `factor` times as long. */
+export async function playMedida(page: Page, factor: number) {
+  await button(page, "Mostrar").click();
+  await expect(page.locator(".span-target path").first()).toBeAttached();
+  const len = await page.evaluate(() => (document.querySelector(".span-target path") as SVGPathElement).getTotalLength());
+  const plane = page.locator(".plane.is-interactive");
+  await expect(plane).toBeVisible({ timeout: 5000 });
+  await page.waitForTimeout(600);
+  const g = await page.evaluate(() => {
+    const l = document.querySelector(".span-guide") as SVGLineElement;
+    const [x1, y1, x2, y2] = [l.x1, l.y1, l.x2, l.y2].map((v) => v.baseVal.value);
+    const n = Math.hypot(x2 - x1, y2 - y1);
+    return { x1, y1, dx: (x2 - x1) / n, dy: (y2 - y1) / n };
+  });
+  const want = len * factor;
+  const s = await svgToScreen(page, ".plane.is-interactive", g.x1 + g.dx * want, g.y1 + g.dy * want);
+  await page.mouse.click(s.x, s.y);
+  await button(page, "Confirmar").click();
+}
+
+/** Chegada: watches the ball's speed and taps when it should arrive, `late` ms after. */
+export async function playChegada(page: Page, late: number) {
+  await button(page, "Soltar a bola").click();
+  await expect(page.locator(".track-seam")).toBeAttached();
+  await page.evaluate(async (late) => {
+    const ball = document.querySelector(".track-seam")!.parentNode as SVGGElement;
+    const x = () => Number(ball.getAttribute("transform")!.match(/translate\(([-\d.]+)/)![1]);
+    const frame = () => new Promise<number>((r) => requestAnimationFrame(r));
+    while (x() <= 26.5) await frame();
+    // Measure on frame timestamps: the same clock the game moves the ball with
+    const t1 = await frame();
+    const x1 = x();
+    await new Promise((r) => setTimeout(r, 300));
+    const t2 = await frame();
+    const x2 = x();
+    const speed = (x2 - x1) / (t2 - t1);
+    const arrive = t2 + (290 - x2) / speed;
+    await new Promise((r) => setTimeout(r, Math.max(0, arrive + late - performance.now())));
+    document.querySelector(".tap-pad")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
+  }, late);
+}

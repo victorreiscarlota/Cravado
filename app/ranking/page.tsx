@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type CSSProperties } from "react";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { auth, createClerkClient } from "@clerk/nextjs/server";
 import { SignInPrompt } from "@/components/Account";
 import { Avatar } from "@/components/Avatar";
@@ -91,6 +92,8 @@ async function lookupPlayers(ids: string[]): Promise<Record<string, Player>> {
 }
 
 async function RankingBoard({ searchParams }: { searchParams: PageProps<"/ranking">["searchParams"] }) {
+  // The board depends on today's date and the viewer: always worked out per request.
+  await connection();
   const params = readParams(await searchParams);
   const { scope, difficulty, board } = params;
   const db = redis();
