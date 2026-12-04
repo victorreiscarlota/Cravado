@@ -1,5 +1,12 @@
 import { expect, overflow, settle, test } from "./fixtures";
 
+// Without Clerk and Redis keys (CI builds without them) the ranking is switched off and its
+// API answers 503: these tests are about the ranking working, so they sit out there.
+test.beforeEach(async ({ request }) => {
+  const res = await request.get("/api/ranking/me");
+  test.skip(res.status() === 503, "the ranking is off without Clerk and Redis keys");
+});
+
 test.describe("ranking page", () => {
   test("loads, and the filters change the board", async ({ page }) => {
     await page.goto("/ranking");
