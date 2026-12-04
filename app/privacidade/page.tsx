@@ -45,6 +45,13 @@ export default function Privacidade() {
           do ranking, e pode sair quando quiser. Ao sair, seu nome some do ranking na hora. Nunca mostramos seu e-mail.
         </p>
 
+        <h2>Quantas pessoas jogaram hoje</h2>
+        <p>
+          Na primeira rodada que você joga no dia, o navegador envia um código aleatório, guardado só nele, para
+          contarmos quantas pessoas jogaram. O banco de dados não guarda o código: guarda só uma estimativa do total de
+          códigos diferentes, que some depois de três dias.
+        </p>
+
         <h2>Respostas do Raro</h2>
         <p>
           Quando o Raro não reconhece uma resposta, ela é contada no nosso banco de dados junto com a pergunta, sem nada

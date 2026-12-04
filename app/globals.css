@@ -1515,6 +1515,16 @@ kbd {
   gap: 12px;
 }
 
+.today-players {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.today-players .num {
+  color: var(--ink);
+  font-weight: 500;
+}
+
 .today-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -5731,6 +5741,22 @@ html:has(.editor[open]) {
    The old page is gone before the new one fades in, so the two never overlap. */
 ::view-transition {
   pointer-events: none;
+}
+
+/* The rule for every browser, including ones that don't know view-transition-class (Safari
+   before iOS 18.2): there the browser's own cross-fade would lay the two pages over each
+   other and stretch one into the other, mixing their text. Instead nothing stretches, and the
+   old view is gone before the new one appears. The slides below refine this where classes work. */
+::view-transition-group(*) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(*) {
+  animation: vt-fade-out 140ms var(--ease-exit) both;
+}
+
+::view-transition-new(*) {
+  animation: vt-fade-in 240ms var(--ease) 140ms both;
 }
 
 ::view-transition-old(root),
