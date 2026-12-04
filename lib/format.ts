@@ -18,9 +18,13 @@ export function sum(values: number[]): number {
 /**
  * Points for a round: 10 for a perfect answer, 5 when the error equals `half`,
  * 8 at half that error, and a long gentle tail after. Close answers keep most of their points.
+ *
+ * `grace` is the margin a person can't tell apart from exact (or the screen can't measure
+ * finer than): misses inside it score 10, and it comes off every bigger miss too.
  */
-export function closeness(error: number, half: number): number {
-  return round1(10 / (1 + (error / half) ** 2));
+export function closeness(error: number, half: number, grace = 0): number {
+  const miss = Math.max(0, Math.abs(error) - grace);
+  return round1(10 / (1 + (miss / half) ** 2));
 }
 
 export type Tier = "great" | "good" | "meh" | "bad";

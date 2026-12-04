@@ -5,7 +5,7 @@ import type { GameSlug } from "@/lib/games";
 // Their parts carry class names so a hover can play a tiny version of the
 // game (see "Glyph animations" in globals.css): the wave travels, the colour
 // circles swap, the hand sweeps, the dots flash, the bars bounce, the hourglass turns,
-// the arc draws, the ruler stretches and the ball rolls.
+// the arc draws, the ruler stretches, the ball rolls and the weight is let down.
 
 const DOTS: [number, number][] = [
   [22, 30], [38, 22], [54, 34], [70, 24], [30, 48], [46, 52],
@@ -106,6 +106,16 @@ export function GameGlyph({ slug, size = 96, className = "" }: { slug: GameSlug;
           <path d="M10 70h80" strokeWidth={4} strokeDasharray="2 9" />
           <path d="M80 24v62" />
           <circle className="gl-ball" cx="28" cy="52" r="11" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "raro":
+      // A lead weight let down on a marked line below the surface
+      return (
+        <svg {...common}>
+          <path d="M14 24h72" strokeWidth={4} />
+          <path d="M50 16v44" strokeWidth={4} />
+          <path d="M40 34h10M44 46h6" strokeWidth={3} />
+          <path className="gl-pearl" d="M45 60h10l5 16q0 8-10 8q-10 0-10-8z" fill="currentColor" stroke="none" />
         </svg>
       );
   }

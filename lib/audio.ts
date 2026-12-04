@@ -437,6 +437,53 @@ export function roll(unitsPerSecond: number, volume = 0.2) {
   };
 }
 
+// ---------- Water (Raro) ----------
+
+/** A drop into water: a quick rising "bloop" (the bubble it traps ringing) with a flick of spray. */
+export function plop(delay = 0, volume = 0.2) {
+  const { ctx, bus } = audio();
+  const t = ctx.currentTime + 0.005 + delay;
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(240, t);
+  osc.frequency.exponentialRampToValueAtTime(900, t + 0.08);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+  osc.connect(g).connect(bus);
+  osc.start(t);
+  osc.stop(t + 0.2);
+  const spray = noise(ctx);
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 2800;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, t);
+  ng.gain.exponentialRampToValueAtTime(volume * 0.3, t + 0.004);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  spray.connect(hp).connect(ng).connect(bus);
+  spray.start(t);
+  spray.stop(t + 0.14);
+}
+
+/** A low tone sinking with the answer: the deeper it goes, the lower it ends. */
+export function sink(depth: number, seconds: number, delay = 0, volume = 0.07) {
+  const { ctx, bus } = audio();
+  const t = ctx.currentTime + 0.005 + delay;
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(196, t);
+  osc.frequency.exponentialRampToValueAtTime(196 * Math.pow(0.32, depth) + 24, t + seconds);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.12);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(g).connect(bus);
+  osc.start(t);
+  osc.stop(t + seconds + 0.05);
+}
+
 /** The round's verdict: a rising arpeggio when close, a soft falling pair when far. Matches tier() in format.ts. */
 export function chime(score: number, delay = 0.03) {
   const { ctx } = audio();

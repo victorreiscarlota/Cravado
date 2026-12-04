@@ -25,8 +25,8 @@ export const test = base.extend<{ errors: string[] }>({
 
 export { expect };
 
-export const ROUTES = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/perfil", "/ranking", "/sobre", "/privacidade"];
-export const GAMES = ["tom", "cor", "angulo", "quantos", "ritmo", "tempo", "centro", "medida", "chegada"] as const;
+export const ROUTES = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/raro", "/perfil", "/ranking", "/sobre", "/privacidade"];
+export const GAMES = ["tom", "cor", "angulo", "quantos", "ritmo", "tempo", "centro", "medida", "chegada", "raro"] as const;
 
 /** Waits for fonts and a moment of quiet, so measurements are of the settled page. */
 export async function settle(page: Page) {

@@ -21,8 +21,10 @@ export const CHEGADA_PARAMS: Record<
   { visible: [number, number]; hidden: [number, number]; reverse: number; half: number }
 > = {
   facil: { visible: [1600, 2400], hidden: [500, 1100], reverse: 0, half: 18 },
-  dificil: { visible: [700, 1200], hidden: [1100, 2400], reverse: 0.4, half: 15 },
+  dificil: { visible: [700, 1200], hidden: [1100, 2400], reverse: 0.4, half: 16 },
 };
+/** A miss within 3% of the hidden stretch (30 ms in a 1-second one) counts as exact. */
+export const CHEGADA_GRACE = 3;
 
 /** Earliest and latest taps a round can produce, with room for a slow browser. */
 const EARLIEST = -6000;
@@ -48,7 +50,8 @@ export const chegadaRules: Rules<ChegadaTarget, ChegadaAnswer> = {
       reverse: rng() < p.reverse,
     };
   },
-  score: (target, answer, difficulty) => closeness(missPct(answer.delta, target.hiddenMs), CHEGADA_PARAMS[difficulty].half),
+  score: (target, answer, difficulty) =>
+    closeness(missPct(answer.delta, target.hiddenMs), CHEGADA_PARAMS[difficulty].half, CHEGADA_GRACE),
   parse(raw) {
     const delta = num(field(raw, "delta"), EARLIEST, LATEST);
     return delta === null ? null : { delta };

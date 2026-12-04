@@ -53,7 +53,7 @@ function placeMarker(row: HTMLElement | null, marker: HTMLElement | null, link: 
 }
 
 /**
- * The games in the header. When all nine names fit beside the wordmark they sit on a
+ * The games in the header. When all the names fit beside the wordmark they sit on a
  * ruler, and a marker in the game's colour measures the one you're on. Pointing at
  * another name slides the marker along the ruler to it; letting go slides it back.
  * When the names don't fit (phones, tablets, big text), they all wait behind one menu
@@ -68,7 +68,7 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   // Picking a game closes the menu at once: the page slide that follows is the animation.
   const [leaving, setLeaving] = useState(false);
-  /** Whether all nine names fit in the row; null until the row has been looked at. */
+  /** Whether all the names fit in the row; null until the row has been looked at. */
   const [fits, setFits] = useState<boolean | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLElement>(null);

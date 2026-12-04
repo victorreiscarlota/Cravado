@@ -10,6 +10,7 @@ import { chegadaRules } from "./chegada";
 import { corRules } from "./cor";
 import { medidaRules } from "./medida";
 import { quantosRules } from "./quantos";
+import { raroRules } from "./raro";
 import { ritmoRules } from "./ritmo";
 import { tempoRules } from "./tempo";
 import { tomRules } from "./tom";
@@ -35,6 +36,7 @@ export const RULES: Record<GameSlug, AnyRules> = {
   centro: centroRules,
   medida: medidaRules,
   chegada: chegadaRules,
+  raro: raroRules,
 };
 
 /** A finished challenge's total, in tenths of a point, as the profile and ranking keep it. */

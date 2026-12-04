@@ -1,7 +1,7 @@
 /* ───────────── Themes ─────────────
    The theme lives on <html data-theme="…">, set before first paint by an
    inline script in app/layout.tsx. "claro" is the default.
-   Surfaces stay quiet; colour belongs to the games (--tom … --ritmo). */
+   Surfaces stay quiet; colour belongs to the games (--tom … --raro). */
 
 :root,
 [data-theme="claro"] {
@@ -26,6 +26,7 @@
   --centro: #6a4bc4;
   --medida: #8a5a2b;
   --chegada: #5e7a10;
+  --raro: #b93955;
   --on-game: #fbf9f4;
   --on-quantos: #1f1b16;
 
@@ -62,6 +63,7 @@
   --centro: #a58cff;
   --medida: #d49a5e;
   --chegada: #a8c94a;
+  --raro: #ff768c;
   --on-game: #161513;
   --on-quantos: #161513;
 
@@ -98,6 +100,7 @@
   --centro: #b39dff;
   --medida: #e0a872;
   --chegada: #b5d65a;
+  --raro: #ff94a2;
   --on-game: #0b0f18;
   --on-quantos: #0b0f18;
 
@@ -134,6 +137,7 @@
   --centro: #6047b8;
   --medida: #7f5226;
   --chegada: #557010;
+  --raro: #af3952;
   --on-game: #fafcfa;
   --on-quantos: #14201a;
 
@@ -171,6 +175,7 @@
   --centro: #6545bc;
   --medida: #83532a;
   --chegada: #58730f;
+  --raro: #ae3550;
   --on-game: #fdf7f3;
   --on-quantos: #2b1b15;
 
@@ -208,6 +213,7 @@
   --centro: #5b42bd;
   --medida: #82562d;
   --chegada: #557211;
+  --raro: #ae344f;
   --on-game: #faf9fd;
   --on-quantos: #1c1a27;
 
@@ -245,6 +251,7 @@
   --centro: #4a1fb5;
   --medida: #663608;
   --chegada: #3b5600;
+  --raro: #990c3a;
   --on-game: #ffffff;
   --on-quantos: #000000;
 
@@ -282,6 +289,7 @@
   --centro: #b59dff;
   --medida: #e0a976;
   --chegada: #c0dc64;
+  --raro: #fe98a5;
   --on-game: #0f1c14;
   --on-quantos: #0f1c14;
 
@@ -319,6 +327,7 @@
   --centro: #b39dff;
   --medida: #e5af7c;
   --chegada: #b9d65f;
+  --raro: #fe8f9e;
   --on-game: #19130f;
   --on-quantos: #19130f;
 
@@ -356,6 +365,7 @@
   --centro: #6244bd;
   --medida: #82542a;
   --chegada: #57720f;
+  --raro: #ad354f;
   --on-game: #f7fbff;
   --on-quantos: #0f1b2b;
 
@@ -393,6 +403,7 @@
   --centro: #6343bb;
   --medida: #80522a;
   --chegada: #56710f;
+  --raro: #ac354f;
   --on-game: #fefdf1;
   --on-quantos: #1f1d0f;
 
@@ -430,6 +441,7 @@
   --centro: #bca5ff;
   --medida: #e6b080;
   --chegada: #c3de6a;
+  --raro: #ff9faa;
   --on-game: #1b1d21;
   --on-quantos: #1b1d21;
 
@@ -467,6 +479,7 @@
   --centro: #bba3ff;
   --medida: #e6ae7c;
   --chegada: #c0db63;
+  --raro: #ff9ba7;
   --on-game: #241018;
   --on-quantos: #241018;
 
@@ -504,6 +517,7 @@
   --centro: #c0a8ff;
   --medida: #e3ab78;
   --chegada: #bedb62;
+  --raro: #fe9aa7;
   --on-game: #1b1330;
   --on-quantos: #1b1330;
 
@@ -541,6 +555,7 @@
   --centro: #a970ff;
   --medida: #ff9f43;
   --chegada: #b6ff3b;
+  --raro: #ff8e9d;
   --on-game: #07070b;
   --on-quantos: #07070b;
 
@@ -578,6 +593,7 @@
   --centro: #b49cff;
   --medida: #ffb070;
   --chegada: #c6f45a;
+  --raro: #ffa9b2;
   --on-game: #050a06;
   --on-quantos: #050a06;
 
@@ -615,6 +631,7 @@
   --centro: #6244bd;
   --medida: #83542a;
   --chegada: #57720f;
+  --raro: #ae3650;
   --on-game: #fffffb;
   --on-quantos: #16213d;
 
@@ -652,6 +669,7 @@
   --centro: #6043ba;
   --medida: #80532a;
   --chegada: #55710f;
+  --raro: #ac354e;
   --on-game: #f8f9fb;
   --on-quantos: #191c22;
 
@@ -675,6 +693,7 @@
 [data-game="centro"] { --g: var(--centro); --g-ink: var(--on-game); }
 [data-game="medida"] { --g: var(--medida); --g-ink: var(--on-game); }
 [data-game="chegada"] { --g: var(--chegada); --g-ink: var(--on-game); }
+[data-game="raro"] { --g: var(--raro); --g-ink: var(--on-game); }
 
 /* Shared scale: one easing, a few durations, radius by size */
 :root {
@@ -1856,6 +1875,7 @@ kbd {
 .mix,
 .aim,
 .count,
+.raro,
 .tap-area,
 .round-result {
   display: flex;
@@ -3023,47 +3043,33 @@ kbd {
     padding: 20px;
   }
 
+  /* Phones: every game gets a whole card, its picture across the top, the way the featured
+     one does; a stack of pictures is easier to scan and tap than a list of small rows */
   .card-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
   }
 
   .board {
-    gap: 12px;
+    gap: 16px;
   }
 
-  .game-card:not(.is-featured) {
-    flex-direction: row;
-  }
-
-  .game-card:not(.is-featured) .card-preview {
-    flex-shrink: 0;
-    width: 112px;
-    aspect-ratio: auto;
-    border-right: 1px solid var(--line);
-    border-bottom: 0;
-  }
-
-  .game-card:not(.is-featured) .card-preview {
-    position: relative;
-  }
-
-  /* Wider than its slot and centred, so the sides crop evenly */
-  .game-card:not(.is-featured) .preview-art {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 192px;
-    height: 120px;
-    transform: translate(-50%, -50%);
+  .card-preview {
+    aspect-ratio: 16 / 9;
   }
 
   .card-body {
-    padding: 16px;
+    gap: 4px;
+    padding: 16px 20px 20px;
   }
 
   .card-name {
-    font-size: 1.25rem;
+    font-size: 1.75rem;
+  }
+
+  .card-short {
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
 
   .is-featured .card-body {
@@ -3529,6 +3535,7 @@ kbd {
 .mix,
 .aim,
 .count,
+.raro,
 .tap-area,
 .round-result,
 .intro,
@@ -3575,6 +3582,11 @@ kbd {
   0% { transform: scale(0.6); opacity: 0; }
   60% { transform: scale(1.08); opacity: 1; }
   100% { transform: scale(1); }
+}
+
+/* The ring grows past the card as it fades: never let it widen a narrow page */
+.round-result {
+  overflow-x: clip;
 }
 
 .rr-ring {
@@ -6967,5 +6979,250 @@ html.theme-switching::view-transition-new(root) {
   .account-signin {
     min-width: 34px;
     padding: 0 4px;
+  }
+}
+
+/* ───────────── Raro ─────────────
+   One question, one text box. The result is a sounding chart: rarity is depth, drawn
+   like a nautical chart. The five ocean zones are stepped tints of the theme's blue
+   (--tom) on the card; the answer is a lead weight in the game's colour on a marked line. */
+
+.raro-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 28rem;
+  text-align: center;
+}
+
+.raro-prompt {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 2.25rem;
+  text-wrap: balance;
+}
+
+.raro-input {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid var(--line-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2rem;
+  text-align: center;
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.raro-input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.raro-input:focus {
+  outline: none;
+  border-color: var(--g);
+}
+
+.raro-note {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.raro-miss {
+  display: inline-block;
+  color: var(--bad-text);
+  animation: raro-shake 320ms var(--ease);
+}
+
+@keyframes raro-shake {
+  25% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+}
+
+.raro-asked {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* The chart */
+.sounding {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0;
+}
+
+.sounding-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.sounding-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sounding-band-0 { fill: color-mix(in oklab, var(--tom) 6%, var(--card)); }
+.sounding-band-1 { fill: color-mix(in oklab, var(--tom) 11%, var(--card)); }
+.sounding-band-2 { fill: color-mix(in oklab, var(--tom) 16%, var(--card)); }
+.sounding-band-3 { fill: color-mix(in oklab, var(--tom) 21%, var(--card)); }
+.sounding-band-4 { fill: color-mix(in oklab, var(--tom) 26%, var(--card)); }
+
+.sounding-rule {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.sounding-surface,
+.sounding-floor {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+
+.sounding-hatch {
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+}
+
+.sounding-boom,
+.sounding-line,
+.sounding-tick,
+.sounding-eye {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.sounding-tick { stroke-width: 1; }
+
+.sounding-lead { fill: var(--g); }
+
+.sounding[data-miss] .sounding-lead { fill: var(--muted); }
+
+/* Labels: real text laid over the chart, so they grow with the page's text size */
+.sounding-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sounding-zone,
+.sounding-ref {
+  position: absolute;
+  left: 12px;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.sounding-zone .num { color: var(--muted); }
+
+/* The most common answer sits just above the surface; the rarest on the sea floor */
+.sounding-ref {
+  right: 12px;
+  left: auto;
+  margin-top: -20px;
+  color: var(--muted);
+}
+
+.sounding-ref-floor {
+  right: auto;
+  left: 12px;
+  margin-top: 8px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--card);
+}
+
+/* The answer, written beside the weight. It travels down with it (moved by script). */
+.sounding-tag {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(44% - 12px);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  line-height: 1.25;
+}
+
+.sounding-tag-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.sounding-tag-depth {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.sounding-tag-zone {
+  color: var(--muted);
+  font-size: 0.75rem;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+[data-settled] .sounding-tag-zone { opacity: 1; }
+
+/* Glyph: the weight drops on its line */
+.gl-pearl { --play: gl-sink 700ms var(--ease); --intro: gl-sink-in 700ms var(--ease) backwards; }
+
+@keyframes gl-sink {
+  from { transform: translateY(-28px); }
+}
+
+@keyframes gl-sink-in {
+  from { transform: translateY(-28px); }
+}
+
+/* Card preview: the same chart, small; hovering lets the weight down */
+.pv-band-0 { fill: color-mix(in oklab, var(--tom) 6%, var(--card)); }
+.pv-band-1 { fill: color-mix(in oklab, var(--tom) 12%, var(--card)); }
+.pv-band-2 { fill: color-mix(in oklab, var(--tom) 18%, var(--card)); }
+.pv-band-3 { fill: color-mix(in oklab, var(--tom) 24%, var(--card)); }
+.pv-chart-rule { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.pv-chart-surface { fill: none; stroke: var(--rule); stroke-width: 2; }
+.pv-chart-line { stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.pv-lead { fill: var(--g); }
+
+:is(.game-card, .intro-art):is(:hover, [data-live]) .pv-sink {
+  animation: pv-sink 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:is(.game-card, .intro-art):is(:hover, [data-live]) .pv-chart-line {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: pv-pay 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pv-sink { from { transform: translateY(var(--from)); } }
+@keyframes pv-pay { from { transform: scaleY(0.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .raro-miss,
+  :is(.game-card, .intro-art):is(:hover, [data-live]) :is(.pv-sink, .pv-chart-line) {
+    animation: none;
   }
 }

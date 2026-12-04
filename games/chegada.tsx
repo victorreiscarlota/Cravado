@@ -38,6 +38,11 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
   const trail = useRef<(SVGCircleElement | null)[]>([]);
   const rolling = useRef<ReturnType<typeof roll> | null>(null);
   const startedAt = useRef<number | null>(null);
+  /**
+   * How long one frame lasts on this screen. A frame drawn for time t reaches the eye about one
+   * frame later, so the ball you see crosses the line that much after the clock says it does.
+   */
+  const frameMs = useRef(1000 / 60);
   // Two taps in one frame must not answer twice.
   const answered = useRef(false);
 
@@ -61,7 +66,7 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     // Event times share performance.now()'s clock; fall back to it if a browser disagrees.
     const now = Math.abs(stamp - performance.now()) < 1000 ? stamp : performance.now();
     buzz(10);
-    finish(now - t0 - total, true);
+    finish(now - t0 - total - frameMs.current, true);
   }
 
   const onTimeout = useEffectEvent(() => finish(lateLimit(target), false));
@@ -81,8 +86,13 @@ function ChegadaRound({ target, difficulty, isLast, onSubmit, onNext }: RoundPro
     const sound = roll(((FINISH - START) / total) * 1000);
     sound.hide(target.visibleMs / 1000);
     rolling.current = sound;
+    let last: number | null = null;
+    frameMs.current = 1000 / 60;
     const step = (now: number) => {
       if (startedAt.current === null) startedAt.current = now;
+      // A running average of the frame length, ignoring hiccups
+      if (last !== null && now - last > 3 && now - last < 50) frameMs.current += (now - last - frameMs.current) * 0.2;
+      last = now;
       const t = now - startedAt.current;
       const x = xAt(t);
       // Rolling without slipping: it turns by the distance over its radius

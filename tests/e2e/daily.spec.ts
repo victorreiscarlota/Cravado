@@ -7,7 +7,7 @@ import { sum } from "@/lib/format";
 import type { GameSlug } from "@/lib/games";
 import { scoreDaily } from "@/lib/rules";
 import { expect, test } from "./fixtures";
-import { nextRound, playCentro, playChegada, playMedida, readPoints } from "./play";
+import { nextRound, playCentro, playChegada, playMedida, playRaro, readPoints } from "./play";
 
 type Saved = { rounds: number[]; answers?: unknown[]; done: boolean };
 
@@ -15,6 +15,7 @@ const plays: [GameSlug, (page: import("@playwright/test").Page, i: number) => Pr
   ["centro", (page, i) => playCentro(page, [0, 4, 8, 16, 30][i])],
   ["medida", (page, i) => playMedida(page, [1, 1.03, 1.08, 0.9, 1.25][i])],
   ["chegada", (page, i) => playChegada(page, [0, 60, -120, 250, 500][i])],
+  ["raro", (page, i) => playRaro(page, (["rarest", "common", 0.5, 0.8, 0.2] as const)[i])],
 ];
 
 for (const [slug, play] of plays) {

@@ -1,6 +1,7 @@
 // Plays rounds of the drawing and timing games through the real interface, answering
 // from what is drawn on screen: exactly, or off by a chosen amount.
 import { expect, type Page } from "@playwright/test";
+import { CATEGORIES, getList, type CategoryId } from "@/lib/rules/raro";
 import { svgToScreen } from "./fixtures";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -93,4 +94,16 @@ export async function playChegada(page: Page, late: number) {
     await new Promise((r) => setTimeout(r, Math.max(0, arrive + late - performance.now())));
     document.querySelector(".tap-pad")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
   }, late);
+}
+
+/** Raro: reads the question, then types its rarest answer, its most common, or one in between. */
+export async function playRaro(page: Page, pick: "rarest" | "common" | number) {
+  const prompt = (await page.locator(".raro-prompt").textContent())!.trim();
+  const id = (Object.keys(CATEGORIES) as CategoryId[]).find((c) => CATEGORIES[c].prompt === prompt);
+  expect(id, `unknown question "${prompt}"`).toBeDefined();
+  const { entries } = getList(id!);
+  const entry =
+    pick === "rarest" ? entries.at(-1)! : pick === "common" ? entries[0] : entries[Math.round(pick * (entries.length - 1))];
+  await page.locator(".raro-input").fill(entry.name);
+  await button(page, "Responder").click();
 }

@@ -21,6 +21,14 @@ describe("closeness: points for a round", () => {
 
   it("treats errors in either direction alike", () => {
     expect(closeness(-6, 10)).toBe(closeness(6, 10));
+    expect(closeness(-6, 10, 1)).toBe(closeness(6, 10, 1));
+  });
+
+  it("counts a miss inside the margin as exact, and takes the margin off bigger ones", () => {
+    expect(closeness(0.9, 10, 1)).toBe(10);
+    expect(closeness(-1, 10, 1)).toBe(10);
+    expect(closeness(6, 10, 1)).toBe(closeness(5, 10));
+    expect(closeness(11, 10, 1)).toBe(5);
   });
 });
 

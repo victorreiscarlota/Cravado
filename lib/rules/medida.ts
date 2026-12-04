@@ -25,8 +25,13 @@ export interface MedidaAnswer {
 
 export const MEDIDA_PARAMS: Record<Difficulty, { showMs: number; len: [number, number]; turn: [number, number]; half: number }> = {
   facil: { showMs: 2000, len: [50, 150], turn: [0, 0], half: 10 },
-  dificil: { showMs: 900, len: [45, 165], turn: [60, 120], half: 12 },
+  dificil: { showMs: 900, len: [45, 165], turn: [60, 120], half: 15 },
 };
+/**
+ * A miss counts as exact within 1.5% of the length, or 2 plane units (an end cap's width)
+ * on short lines, where a couple of pixels would otherwise be a big share.
+ */
+export const medidaGrace = (len: number) => Math.max(1.5, (2 / len) * 100);
 /** The longest line the answer guide allows. */
 export const MAX_LEN = 180;
 export const MIN_LEN = 6;
@@ -60,7 +65,7 @@ export const medidaRules: Rules<MedidaTarget, MedidaAnswer> = {
     return { len, shown, shownDeg, anchor, answerDeg };
   },
   score: (target, answer, difficulty) =>
-    closeness(Math.abs(Math.log(answer.len / target.len)) * 100, MEDIDA_PARAMS[difficulty].half),
+    closeness(Math.log(answer.len / target.len) * 100, MEDIDA_PARAMS[difficulty].half, medidaGrace(target.len)),
   parse(raw) {
     const len = num(field(raw, "len"), MIN_LEN, MAX_LEN);
     return len === null ? null : { len };

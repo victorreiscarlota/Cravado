@@ -25,7 +25,7 @@ export default function OpengraphImage() {
           cravado<span style={{ color: "#c93f27" }}>.</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ fontSize: 52 }}>Nove jogos de precisão, um desafio novo por dia</div>
+          <div style={{ fontSize: 52 }}>Dez jogos de precisão, um desafio novo por dia</div>
           <div style={{ display: "flex", gap: 16 }}>
             {COLORS.map((c) => (
               <div key={c} style={{ width: 100, height: 16, borderRadius: 4, background: c }} />

@@ -27,8 +27,10 @@ export const RITMO_PARAMS: Record<
   // Eighth-note grid, tempo ignored when scoring.
   facil: { hits: 4, grid: 8, stepBeats: 0.5, bpm: [84, 100], normalize: true, replays: 1, half: 110 },
   // Sixteenth-note grid, absolute timing.
-  dificil: { hits: 6, grid: 16, stepBeats: 0.25, bpm: [92, 112], normalize: false, replays: 0, half: 100 },
+  dificil: { hits: 6, grid: 16, stepBeats: 0.25, bpm: [92, 112], normalize: false, replays: 0, half: 110 },
 };
+/** Fingers and touch screens wobble by about this many milliseconds: a mean miss this small counts as exact. */
+export const RITMO_GRACE = 15;
 
 /** Longest tapped phrase the server accepts, in milliseconds. */
 const MAX_SPAN = 30_000;
@@ -49,7 +51,7 @@ export function ritmoResult(target: RitmoTarget, taps: number[], difficulty: Dif
   // In easy mode the last note is pinned by the rescale, so only the inner notes count.
   const errors = compared.slice(1, params.normalize ? n - 1 : n).map((c, i) => Math.abs(c - targetMs[i + 1]));
   const meanError = span > 30 ? errors.reduce((a, b) => a + b, 0) / errors.length : 999;
-  return { score: closeness(meanError, params.half), compared, meanError };
+  return { score: closeness(meanError, params.half, RITMO_GRACE), compared, meanError };
 }
 
 export const ritmoRules: Rules<RitmoTarget, RitmoAnswer> = {

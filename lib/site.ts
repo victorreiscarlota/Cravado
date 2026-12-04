@@ -11,6 +11,6 @@ export const SITE = {
   url: resolveUrl(),
   title: "Cravado — jogos diários de percepção",
   description:
-    "Nove jogos rápidos para testar seus sentidos: tom, cor, ângulo, quantidade, ritmo, tempo, centro, medida e movimento. Um desafio novo todo dia, igual para todo mundo. Será que você crava?",
+    "Dez jogos rápidos para testar seus sentidos e seu repertório: tom, cor, ângulo, quantidade, ritmo, tempo, centro, medida, movimento e respostas raras. Um desafio novo todo dia, igual para todo mundo. Será que você crava?",
   contactEmail: "fvictoreiss03@gmail.com",
 };

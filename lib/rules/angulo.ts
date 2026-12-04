@@ -21,8 +21,10 @@ export interface AnguloAnswer {
 
 export const ANGULO_PARAMS: Record<Difficulty, { showMs: number; half: number; avoid: number }> = {
   facil: { showMs: 2000, half: 10, avoid: 0 },
-  dificil: { showMs: 900, half: 8, avoid: 8 },
+  dificil: { showMs: 900, half: 11, avoid: 8 },
 };
+/** A degree either way is within the width of the hand itself: it counts as exact. */
+export const ANGULO_GRACE = 1;
 
 /** Signed shortest difference a → b in degrees, in (-180, 180]. */
 export const angleDiff = (a: number, b: number) => ((((b - a) % 360) + 540) % 360) - 180;
@@ -42,7 +44,7 @@ export const anguloRules: Rules<AnguloTarget, AnguloAnswer> = {
     return { deg, shown };
   },
   score: (target, answer, difficulty) =>
-    closeness(Math.abs(angleDiff(target.deg, answer.deg)), ANGULO_PARAMS[difficulty].half),
+    closeness(angleDiff(target.deg, answer.deg), ANGULO_PARAMS[difficulty].half, ANGULO_GRACE),
   parse(raw) {
     const deg = num(field(raw, "deg"), 0, 360);
     return deg === null ? null : { deg };

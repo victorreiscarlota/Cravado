@@ -286,5 +286,27 @@ export function GamePreview({ slug }: { slug: GameSlug }) {
         </svg>
       );
     }
+
+    case "raro": {
+      // A sounding chart, small: depth bands, a marked line, the weight let down on hover.
+      const top = 44;
+      const band = 32;
+      const depth = top + 3 * band + 12;
+      return (
+        <svg {...common}>
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x="28" y={top + i * band} width={W - 56} height={band} className={`pv-band-${i}`} />
+          ))}
+          {[1, 2, 3].map((i) => (
+            <line key={i} x1="28" x2={W - 28} y1={top + i * band} y2={top + i * band} className="pv-chart-rule" />
+          ))}
+          <line x1="28" x2={W - 28} y1={top} y2={top} className="pv-chart-surface" />
+          <line x1="196" x2="196" y1={top - 16} y2={depth} className="pv-chart-line" />
+          <g className="pv-sink" style={vars({ "--from": `${top - depth}px` })}>
+            <path d={`M193 ${depth} h6 l5 16 q0 7 -8 7 q-8 0 -8 -7 z`} className="pv-lead" />
+          </g>
+        </svg>
+      );
+    }
   }
 }

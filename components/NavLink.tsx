@@ -9,7 +9,7 @@ import type { ComponentProps } from "react";
  * pages in the footer. Going right slides the page in from the right, going
  * left slides it in from the left, so the motion matches where things sit.
  */
-const ORDER = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/perfil", "/ranking", "/sobre", "/privacidade"];
+const ORDER = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/raro", "/perfil", "/ranking", "/sobre", "/privacidade"];
 
 export function navDirection(from: string, to: string): "nav-forward" | "nav-back" | null {
   const a = ORDER.indexOf(from);

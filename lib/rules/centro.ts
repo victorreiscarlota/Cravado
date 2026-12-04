@@ -23,8 +23,10 @@ export type CentroAnswer = Point;
 
 export const CENTRO_PARAMS: Record<Difficulty, { span: [number, number]; showMs: number | null; half: number }> = {
   facil: { span: [200, 270], showMs: null, half: 12 },
-  dificil: { span: [70, 115], showMs: 2000, half: 22 },
+  dificil: { span: [70, 115], showMs: 2000, half: 28 },
 };
+/** A plane unit and a half, about the size of the mark itself: a miss this small counts as exact. */
+export const CENTRO_GRACE = 1.5;
 
 /** The plane runs from -100 to 100; the arc stays inside ±LIMIT and the centre inside ±CENTER_LIMIT. */
 const LIMIT = 90;
@@ -70,7 +72,9 @@ export const centroRules: Rules<CentroTarget, CentroAnswer> = {
     }
     return { cx: 0, cy: 0, r: 60, start: rng() * 360, span };
   },
-  score: (target, answer, difficulty) => closeness(centroError(target, answer), CENTRO_PARAMS[difficulty].half),
+  // The margin is in plane units, so it is the same size on screen for small and big circles
+  score: (target, answer, difficulty) =>
+    closeness(centroError(target, answer), CENTRO_PARAMS[difficulty].half, (CENTRO_GRACE / target.r) * 100),
   parse(raw) {
     const x = num(field(raw, "x"), -MARK_LIMIT, MARK_LIMIT);
     const y = num(field(raw, "y"), -MARK_LIMIT, MARK_LIMIT);

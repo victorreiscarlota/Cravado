@@ -18,8 +18,10 @@ export const TEMPO_PARAMS: Record<Difficulty, { lo: number; hi: number; filled: 
   // A continuous tone you can hear again once.
   facil: { lo: 1000, hi: 4000, filled: true, replays: 1, half: 18 },
   // Only a click at each end, and you hold in silence.
-  dificil: { lo: 600, hi: 9000, filled: false, replays: 0, half: 16 },
+  dificil: { lo: 600, hi: 9000, filled: false, replays: 0, half: 21 },
 };
+/** Within 2% nobody can feel the difference between two durations: it counts as exact. */
+export const TEMPO_GRACE = 2;
 
 // Warm notes, one per round.
 export const NOTES = [220, 246.94, 261.63, 293.66, 329.63, 392];
@@ -35,7 +37,8 @@ export const tempoRules: Rules<TempoTarget, TempoAnswer> = {
     const freq = NOTES[Math.floor(rng() * NOTES.length)];
     return { ms, freq };
   },
-  score: (target, answer, difficulty) => closeness(Math.abs(answer.ms / target.ms - 1) * 100, TEMPO_PARAMS[difficulty].half),
+  score: (target, answer, difficulty) =>
+    closeness((answer.ms / target.ms - 1) * 100, TEMPO_PARAMS[difficulty].half, TEMPO_GRACE),
   parse(raw) {
     // A hold stops itself at MAX_HOLD; a busy browser may fire that a little late.
     const ms = num(field(raw, "ms"), MIN_HOLD, MAX_HOLD + 1000);

@@ -11,7 +11,8 @@ export type GameSlug =
   | "tempo"
   | "centro"
   | "medida"
-  | "chegada";
+  | "chegada"
+  | "raro";
 
 export interface GameMeta {
   slug: GameSlug;
@@ -52,7 +53,7 @@ export const GAMES: GameMeta[] = [
     },
     about: [
       "A memória para cores é traiçoeira: tendemos a lembrar as cores mais saturadas e mais “típicas” do que elas realmente eram. Um verde-musgo vira verde-bandeira na lembrança.",
-      "O Cor compara o alvo com o seu palpite no espaço CIELAB, criado para que distâncias numéricas acompanhem a forma como o olho humano percebe diferenças de cor.",
+      "O Cor compara o alvo com o seu palpite pela fórmula CIEDE2000, criada para que a diferença calculada acompanhe a que o olho percebe, inclusive nos azuis e nas cores bem saturadas, onde contas mais simples exageram o erro.",
     ],
   },
   {
@@ -152,6 +153,20 @@ export const GAMES: GameMeta[] = [
     about: [
       "Para pegar uma bola ou atravessar a rua, o cérebro prevê onde as coisas vão estar daqui a pouco. Na Chegada a bola some atrás de uma faixa e você segue o movimento de cabeça.",
       "O erro conta em proporção ao tempo escondido: chegar 0,1 segundo antes num trecho de 1 segundo vale o mesmo que 0,2 segundo num trecho de 2. Trechos mais curtos que 1 segundo contam como 1 segundo.",
+    ],
+  },
+  {
+    slug: "raro",
+    name: "Raro",
+    short: "Responda o que pouca gente lembraria",
+    seoTitle: "Raro: o jogo da resposta que ninguém deu",
+    modes: {
+      facil: "Sem pressa: pense o quanto quiser em cada pergunta",
+      dificil: "30 segundos por pergunta. Acabou o tempo, a rodada vale zero",
+    },
+    about: [
+      "Peça um país e quase todo mundo diz Brasil, Argentina ou Estados Unidos. O Raro vale o contrário: quanto menos gente lembraria da sua resposta, mais pontos ela rende.",
+      "Cada pergunta tem uma lista de respostas, da mais lembrada à mais rara. A mais comum vale 1 ponto e a mais rara, 10. Acentos, maiúsculas e um errinho de digitação não contam contra você.",
     ],
   },
 ];

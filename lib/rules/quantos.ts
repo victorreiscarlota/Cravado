@@ -12,10 +12,12 @@ export interface QuantosAnswer {
   n: number;
 }
 
-export const QUANTOS_PARAMS: Record<Difficulty, { showMs: number; min: number; max: number }> = {
-  facil: { showMs: 1800, min: 8, max: 80 },
-  dificil: { showMs: 850, min: 30, max: 400 },
+export const QUANTOS_PARAMS: Record<Difficulty, { showMs: number; min: number; max: number; half: number }> = {
+  facil: { showMs: 1800, min: 8, max: 80, half: 0.3 },
+  dificil: { showMs: 850, min: 30, max: 400, half: 0.38 },
 };
+/** Within about 3% the eye can't tell two quantities apart: it counts as exact. */
+export const QUANTOS_GRACE = 0.03;
 export const INPUT_MAX = 600;
 /** The largest number the answer box accepts. */
 export const TYPED_MAX = INPUT_MAX * 10;
@@ -37,7 +39,8 @@ export const quantosRules: Rules<QuantosTarget, QuantosAnswer> = {
     }
     return { n, dots };
   },
-  score: (target, answer) => closeness(Math.abs(Math.log(answer.n / target.n)), 0.3),
+  score: (target, answer, difficulty) =>
+    closeness(Math.log(answer.n / target.n), QUANTOS_PARAMS[difficulty].half, QUANTOS_GRACE),
   parse(raw) {
     const n = num(field(raw, "n"), 1, TYPED_MAX);
     return n === null || !Number.isInteger(n) ? null : { n };

@@ -45,6 +45,13 @@ export default function Privacidade() {
           do ranking, e pode sair quando quiser. Ao sair, seu nome some do ranking na hora. Nunca mostramos seu e-mail.
         </p>
 
+        <h2>Respostas do Raro</h2>
+        <p>
+          Quando o Raro não reconhece uma resposta, ela é contada no nosso banco de dados junto com a pergunta, sem nada
+          que identifique quem digitou, para descobrirmos o que falta nas listas. Para evitar abusos, o endereço de
+          internet passa por um resumo irreversível e só serve para limitar envios por um minuto.
+        </p>
+
         <h2>Visitas</h2>
         <p>
           Contamos visitas e páginas vistas com o{" "}

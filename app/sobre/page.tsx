@@ -15,11 +15,12 @@ export default function Sobre() {
     <PageTransition>
       <article className="wrap narrow prose">
         <h1 className="display">Sobre o Cravado</h1>
-        <p>Jogos curtos de percepção: ouvido, cor, direção, estimativa, ritmo, tempo, geometria, medida e movimento.</p>
+        <p>Jogos curtos de percepção e repertório: ouvido, cor, direção, estimativa, ritmo, tempo, geometria, medida, movimento e palavras raras.</p>
         <h2>Como funciona</h2>
         <p>
           Todo dia à meia-noite, no horário de Brasília, cada jogo ganha cinco rodadas novas, iguais para todo mundo.
-          O desafio do dia vale uma tentativa e o treino é livre. Cada rodada vale até 10 pontos.
+          O desafio do dia vale uma tentativa e o treino é livre. Cada rodada vale até 10 pontos, e errar por menos
+          do que dá para perceber conta como acerto em cheio.
         </p>
         <h2>Os jogos</h2>
         <ul>

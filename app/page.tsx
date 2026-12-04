@@ -9,7 +9,7 @@ export default function Home() {
         <section className="hero">
           <div className="hero-text">
             <h1 className="display hero-title">Quão preciso você é?</h1>
-            <p className="hero-sub">Nove jogos rápidos. Um desafio novo todo dia.</p>
+            <p className="hero-sub">Dez jogos rápidos. Um desafio novo todo dia.</p>
           </div>
           <TodayPanel />
         </section>
