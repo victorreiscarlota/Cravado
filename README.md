@@ -2,6 +2,11 @@
 
 Daily perception mini-games in Brazilian Portuguese. Five games, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
 
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" width="600" alt="Real practice rounds of Centro, Chegada and Raro on a phone-sized screen, inside a dark device frame with a caption under it"></a>
+</p>
+<p align="center"><sub>Real rounds of Centro, Chegada and Raro, recorded in the browser · <a href="docs/demo.mp4">ver em vídeo</a> · <a href="https://ocravado.com.br">ocravado.com.br</a></sub></p>
+
 | Game | What you do |
 | --- | --- |
 | **Tom** (`/tom`) | Hear a tone once, then find the same pitch on a strip. Scored in cents. |
@@ -23,6 +28,8 @@ pnpm install
 pnpm dev           # http://localhost:3000
 pnpm build         # production build (all pages are static)
 ```
+
+The demo above is recorded from practice rounds on a running site (default `http://localhost:3000`, or `BASE_URL`): `pnpm exec playwright test -c docs/demo`. It needs ffmpeg and writes `docs/demo.mp4` and `docs/demo.gif`.
 
 ## Adding a game
 

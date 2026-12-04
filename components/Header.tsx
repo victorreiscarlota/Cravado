@@ -1,4 +1,5 @@
 import { AccountButton } from "@/components/Account";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { NavLink } from "@/components/NavLink";
 import { SiteNav } from "@/components/SiteNav";
 import { SoundToggle } from "@/components/SoundToggle";
@@ -42,6 +43,7 @@ export function Footer() {
           <NavLink href="/ranking">Ranking</NavLink>
           <NavLink href="/sobre">Sobre</NavLink>
           <NavLink href="/privacidade">Privacidade</NavLink>
+          <FeedbackButton />
         </nav>
       </div>
     </footer>
