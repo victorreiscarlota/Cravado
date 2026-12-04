@@ -13,6 +13,6 @@ export const SITE = {
   description:
     "Dez jogos rápidos para testar seus sentidos e seu repertório: tom, cor, ângulo, quantidade, ritmo, tempo, centro, medida, movimento e respostas raras. Um desafio novo todo dia, igual para todo mundo. Será que você crava?",
   contactEmail: "fvictoreiss03@gmail.com",
-  /** The game's page on Twitter/X, where feedback goes. The footer link shows only when this is set. */
-  feedbackUrl: "https://x.com/ocravadojogos",
+  /** The game's account on X, where feedback goes (without the @). The footer shows the feedback button only when this is set. */
+  feedbackHandle: "ocravadojogos",
 };

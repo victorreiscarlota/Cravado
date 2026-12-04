@@ -1,9 +1,9 @@
 import { AccountButton } from "@/components/Account";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { NavLink } from "@/components/NavLink";
 import { SiteNav } from "@/components/SiteNav";
 import { SoundToggle } from "@/components/SoundToggle";
 import { ThemePicker } from "@/components/ThemePicker";
-import { SITE } from "@/lib/site";
 
 export function Wordmark() {
   return (
@@ -43,11 +43,7 @@ export function Footer() {
           <NavLink href="/ranking">Ranking</NavLink>
           <NavLink href="/sobre">Sobre</NavLink>
           <NavLink href="/privacidade">Privacidade</NavLink>
-          {SITE.feedbackUrl && (
-            <a href={SITE.feedbackUrl} target="_blank" rel="noopener noreferrer">
-              Feedback
-            </a>
-          )}
+          <FeedbackButton />
         </nav>
       </div>
     </footer>

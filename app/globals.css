@@ -1359,7 +1359,8 @@ kbd {
   transition: color var(--t-fast) var(--ease);
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-button:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -7251,4 +7252,67 @@ html.theme-switching::view-transition-new(root) {
   :is(.game-card, .intro-art):is(:hover, [data-live]) :is(.pv-sink, .pv-chart-line) {
     animation: none;
   }
+}
+
+/* The footer's Feedback: a button that reads like the links around it */
+.footer-button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.footer-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editor.feedback {
+  width: min(440px, calc(100% - 32px));
+  height: fit-content;
+  min-height: 0;
+}
+
+/* The window sits inside the footer's links, so keep them from restyling its button */
+.feedback a.btn-game {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.feedback a.btn-game:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+}
+
+@media (max-width: 35em) {
+  .editor.feedback {
+    width: 100%;
+    height: fit-content;
+  }
+}
+
+.feedback-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.feedback-body h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.feedback-body p {
+  margin: 0;
+}
+
+.feedback-body .actions {
+  justify-content: flex-end;
+  margin-top: 8px;
 }
