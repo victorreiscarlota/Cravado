@@ -28,6 +28,7 @@ import {
   useStore,
   type Store,
 } from "@/lib/storage";
+import { markPlayed } from "@/lib/played";
 
 export interface RoundProps<T, A = unknown> {
   target: T;
@@ -139,6 +140,7 @@ export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl
     const answers = [...run.answers, answer];
     if (run.mode === "daily") saveDailyRounds(slug, run.difficulty, run.day, scores, answers);
     else if (scores.length >= ROUNDS) recordPractice(slug, run.difficulty, sum(scores));
+    markPlayed();
     setRun({ ...run, scores, answers });
   }
 

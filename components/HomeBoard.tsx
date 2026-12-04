@@ -11,6 +11,7 @@ import { useToday } from "@/lib/clock";
 import { formatLongDate, puzzleNumber } from "@/lib/daily";
 import { fmt1, plural, sum } from "@/lib/format";
 import { GAMES, type GameMeta } from "@/lib/games";
+import { PLAYERS_MIN, simulatedPlaying } from "@/lib/players";
 import { anyStreak, dailyEntry, lastGame, useStore, type Store } from "@/lib/storage";
 
 const TOTAL_CHALLENGES = GAMES.length * DIFFICULTIES.length;
@@ -22,6 +23,39 @@ function useBoard() {
     DIFFICULTIES.map((d) => dailyEntry(store, g.slug, d.id, today)).filter((e) => e?.done),
   );
   return { today, store, finished };
+}
+
+/**
+ * How many people play. On the live site: how many really played today, once there are
+ * enough to say so (see lib/players.ts). On a local dev server and on Vercel preview
+ * deployments only (private, never ocravado.com.br): a simulated "playing now" number that
+ * follows the day, to see how the counter looks. Both checks are fixed at build time.
+ */
+function PlayersToday() {
+  const simulate = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (simulate) {
+      const tick = () => setCount(simulatedPlaying());
+      tick();
+      const timer = setInterval(tick, 30_000);
+      return () => clearInterval(timer);
+    }
+    let live = true;
+    fetch("/api/players")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { today?: number } | null) => live && typeof d?.today === "number" && setCount(d.today))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [simulate]);
+  if (count === null || (!simulate && count < PLAYERS_MIN)) return null;
+  return (
+    <p className="today-players small">
+      <span className="num">{count.toLocaleString("pt-BR")}</span> {simulate ? "pessoas jogando agora" : "pessoas jogaram hoje"}
+    </p>
+  );
 }
 
 /** The hero's right side: today's challenge number, progress, streak and countdown. */
@@ -49,6 +83,8 @@ export function TodayPanel() {
         </div>
         <StepRuler cells={cells} />
       </div>
+
+      <PlayersToday />
 
       <dl className="today-stats">
         <div>

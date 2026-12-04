@@ -10,11 +10,19 @@ export const test = base.extend<{ errors: string[] }>({
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
       page.on("console", (m) => {
-        if (m.type() === "error") errors.push(`console: ${m.text()}`);
+        // The dev server's live-reload socket dropping is not the site's doing (never in production)
+        if (m.type() === "error" && !/WebSocket connection to 'ws:\/\/(127\.0\.0\.1|localhost)/.test(m.text())) {
+          errors.push(`console: ${m.text()}`);
+        }
       });
       // Vercel's analytics scripts: served only on Vercel's hosting (a production build run
       // locally answers 404), and test visits shouldn't count as real ones anywhere
       await page.route("**/_vercel/**", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+      // Test plays never count as real players or real missed answers
+      await page.route("**/api/players", (route) =>
+        route.request().method() === "GET" ? route.fulfill({ json: { today: 0 } }) : route.fulfill({ status: 204 }),
+      );
+      await page.route("**/api/raro/miss", (route) => route.fulfill({ status: 204 }));
       await page.addInitScript(() => sessionStorage.setItem("cravado:intro", "1"));
       await use(errors);
       expect(errors, "errors on the page").toEqual([]);

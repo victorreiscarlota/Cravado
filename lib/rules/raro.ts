@@ -4,6 +4,10 @@ import { BIBLIA, DEUSES_GREGOS, ESPORTES_OLIMPICOS, IDIOMAS, PRESIDENTES } from 
 import { CONSTELACOES, ELEMENTOS, OSSOS } from "@/lib/raro/ciencia";
 import { FRUTAS, INSTRUMENTOS, RACAS_CAES } from "@/lib/raro/coisas";
 import { CAPITAIS, CAPITAIS_BR, ESTADOS_BR, PAISES } from "@/lib/raro/mundo";
+import { COMPOSITORES, ESCRITORES_BR, PINTORES, RITMOS_BR } from "@/lib/raro/arte";
+import { CLUBES_BR, CLUBES_EUROPA } from "@/lib/raro/esporte";
+import { ANIMAIS_BR, ARVORES, AVES_BR, FLORES, PEIXES } from "@/lib/raro/natureza";
+import { CORES, MOEDAS, MUSCULOS, ORGAOS, PEDRAS, PLANETAS_LUAS, PRATOS_BR, RIOS, SIGNOS, VULCOES } from "@/lib/raro/variedades";
 import { field, type Rules } from "./types";
 
 // Raro: name something for a prompt; the rarer the answer, the more it's worth.
@@ -40,20 +44,42 @@ export const CATEGORIES: Record<string, { prompt: string; lines: () => string[] 
   frutas: { prompt: "Uma fruta", lines: () => FRUTAS },
   caes: { prompt: "Uma raça de cachorro", lines: () => RACAS_CAES },
   instrumentos: { prompt: "Um instrumento musical", lines: () => INSTRUMENTOS },
+  rios: { prompt: "Um rio", lines: () => RIOS },
+  vulcoes: { prompt: "Um vulcão", lines: () => VULCOES },
+  orgaos: { prompt: "Um órgão do corpo humano", lines: () => ORGAOS },
+  musculos: { prompt: "Um músculo do corpo humano", lines: () => MUSCULOS },
+  planetas: { prompt: "Um planeta, planeta anão ou lua do Sistema Solar", lines: () => PLANETAS_LUAS },
+  pedras: { prompt: "Uma pedra ou mineral", lines: () => PEDRAS },
+  pintores: { prompt: "Um pintor ou pintora", lines: () => PINTORES },
+  compositores: { prompt: "Um compositor de música clássica", lines: () => COMPOSITORES },
+  escritores: { prompt: "Um escritor ou escritora brasileira", lines: () => ESCRITORES_BR },
+  ritmos: { prompt: "Um ritmo musical brasileiro", lines: () => RITMOS_BR },
+  signos: { prompt: "Um signo do zodíaco (ou do horóscopo chinês)", lines: () => SIGNOS },
+  "clubes-br": { prompt: "Um clube de futebol brasileiro", lines: () => CLUBES_BR },
+  "clubes-europa": { prompt: "Um clube de futebol europeu", lines: () => CLUBES_EUROPA },
+  animais: { prompt: "Um animal da fauna brasileira", lines: () => ANIMAIS_BR },
+  aves: { prompt: "Uma ave brasileira", lines: () => AVES_BR },
+  peixes: { prompt: "Um peixe", lines: () => PEIXES },
+  arvores: { prompt: "Uma árvore", lines: () => ARVORES },
+  flores: { prompt: "Uma flor", lines: () => FLORES },
+  cores: { prompt: "Uma cor", lines: () => CORES },
+  pratos: { prompt: "Um prato ou doce brasileiro", lines: () => PRATOS_BR },
+  moedas: { prompt: "Uma moeda, atual ou antiga", lines: () => MOEDAS },
 };
 
 export type CategoryId = keyof typeof CATEGORIES;
 
 /**
- * A day's five rounds come from five different shelves, so they never repeat and always
- * mix: the world, capitals and Brazil, science, culture, everyday things.
+ * A day's five rounds come from five different shelves, so no question repeats in a day.
+ * Each shelf mixes every kind of topic, so any round can be anything; questions of one
+ * family (countries, capitals) are spread one per shelf, so two of them in a day is rare.
  */
 export const SHELVES: CategoryId[][] = [
-  ["pais", "pais-africa", "pais-americas", "pais-asia", "pais-europa", "pais-oceania"],
-  ["capital-europa", "capital-americas", "capital-asia", "capital-africa", "estado-br", "capital-br"],
-  ["elementos", "constelacoes", "ossos"],
-  ["biblia", "deuses", "presidentes", "idiomas", "esportes"],
-  ["frutas", "caes", "instrumentos"],
+  ["pais", "capital-americas", "elementos", "biblia", "frutas", "pintores", "cores", "clubes-br", "planetas"],
+  ["pais-africa", "capital-europa", "estado-br", "constelacoes", "deuses", "caes", "compositores", "pratos", "rios"],
+  ["pais-americas", "pais-europa", "capital-asia", "ossos", "presidentes", "aves", "ritmos", "moedas", "vulcoes", "clubes-europa"],
+  ["pais-asia", "capital-africa", "orgaos", "idiomas", "peixes", "escritores", "instrumentos", "signos"],
+  ["pais-oceania", "capital-br", "musculos", "esportes", "animais", "arvores", "flores", "pedras"],
 ];
 
 /**
@@ -128,6 +154,10 @@ const LEADS = [
   "osso do", "osso da", "ossos", "osso",
   "presidente", "deusa", "deus", "cachorro", "cao", "raca",
   "lingua", "idioma", "elemento", "esporte", "instrumento",
+  "rio da", "rio do", "rio das", "rio dos", "rio de", "rio", "vulcao", "monte",
+  "planeta anao", "planeta", "lua", "signo de", "signo do", "signo",
+  "time do", "time da", "time", "clube do", "clube", "pintor", "pintora", "compositor", "escritor", "escritora",
+  "ritmo", "cor", "moeda", "pedra", "mineral", "musculo", "orgao", "flor de", "arvore", "peixe", "ave", "passaro",
 ].map((l) => l.split(" "));
 
 const cache = new Map<string, RaroList>();
