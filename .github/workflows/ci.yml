@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  issues: write
 
 env:
   # No keys on purpose: without Clerk and Redis keys the site builds with sign-in and the
@@ -39,6 +40,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      # Next writes the route types (PageProps, LayoutProps) that tsc needs
+      - run: pnpm exec next typegen
       - run: pnpm exec tsc --noEmit
       - name: Unit tests with coverage thresholds
         run: pnpm test:coverage
@@ -85,3 +88,20 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  # A push to develop that breaks opens an issue, which notifies the repository's watchers.
+  # (Pull requests show their failures in the PR itself.)
+  notify:
+    name: Report a failure
+    needs: [check, e2e]
+    if: failure() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh issue create --repo "$REPO"             --title "CI failed on ${BRANCH} (${SHA:0:7})"             --body "The CI run for commit ${SHA:0:7} on \`${BRANCH}\` failed: ${RUN_URL}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
