@@ -1,0 +1,87 @@
+# Continuous integration: every pull request into develop or master, and every push to
+# develop, is linted, type-checked, unit-tested, built and browser-tested.
+# Deploys are Vercel's: master is production, every other branch gets a private preview.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run still going for the old one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # No keys on purpose: without Clerk and Redis keys the site builds with sign-in and the
+  # ranking switched off, and the tests don't need either.
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  check:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec tsc --noEmit
+      - name: Unit tests with coverage thresholds
+        run: pnpm test:coverage
+
+  e2e:
+    name: Build and browser tests
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: Production build (runs the unit tests first)
+        run: pnpm build
+      - name: Install Chrome for the tests
+        run: pnpm exec playwright install --with-deps chrome
+      - name: Start the production server
+        run: |
+          pnpm exec next start -p 3100 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && exit 0; sleep 1; done
+          echo "server did not start"; exit 1
+      - name: Browser tests (phone and desktop)
+        run: pnpm exec playwright test
+        env:
+          BASE_URL: http://localhost:3100
+          CI: "true"
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
