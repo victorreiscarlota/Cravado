@@ -20,8 +20,9 @@ Next.js 16 game site (pt-BR) at ocravado.com.br. pnpm, Vitest (unit), Playwright
 
 ## Which model to use
 
-The model of the main session is set by the user with `/model`; Claude cannot switch it mid-session. What Claude can do is choose the model of each subagent it starts (the Agent tool's `model` option). So:
+The model of the main session is set by the user (`/model`; `opusplan` plans on Opus and builds on Sonnet). A file cannot switch it. What routes work automatically are the fixed-model agents in `.claude/agents/`:
 
-- **Simple, well-defined work** (look something up, rename, small edit, formatting, summarising a file, running and reading a test, drafting a commit message, answering a quick question): do it directly if the main model is already Sonnet, otherwise delegate to a subagent with `model: "sonnet"`.
-- **Complex work** (design decisions, new features touching several files, debugging that needs reasoning, security, scoring or ranking logic, refactors, reviews): use Opus. If the main session is Sonnet, say so and suggest `/model opus` for the task rather than quietly doing it at lower quality.
-- When unsure, say which you picked and why in one line.
+- **`sonnet-worker`**: simple, well-defined work (lookups, small edits, renames, formatting, summaries, running and reading tests, commit messages, quick questions).
+- **`opus-worker`**: complex work (designs and features across several files, hard debugging, scoring or ranking logic, security, refactors, reviews).
+
+For each task, decide which kind it is and hand it to the matching agent with the Agent tool, unless the main session is already on the right model. Say which one you chose in a line.
