@@ -9,7 +9,7 @@ Next.js 16 game site (pt-BR) at ocravado.com.br. pnpm, Vitest (unit), Playwright
 - `develop` is where work lands; `master` is production. Vercel deploys `master` to production and every other branch to a private preview.
 - Work on a branch off `develop` (`feat/...`, `fix/...`), open a PR into `develop`. CI (`.github/workflows/ci.yml`) must pass.
 - Release by opening a PR `develop` → `master`. Only `develop` or `hotfix/*` may target `master` (`release-gate.yml`).
-- Never push straight to `master`. Commit or push only when asked.
+- Never push straight to `master`. Never push, open a PR or merge unless the user explicitly asks for it in that message; finish the work locally and ask first. Helper agents get the same rule.
 - Before pushing: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`. `pnpm build` runs the unit tests first.
 - Never print values from `.env.local` (Clerk and Redis keys).
 

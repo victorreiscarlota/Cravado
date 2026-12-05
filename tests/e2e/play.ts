@@ -31,6 +31,39 @@ export async function nextRound(page: Page, last: boolean) {
   await button(page, last ? "Ver resultado" : "Próxima rodada").click();
 }
 
+/**
+ * Marks a point of the plane's own coordinates and waits for the mark to register, which is
+ * when the answer button enables. The page can still be moving (a smooth scroll, fonts
+ * settling), and a click measured mid-move lands somewhere else, so each try scrolls the
+ * plane into view, waits until it holds still, measures the screen position right then,
+ * and clicks; if the button didn't enable, it tries again.
+ */
+async function markPlane(page: Page, x: number, y: number) {
+  const plane = page.locator(".plane.is-interactive");
+  const confirm = button(page, "Confirmar");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await plane.scrollIntoViewIfNeeded();
+    let last = "";
+    await expect
+      .poll(
+        async () => {
+          const now = JSON.stringify(await plane.boundingBox());
+          const still = now === last;
+          last = now;
+          return still;
+        },
+        { intervals: [100], timeout: 5000, message: "the plane never held still" },
+      )
+      .toBe(true);
+    const at = await svgToScreen(page, ".plane.is-interactive", x, y);
+    await page.mouse.click(at.x, at.y);
+    if (await expect(confirm).toBeEnabled({ timeout: 1500 }).then(() => true, () => false)) break;
+  }
+  // Fails here, clearly and quickly, if the mark never registered
+  await expect(confirm, "the mark was never registered").toBeEnabled();
+  await confirm.click();
+}
+
 /** Centro: finds the circle's centre from three points on the arc and marks it, `off` units to the right. */
 export async function playCentro(page: Page, off: number) {
   const ready = button(page, "Mostrar");
@@ -49,9 +82,7 @@ export async function playCentro(page: Page, off: number) {
       y: (sq(a) * (d.x - b.x) + sq(b) * (a.x - d.x) + sq(d) * (b.x - a.x)) / D,
     };
   });
-  const s = await svgToScreen(page, ".plane.is-interactive", c.x + off, c.y);
-  await page.mouse.click(s.x, s.y);
-  await button(page, "Confirmar").click();
+  await markPlane(page, c.x + off, c.y);
 }
 
 /** Medida: reads the shown line's length, then draws one `factor` times as long. */
@@ -69,9 +100,7 @@ export async function playMedida(page: Page, factor: number) {
     return { x1, y1, dx: (x2 - x1) / n, dy: (y2 - y1) / n };
   });
   const want = len * factor;
-  const s = await svgToScreen(page, ".plane.is-interactive", g.x1 + g.dx * want, g.y1 + g.dy * want);
-  await page.mouse.click(s.x, s.y);
-  await button(page, "Confirmar").click();
+  await markPlane(page, g.x1 + g.dx * want, g.y1 + g.dy * want);
 }
 
 /** Chegada: watches the ball's speed and taps when it should arrive, `late` ms after. */
