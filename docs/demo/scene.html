@@ -1,0 +1,922 @@
+<!doctype html>
+<!--
+  The README animation: a tiny, stylised replica of Cravado's home screen, made of bars,
+  dots and tiles (not a recording). The cursor glides in, hovers a game card, taps it, the
+  card opens into a round-result panel, and it all closes again. One loop of LOOP seconds.
+
+  Every moving part is a Web Animation built from a function of time (see `play` below),
+  so the page plays on its own in a browser, and docs/demo/render.mjs can pause it and
+  seek it frame by frame to write docs/demo.gif and docs/demo.mp4. Self-contained: no
+  network, no libraries.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cravado scene</title>
+    <style>
+      :root {
+        --paper: #f4f0e8;
+        --card: #fbf9f4;
+        --raised: #ece7dd;
+        --ink: #1f1b16;
+        --ink-2: #574f45;
+        --muted: #6f665a;
+        --line: rgb(31 27 22 / 0.1);
+        --line-2: rgb(31 27 22 / 0.2);
+        --rule: rgb(31 27 22 / 0.3);
+        --accent: #c93f27;
+
+        --tom: #2f5be0;
+        --cor: #c93f27;
+        --angulo: #117a4c;
+        --quantos: #e0a106;
+        --ritmo: #0a7480;
+        --tempo: #a23a78;
+        --centro: #6a4bc4;
+        --medida: #8a5a2b;
+        --chegada: #5e7a10;
+        --raro: #b93955;
+
+        --great: #2f8a57;
+        --good: #d4a12a;
+        --meh: #d97c2e;
+        --bad: #c9463a;
+
+        /* the selection brackets (borrowed from a game console's home menu) */
+        --select: #ffcf1a;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+
+      .bar {
+        display: block;
+        border-radius: 999px;
+        background: var(--ink);
+      }
+      .bar.soft {
+        background: rgb(31 27 22 / 0.22);
+      }
+
+      /* ── the screen ─────────────────────────────────────────── */
+      #scene {
+        position: relative;
+        width: 640px;
+        height: 400px;
+        overflow: hidden;
+        border-radius: 22px;
+        background: linear-gradient(140deg, #f7f3ec 0%, var(--paper) 45%, #eee8dc 100%);
+        font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+      }
+      /* the edge, drawn over everything (backdrop included) so the screen reads on any page */
+      #scene::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px var(--line-2);
+        pointer-events: none;
+      }
+
+      /* ── header ─────────────────────────────────────────────── */
+      .hdr {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .wm {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .wm b {
+        color: var(--accent);
+      }
+      .navdots {
+        display: flex;
+        gap: 9px;
+        margin-left: auto;
+      }
+      .navdots span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--g);
+      }
+      .avatar {
+        width: 18px;
+        height: 18px;
+        margin-left: 6px;
+        border-radius: 50%;
+        background: var(--raised);
+        box-shadow: inset 0 0 0 1px var(--line-2);
+      }
+
+      /* ── hero: title bars and today's challenge ─────────────── */
+      .hero {
+        position: absolute;
+        top: 56px;
+        left: 24px;
+        right: 24px;
+        height: 118px;
+        display: grid;
+        grid-template-columns: 1fr 228px;
+        gap: 36px;
+        align-items: center;
+      }
+      .hero-text .t1 {
+        height: 12px;
+        width: 86%;
+      }
+      .hero-text .t2 {
+        height: 12px;
+        width: 54%;
+        margin-top: 8px;
+      }
+      .hero-text .s1 {
+        height: 5px;
+        width: 78%;
+        margin-top: 16px;
+      }
+      .hero-text .s2 {
+        height: 5px;
+        width: 46%;
+        margin-top: 6px;
+      }
+      .today {
+        display: grid;
+        gap: 9px;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .today-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .today-head .num {
+        width: 44px;
+        height: 17px;
+        border-radius: 4px;
+      }
+      .today-head .meta {
+        display: grid;
+        gap: 4px;
+        justify-items: end;
+      }
+      .today-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+      }
+      .steps {
+        position: relative;
+        display: flex;
+        height: 10px;
+      }
+      .steps i {
+        position: relative;
+        flex: 1;
+        box-shadow: inset 1px 0 0 var(--rule);
+      }
+      .steps i:last-child {
+        box-shadow:
+          inset 1px 0 0 var(--rule),
+          inset -1px 0 0 var(--rule);
+      }
+      .steps i::after {
+        content: "";
+        position: absolute;
+        left: 2px;
+        right: 2px;
+        bottom: 0;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--c, transparent);
+      }
+      .steps::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 1px;
+        background: var(--rule);
+      }
+      .today-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .today-stats div {
+        display: grid;
+        gap: 4px;
+      }
+
+      /* ── the board of game cards ───────────────────────────── */
+      .board {
+        position: absolute;
+        top: 186px;
+        left: 24px;
+        right: 24px;
+        bottom: 18px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: 1fr 1fr;
+        gap: 10px;
+      }
+      .wrap {
+        position: relative;
+      }
+      .wrap.target {
+        z-index: 5;
+      }
+      .card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .lift {
+        position: absolute;
+        inset: 0;
+        border-radius: 10px;
+        box-shadow:
+          0 10px 22px rgb(31 27 22 / 0.16),
+          0 2px 4px rgb(31 27 22 / 0.08);
+        opacity: 0;
+      }
+      .preview {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 52px;
+        flex: none;
+        background: color-mix(in srgb, var(--g) 8%, var(--card));
+        border-bottom: 1px solid var(--line);
+        color: var(--g);
+      }
+      .preview .tint {
+        position: absolute;
+        inset: 0;
+        background: var(--g);
+        opacity: 0;
+      }
+      .preview svg {
+        position: relative;
+        width: 38px;
+        height: 38px;
+      }
+      .body {
+        display: grid;
+        gap: 5px;
+        padding: 8px 10px;
+      }
+      .body .name {
+        height: 6px;
+        width: 46%;
+      }
+      .body .short {
+        height: 3.5px;
+        width: 84%;
+      }
+      .body .status {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 3px;
+      }
+      .body .status span {
+        height: 4px;
+        width: 16px;
+        border-radius: 2px;
+        background: var(--raised);
+      }
+      .body .status em {
+        margin-left: auto;
+        width: 8px;
+        height: 2px;
+        border-radius: 1px;
+        background: rgb(31 27 22 / 0.35);
+      }
+
+      /* Ritmo's bars, as real elements so they can bounce */
+      .rbars {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        height: 22px;
+      }
+      .rbars span {
+        width: 3px;
+        border-radius: 2px;
+        background: var(--g);
+        transform-origin: 50% 100%;
+      }
+
+      /* the yellow corner brackets */
+      .brackets {
+        position: absolute;
+        inset: -6px;
+        opacity: 0;
+        pointer-events: none;
+        filter: drop-shadow(0 0 0.6px rgb(120 86 0 / 0.55));
+      }
+      .brackets span {
+        position: absolute;
+        width: 30%;
+        height: 30%;
+        border: 0 solid var(--select);
+      }
+      .brackets .tl {
+        left: 0;
+        top: 0;
+        border-width: 3px 0 0 3px;
+        border-top-left-radius: 9px;
+      }
+      .brackets .tr {
+        right: 0;
+        top: 0;
+        border-width: 3px 3px 0 0;
+        border-top-right-radius: 9px;
+      }
+      .brackets .bl {
+        left: 0;
+        bottom: 0;
+        border-width: 0 0 3px 3px;
+        border-bottom-left-radius: 9px;
+      }
+      .brackets .br {
+        right: 0;
+        bottom: 0;
+        border-width: 0 3px 3px 0;
+        border-bottom-right-radius: 9px;
+      }
+
+      /* ── the cursor ─────────────────────────────────────────── */
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 20;
+        opacity: 0;
+      }
+      .cursor .dot {
+        position: absolute;
+        left: -5px;
+        top: -5px;
+        width: 10px;
+        height: 10px;
+      }
+      .cursor .dot span {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+      }
+      .cursor .a {
+        background: rgb(31 27 22 / 0.88);
+      }
+      .cursor .b {
+        background: rgb(201 63 39 / 0.5);
+        opacity: 0;
+      }
+      .cursor .ripple {
+        position: absolute;
+        left: -14px;
+        top: -14px;
+        width: 28px;
+        height: 28px;
+        box-sizing: border-box;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+      }
+
+      /* ── the round result ───────────────────────────────────── */
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        background: rgb(31 27 22 / 0.45);
+        opacity: 0;
+      }
+      .modal {
+        position: absolute;
+        left: 140px;
+        top: 88px;
+        z-index: 31;
+        width: 360px;
+        box-sizing: border-box;
+        padding: 18px;
+        background: var(--card);
+        border-radius: 16px;
+        box-shadow:
+          0 24px 48px rgb(0 0 0 / 0.28),
+          0 2px 6px rgb(0 0 0 / 0.12);
+        opacity: 0;
+      }
+      .m-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .m-icon {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--ritmo) 12%, var(--card));
+      }
+      .m-icon .rbars {
+        gap: 3px;
+        height: 14px;
+      }
+      .m-icon .rbars span {
+        width: 2px;
+      }
+      .m-title {
+        display: grid;
+        gap: 5px;
+        flex: 1;
+      }
+      .m-close {
+        align-self: flex-start;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--raised);
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 9px;
+        margin-top: 18px;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 5px;
+        height: 50px;
+        border-radius: 8px;
+        background: var(--c);
+        opacity: 0;
+      }
+      .tile .v {
+        height: 7px;
+        border-radius: 4px;
+        background: rgb(255 255 255 / 0.92);
+      }
+      .tile .r {
+        width: 10px;
+        height: 3px;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 0.5);
+      }
+      .total {
+        margin-top: 16px;
+      }
+      .total-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .total-row .sum {
+        width: 40px;
+        height: 12px;
+        border-radius: 3px;
+        transform-origin: 100% 50%;
+      }
+      .ruler {
+        position: relative;
+        height: 12px;
+        background:
+          linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
+          repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 6px) left bottom / 100% 6px no-repeat;
+      }
+      .ruler .fill {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 82%;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--ritmo);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+      .m-foot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 18px;
+      }
+      .m-foot .c {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--raised);
+      }
+      .m-foot .btn {
+        display: grid;
+        place-items: center;
+        margin-left: auto;
+        width: 98px;
+        height: 24px;
+        border-radius: 12px;
+        background: var(--ink);
+      }
+      .m-foot .btn span {
+        width: 42px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgb(251 249 244 / 0.85);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene" aria-hidden="true">
+      <header class="hdr">
+        <span class="wm">cravado<b>.</b></span>
+        <nav class="navdots">
+          <span style="--g: var(--tom)"></span><span style="--g: var(--cor)"></span
+          ><span style="--g: var(--angulo)"></span><span style="--g: var(--quantos)"></span
+          ><span style="--g: var(--ritmo)"></span><span style="--g: var(--tempo)"></span
+          ><span style="--g: var(--centro)"></span><span style="--g: var(--medida)"></span
+          ><span style="--g: var(--chegada)"></span><span style="--g: var(--raro)"></span>
+        </nav>
+        <span class="avatar"></span>
+      </header>
+
+      <section class="hero">
+        <div class="hero-text">
+          <span class="bar t1"></span>
+          <span class="bar t2"></span>
+          <span class="bar soft s1"></span>
+          <span class="bar soft s2"></span>
+        </div>
+        <aside class="today">
+          <div class="today-head">
+            <div style="display: grid; gap: 6px">
+              <span class="bar soft" style="width: 58px; height: 4px"></span>
+              <span class="bar num"></span>
+            </div>
+            <div class="meta">
+              <span class="bar soft" style="width: 70px; height: 4px"></span>
+            </div>
+          </div>
+          <div>
+            <div class="today-row">
+              <span class="bar soft" style="width: 46px; height: 4px"></span>
+              <span class="bar soft" style="width: 30px; height: 4px"></span>
+            </div>
+            <div class="steps">
+              <i style="--c: var(--great)"></i><i style="--c: var(--good)"></i><i style="--c: var(--great)"></i><i></i
+              ><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="today-stats">
+            <div>
+              <span class="bar soft" style="width: 40px; height: 3.5px"></span>
+              <span class="bar" style="width: 34px; height: 7px"></span>
+            </div>
+            <div>
+              <span class="bar soft" style="width: 52px; height: 3.5px"></span>
+              <span class="bar" style="width: 46px; height: 7px"></span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- today's games, in the day's order (the site rotates which one leads) -->
+      <section class="board" id="board"></section>
+
+      <div class="cursor" id="cursor">
+        <span class="ripple" id="ripple"></span>
+        <span class="dot" id="dot"><span class="a" id="dotA"></span><span class="b" id="dotB"></span></span>
+      </div>
+
+      <div class="backdrop" id="backdrop"></div>
+
+      <div class="modal" id="modal">
+        <div class="m-head">
+          <span class="m-icon"
+            ><span class="rbars" style="--g: var(--ritmo)"
+              ><span style="height: 9px"></span><span style="height: 13px"></span><span style="height: 6px"></span
+              ><span style="height: 13px"></span><span style="height: 9px"></span></span
+          ></span>
+          <span class="m-title">
+            <span class="bar" style="width: 38%; height: 9px"></span>
+            <span class="bar soft" style="width: 62%; height: 4.5px"></span>
+          </span>
+          <span class="m-close"></span>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="total">
+          <div class="total-row">
+            <span class="bar soft" style="width: 54px; height: 4.5px"></span>
+            <span class="bar sum" id="sum"></span>
+          </div>
+          <div class="ruler"><span class="fill" id="fill"></span></div>
+        </div>
+        <div class="m-foot">
+          <span class="c"></span><span class="c"></span>
+          <span class="btn" id="btn"><span></span></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ── content ─────────────────────────────────────────────── */
+
+      // The game glyphs, simplified from components/GameGlyph.tsx (viewBox 0 0 100 100).
+      const GLYPHS = {
+        tom: '<path d="M8 50c7-26 14-26 21 0s14 26 21 0 14-26 21 0 14 26 21 0"/>',
+        cor:
+          '<circle cx="38" cy="40" r="22" fill="currentColor" fill-opacity="0.9" stroke="none"/>' +
+          '<circle cx="62" cy="40" r="22"/><circle cx="50" cy="62" r="22"/>',
+        angulo: '<circle cx="50" cy="50" r="38"/><path d="M50 50 76 26"/><circle cx="50" cy="50" r="4" fill="currentColor"/>',
+        quantos: [
+          [22, 30], [38, 22], [54, 34], [70, 24], [30, 48], [46, 52],
+          [62, 46], [78, 44], [24, 66], [40, 72], [58, 66], [74, 70],
+        ]
+          .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="currentColor" stroke="none"/>`)
+          .join(""),
+        tempo:
+          '<path d="M26 12h48M26 88h48M32 12c0 22 36 24 36 38S32 66 32 88M68 12c0 22-36 24-36 38s36 16 36 38"/>' +
+          '<path d="M40 82h20L50 70Z" fill="currentColor" stroke="none"/>',
+        centro: '<path d="M20 69.6A34 34 0 0 1 69 28.6"/><path d="M46 58h12M52 52v12" stroke-width="5"/>',
+        medida: '<path d="M14 50h72M14 36v28M86 36v28"/><path d="M32 50v-8M50 50v-12M68 50v-8" stroke-width="5"/>',
+        chegada:
+          '<path d="M10 70h80" stroke-width="5" stroke-dasharray="2 9"/><path d="M80 24v62"/>' +
+          '<circle cx="28" cy="52" r="11" fill="currentColor" stroke="none"/>',
+        raro:
+          '<path d="M14 24h72" stroke-width="5"/><path d="M50 16v44" stroke-width="5"/>' +
+          '<path d="M40 34h10M44 46h6" stroke-width="4"/>' +
+          '<path d="M45 60h10l5 16q0 8-10 8q-10 0-10-8z" fill="currentColor" stroke="none"/>',
+      };
+      // Ritmo's bars (heights from its glyph); these bounce on hover
+      const RITMO_BARS = [15, 8, 21, 8, 15];
+
+      const ORDER = ["angulo", "quantos", "ritmo", "tempo", "centro", "medida", "chegada", "raro", "tom", "cor"];
+      const TARGET = "ritmo";
+
+      const board = document.getElementById("board");
+      for (const slug of ORDER) {
+        const art =
+          slug === "ritmo"
+            ? `<span class="rbars">${RITMO_BARS.map((h) => `<span style="height:${h}px"></span>`).join("")}</span>`
+            : `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[slug]}</svg>`;
+        board.insertAdjacentHTML(
+          "beforeend",
+          `<div class="wrap${slug === TARGET ? " target" : ""}" data-game="${slug}" style="--g: var(--${slug})">
+            <span class="lift"></span>
+            <div class="card">
+              <span class="preview"><span class="tint"></span>${art}</span>
+              <span class="body">
+                <span class="bar name"></span>
+                <span class="bar soft short"></span>
+                <span class="status"><span></span><span></span><em></em></span>
+              </span>
+            </div>
+            ${slug === TARGET ? '<span class="brackets"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></span>' : ""}
+          </div>`,
+        );
+      }
+
+      // the round result: five rounds, each tile in its score's colour
+      const TILES = [
+        { c: "--great", w: 22, rot: 2 },
+        { c: "--great", w: 18, rot: -1.5 },
+        { c: "--good", w: 14, rot: 1 },
+        { c: "--meh", w: 12, rot: -2 },
+        { c: "--great", w: 22, rot: 1.5 },
+      ];
+      const tiles = document.getElementById("tiles");
+      for (const t of TILES)
+        tiles.insertAdjacentHTML(
+          "beforeend",
+          `<span class="tile" style="--c: var(${t.c})"><span class="v" style="width:${t.w}px"></span><span class="r"></span></span>`,
+        );
+
+      /* ── timing ──────────────────────────────────────────────── */
+
+      const LOOP = 5.6; // seconds
+      const T = {
+        enter: 0, // the cursor glides in from the bottom right
+        hover: 0.9, // it rests on the card: brackets, lift, bars bounce
+        tap: 1.95, // a short press, a ripple
+        open: 2.17, // the card opens into the round result
+        close: 4.6, // the result closes; the board is idle until the loop restarts
+      };
+
+      /* ── easing ──────────────────────────────────────────────── */
+
+      const clamp01 = (x) => Math.min(1, Math.max(0, x));
+      function bezier(x1, y1, x2, y2) {
+        const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+        const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+        const sx = (t) => ((ax * t + bx) * t + cx) * t;
+        const sy = (t) => ((ay * t + by) * t + cy) * t;
+        return (x) => {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let lo = 0, hi = 1, t = x;
+          for (let i = 0; i < 40; i++) {
+            t = (lo + hi) / 2;
+            if (sx(t) < x) lo = t;
+            else hi = t;
+          }
+          return sy(t);
+        };
+      }
+      const glide = bezier(0.22, 1, 0.36, 1);
+      const easeOut = bezier(0, 0, 0.2, 1);
+      const easeIn = bezier(0.4, 0, 1, 1);
+      const easeInOut = bezier(0.45, 0, 0.55, 1);
+      const linear = (x) => x;
+      // a damped spring from 0 to 1 (stiffness, damping, unit mass), as a function of seconds
+      function spring(k, c) {
+        const w0 = Math.sqrt(k);
+        const z = c / (2 * w0);
+        const wd = w0 * Math.sqrt(1 - z * z);
+        return (s) => 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + ((z * w0) / wd) * Math.sin(wd * s));
+      }
+
+      /**
+       * A value over time: starts at `init`; each segment [t0, to, dur, ease] moves it from
+       * wherever it is at t0 to `to`. `ease` maps 0..1 progress, or is a spring (seconds).
+       */
+      function track(init, segs) {
+        const at = (t, n) => {
+          if (n === 0) return init;
+          const [t0, to, dur, ease] = segs[n - 1];
+          if (t < t0) return at(t, n - 1);
+          const from = at(t0, n - 1);
+          let p;
+          if (ease.spring) p = t - t0 >= dur ? 1 : ease.spring(t - t0);
+          else p = dur <= 0 ? 1 : ease(clamp01((t - t0) / dur));
+          return from + (to - from) * p;
+        };
+        return (t) => at(t, segs.length);
+      }
+      const S = (k, c) => ({ spring: spring(k, c) });
+
+      /* ── the motion ──────────────────────────────────────────── */
+
+      function play() {
+        const scene = document.getElementById("scene").getBoundingClientRect();
+        const wrap = document.querySelector(".wrap.target");
+        const card = wrap.getBoundingClientRect();
+        const cx = card.left + card.width / 2 - scene.left;
+        const cy = card.top + card.height / 2 - scene.top;
+        const modalEl = document.getElementById("modal");
+        const m = modalEl.getBoundingClientRect();
+        const mx = m.left + m.width / 2 - scene.left;
+        const my = m.top + m.height / 2 - scene.top;
+        const start = { x: scene.width * 0.86, y: scene.height * 0.98 };
+        const aim = { x: cx + 4, y: cy + 6 };
+
+        const anims = [];
+        const animate = (el, f) => anims.push([el, f]);
+
+        // cursor: glides in, rests on the card, fades out as the card opens, then goes home
+        const curX = track(start.x, [[T.enter, aim.x, 0.85, glide], [T.close, start.x, 0.3, linear]]);
+        const curY = track(start.y, [[T.enter, aim.y, 0.85, glide], [T.close, start.y, 0.3, linear]]);
+        const curO = track(0, [[T.enter + 0.05, 1, 0.3, easeOut], [T.open + 0.05, 0, 0.2, easeOut]]);
+        animate(document.getElementById("cursor"), (t) => ({
+          transform: `translate(${curX(t)}px, ${curY(t)}px)`,
+          opacity: curO(t),
+        }));
+        // the dot grows on the card, gives a quick press, and is back to size before it returns
+        const dotS = track(1, [
+          [T.hover, 2.6, 0.9, S(500, 24)],
+          [T.tap, 1.9, 0.08, easeOut],
+          [T.tap + 0.09, 2.6, 0.8, S(500, 24)],
+          [T.close, 1, 0, linear],
+        ]);
+        animate(document.getElementById("dot"), (t) => ({ transform: `scale(${dotS(t)})` }));
+        const dotB = track(0, [[T.hover, 1, 0.22, easeOut], [T.close, 0, 0, linear]]);
+        animate(document.getElementById("dotA"), (t) => ({ opacity: 1 - dotB(t) }));
+        animate(document.getElementById("dotB"), (t) => ({ opacity: dotB(t) }));
+        // the tap's ripple
+        const ripP = track(0, [[T.tap + 0.03, 1, 0.55, easeOut], [T.close, 0, 0, linear]]);
+        animate(document.getElementById("ripple"), (t) => {
+          const p = ripP(t);
+          const on = t >= T.tap + 0.03 && t < T.close;
+          return { transform: `scale(${0.4 + 2.4 * p})`, opacity: on ? 0.9 * (1 - p) : 0 };
+        });
+
+        // the card: lifts on hover, dips on the press, settles back once the result closes
+        const cardS = track(1, [
+          [T.hover, 1.07, 0.3, easeOut],
+          [T.tap, 1.02, 0.08, easeOut],
+          [T.tap + 0.09, 1.07, 0.8, S(380, 18)],
+          [T.close + 0.28, 1, 0.8, S(300, 22)],
+        ]);
+        const lift = track(0, [[T.hover, 1, 0.3, easeOut], [T.close + 0.28, 0, 0.35, easeOut]]);
+        animate(wrap, (t) => ({ transform: `translateY(${-3 * lift(t)}px) scale(${cardS(t)})` }));
+        animate(wrap.querySelector(".lift"), (t) => ({ opacity: lift(t) }));
+        animate(wrap.querySelector(".tint"), (t) => ({ opacity: 0.06 * lift(t) }));
+
+        // the yellow brackets pop on, breathe, and go as the card opens
+        const brO = track(0, [[T.hover, 1, 0.12, easeOut], [T.open, 0, 0.12, linear]]);
+        const brS = track(1.3, [[T.hover, 1, 0.8, S(520, 32)], [T.close, 1.3, 0, linear]]);
+        animate(wrap.querySelector(".brackets"), (t) => {
+          const u = t - (T.hover + 0.32);
+          const breathe = u > 0 && t < T.open + 0.2 ? 0.035 * (1 - Math.cos((2 * Math.PI * u) / 1.1)) : 0;
+          return { transform: `scale(${brS(t) + breathe})`, opacity: brO(t) };
+        });
+
+        // Ritmo's bars bounce one after another while the cursor is on the card
+        wrap.querySelectorAll(".rbars span").forEach((bar, i) => {
+          animate(bar, (t) => {
+            let y = 0;
+            for (let k = 0; k < 4; k++) {
+              const s = T.hover + 0.08 + i * 0.08 + k * 0.5;
+              if (s >= T.tap) break;
+              const u = (t - s) / 0.42;
+              if (u > 0 && u < 1) y = Math.sin(Math.PI * u);
+            }
+            return { transform: `scaleY(${1 + 0.55 * y})` };
+          });
+        });
+
+        // the dim backdrop
+        const bd = track(0, [[T.open, 1, 0.25, linear], [T.close + 0.08, 0, 0.3, linear]]);
+        animate(document.getElementById("backdrop"), (t) => ({ opacity: bd(t) }));
+
+        // the round result springs open out of the card, overshooting a little, and closes back into it
+        const dx = cx - mx, dy = cy - my;
+        const mP = track(0, [[T.open, 1, 1.2, S(240, 17)], [T.close, 0, 0.32, easeIn]]);
+        const mO = track(0, [[T.open, 1, 0.12, linear], [T.close + 0.1, 0, 0.22, easeIn]]);
+        animate(modalEl, (t) => {
+          const p = mP(t);
+          return { transform: `translate(${dx * (1 - p)}px, ${dy * (1 - p)}px) scale(${0.24 + 0.76 * p})`, opacity: mO(t) };
+        });
+
+        // the five round tiles drop in one after another, each landing a little askew
+        document.querySelectorAll(".tile").forEach((el, i) => {
+          const t0 = T.open + 0.16 + i * 0.085;
+          const p = track(0, [[t0, 1, 0.9, S(380, 18)], [T.close + 0.4, 0, 0, linear]]);
+          const o = track(0, [[t0, 1, 0.12, linear], [T.close + 0.4, 0, 0, linear]]);
+          animate(el, (t) => {
+            const v = p(t);
+            return {
+              transform: `translateY(${-16 * (1 - v)}px) rotate(${TILES[i].rot * v}deg) scale(${0.7 + 0.3 * v})`,
+              opacity: o(t),
+            };
+          });
+        });
+
+        // the total fills the ruler, then its number pops
+        const fill = track(0, [[T.open + 0.62, 1, 0.75, easeInOut], [T.close + 0.4, 0, 0, linear]]);
+        animate(document.getElementById("fill"), (t) => ({ transform: `scaleX(${fill(t)})` }));
+        const sum = track(0, [[T.open + 1.2, 1, 0.9, S(420, 18)], [T.close + 0.4, 0, 0, linear]]);
+        animate(document.getElementById("sum"), (t) => ({
+          transform: `scale(${Math.max(0, sum(t))})`,
+          opacity: clamp01(sum(t) * 3),
+        }));
+
+        // (numbers rounded, so a value that comes back to where it started is exactly that)
+        const r3 = (v) => String(+(+v).toFixed(3));
+        const tidy = (o) =>
+          Object.fromEntries(
+            Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? r3(v) : v.replace(/-?\d*\.?\d+(e-?\d+)?/g, r3)]),
+          );
+        // build one Web Animation per element, sampled every 10 ms over one loop
+        const N = Math.round(LOOP * 100);
+        for (const [el, f] of anims) {
+          const frames = [];
+          for (let i = 0; i <= N; i++) frames.push({ ...tidy(f((i / N) * LOOP)), offset: i / N });
+          el.animate(frames, { duration: LOOP * 1000, iterations: Infinity, easing: "linear" });
+        }
+        window.LOOP_MS = LOOP * 1000;
+        window.sceneReady = true;
+      }
+
+      document.fonts.ready.then(() => requestAnimationFrame(play));
+    </script>
+  </body>
+</html>

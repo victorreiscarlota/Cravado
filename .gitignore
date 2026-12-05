@@ -49,4 +49,3 @@ next-env.d.ts
 # vercel (local project link)
 .vercel
 .env*
-docs/demo/.work/
