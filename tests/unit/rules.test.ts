@@ -10,12 +10,19 @@ import { ciede2000, deltaE, type CorTarget, type Hsl } from "@/lib/rules/cor";
 import type { MedidaTarget } from "@/lib/rules/medida";
 import { targetTimes, type RitmoTarget } from "@/lib/rules/ritmo";
 import { MAX_HOLD, MIN_HOLD } from "@/lib/rules/tempo";
-import { answerFor, answerInsideMargin } from "../support/answers";
+import { answerFor, answerInsideMargin, RARO_CONTEXT } from "../support/answers";
 
-const WEEK = Array.from({ length: 7 }, (_, i) => addDays("2026-12-01", i));
+// A week across Raro's switch to its schedule (2026-12-07): both ways of drawing rounds
+const WEEK = Array.from({ length: 7 }, (_, i) => addDays("2026-12-04", i));
 const roundsFor = (slug: GameSlug, difficulty: (typeof DIFFICULTIES)[number]["id"], day: string) => {
   const rng = dailyRng(slug, difficulty, day);
-  return Array.from({ length: ROUNDS }, (_, i) => RULES[slug].makeTarget(rng, difficulty, i));
+  return Array.from({ length: ROUNDS }, (_, i) => RULES[slug].makeTarget(rng, difficulty, i, day));
+};
+/** A round's score, with Raro's answers for that day loaded first. */
+const scoreRound = async (slug: GameSlug, day: string, target: unknown, answer: unknown, difficulty: Difficulty) => {
+  const rules = RULES[slug];
+  const context = rules.load ? await rules.load(target as never, day, RARO_CONTEXT) : undefined;
+  return rules.score(target as never, answer as never, difficulty, context as never);
 };
 
 describe.each(GAMES.map((g) => g.slug))("%s", (slug) => {
@@ -28,34 +35,34 @@ describe.each(GAMES.map((g) => g.slug))("%s", (slug) => {
       expect(distinct.size).toBe(WEEK.length);
     });
 
-    it("gives 10 for the exact answer on every round of the week", () => {
+    it("gives 10 for the exact answer on every round of the week", async () => {
       for (const day of WEEK) {
         for (const target of roundsFor(slug, difficulty, day)) {
           const answer = rules.parse(answerFor(slug, target, 0), difficulty);
           expect(answer, `perfect answer refused on ${day}`).not.toBeNull();
-          expect(rules.score(target as never, answer as never, difficulty)).toBe(10);
+          expect(await scoreRound(slug, day, target, answer, difficulty)).toBe(10);
         }
       }
     });
 
-    it("gives 10 for a miss too small to notice (inside the game's margin)", () => {
+    it("gives 10 for a miss too small to notice (inside the game's margin)", async () => {
       for (const day of WEEK) {
         for (const target of roundsFor(slug, difficulty, day)) {
           const answer = rules.parse(answerInsideMargin(slug, target), difficulty);
           expect(answer).not.toBeNull();
-          expect(rules.score(target as never, answer as never, difficulty)).toBe(10);
+          expect(await scoreRound(slug, day, target, answer, difficulty)).toBe(10);
         }
       }
     });
 
-    it("never scores higher for a worse answer, and stays within 0–10", () => {
+    it("never scores higher for a worse answer, and stays within 0–10", async () => {
       for (const day of WEEK) {
         for (const target of roundsFor(slug, difficulty, day)) {
           const tried: { miss: number; score: number }[] = [];
           for (let step = 1; step <= 6; step++) {
             const answer = rules.parse(answerFor(slug, target, step), difficulty);
             if (answer === null) break; // ran past what the game accepts
-            const score = rules.score(target as never, answer as never, difficulty);
+            const score = await scoreRound(slug, day, target, answer, difficulty);
             expect(score).toBeGreaterThanOrEqual(0);
             expect(score).toBeLessThanOrEqual(10);
             // How far off the answer really is. For Cor that is the colour distance (ΔE),
@@ -69,31 +76,31 @@ describe.each(GAMES.map((g) => g.slug))("%s", (slug) => {
       }
     });
 
-    it("scores a whole day like the browser does, round by round", () => {
-      const day = WEEK[2];
+    it.each([WEEK[2], WEEK[4]])("scores a whole day (%s) like the browser does, round by round", async (day) => {
       const targets = roundsFor(slug, difficulty, day);
       const answers = targets.map((t, i) => answerFor(slug, t, i % 3));
-      const scored = scoreDaily(slug, difficulty, day, answers);
+      const scored = await scoreDaily(slug, difficulty, day, answers, RARO_CONTEXT);
       expect(scored).not.toBeNull();
-      const expected = targets.map((t, i) =>
-        rules.score(t as never, rules.parse(answers[i], difficulty) as never, difficulty),
+      const expected = await Promise.all(
+        targets.map((t, i) => scoreRound(slug, day, t, rules.parse(answers[i], difficulty), difficulty)),
       );
       expect(scored!.scores).toEqual(expected);
       expect(scored!.total).toBe(totalTenths(expected));
       // JSON round trip, as the answers travel to the server
-      expect(scoreDaily(slug, difficulty, day, JSON.parse(JSON.stringify(answers)))).toEqual(scored);
+      expect(await scoreDaily(slug, difficulty, day, JSON.parse(JSON.stringify(answers)), RARO_CONTEXT)).toEqual(scored);
     });
 
-    it("refuses answer sets of the wrong shape", () => {
+    it("refuses answer sets of the wrong shape", async () => {
       const day = WEEK[0];
       const answers = roundsFor(slug, difficulty, day).map((t) => answerFor(slug, t, 1));
-      expect(scoreDaily(slug, difficulty, day, answers.slice(0, ROUNDS - 1))).toBeNull();
-      expect(scoreDaily(slug, difficulty, day, [...answers, answers[0]])).toBeNull();
-      expect(scoreDaily(slug, difficulty, day, "answers")).toBeNull();
-      expect(scoreDaily(slug, difficulty, day, null)).toBeNull();
-      expect(scoreDaily(slug, difficulty, day, { 0: answers[0] })).toBeNull();
+      const score = (a: unknown) => scoreDaily(slug, difficulty, day, a, RARO_CONTEXT);
+      expect(await score(answers.slice(0, ROUNDS - 1))).toBeNull();
+      expect(await score([...answers, answers[0]])).toBeNull();
+      expect(await score("answers")).toBeNull();
+      expect(await score(null)).toBeNull();
+      expect(await score({ 0: answers[0] })).toBeNull();
       for (const junk of [null, undefined, 7, "x", [], {}, { other: 1 }]) {
-        expect(scoreDaily(slug, difficulty, day, [...answers.slice(0, ROUNDS - 1), junk])).toBeNull();
+        expect(await score([...answers.slice(0, ROUNDS - 1), junk])).toBeNull();
       }
     });
   });

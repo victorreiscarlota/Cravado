@@ -1,80 +1,24 @@
-import type { Difficulty } from "@/lib/config";
+import { ROUNDS, type Difficulty } from "@/lib/config";
 import { round1 } from "@/lib/format";
-import { BIBLIA, DEUSES_GREGOS, ESPORTES_OLIMPICOS, IDIOMAS, PRESIDENTES } from "@/lib/raro/cultura";
-import { CONSTELACOES, ELEMENTOS, OSSOS } from "@/lib/raro/ciencia";
-import { FRUTAS, INSTRUMENTOS, RACAS_CAES } from "@/lib/raro/coisas";
-import { CAPITAIS, CAPITAIS_BR, ESTADOS_BR, PAISES } from "@/lib/raro/mundo";
-import { COMPOSITORES, ESCRITORES_BR, PINTORES, RITMOS_BR } from "@/lib/raro/arte";
-import { CLUBES_BR, CLUBES_EUROPA } from "@/lib/raro/esporte";
-import { ANIMAIS_BR, ARVORES, AVES_BR, FLORES, PEIXES } from "@/lib/raro/natureza";
-import { CORES, MOEDAS, MUSCULOS, ORGAOS, PEDRAS, PLANETAS_LUAS, PRATOS_BR, RIOS, SIGNOS, VULCOES } from "@/lib/raro/variedades";
+import { CATEGORIES, type CategoryId } from "@/lib/raro/questions";
+import { questionsFor, SCHEDULE_FROM } from "@/lib/raro/schedule";
 import { field, type Rules } from "./types";
 
 // Raro: name something for a prompt; the rarer the answer, the more it's worth.
-// Every list runs from the answer most people give first to the rarest, and an answer's
-// points come from where it sits: the most common is worth 1, the rarest 10.
+//
+// A question's answers are a set the server fetches and pins for the day (lib/raro/source.ts):
+// every answer with its other names and its points, from 1 for the most common to 10 for
+// the rarest. This file only reads sets, so the browser and the ranking's server, given
+// the same set, always score an answer the same.
 
-export type Continent = "af" | "am" | "as" | "eu" | "oc";
-
-/** Lines from a tagged list ("Name|alias@af,eu"), only those counted in `tag` when given. */
-const tagged = (lines: string[], tag?: Continent) =>
-  lines.filter((l) => !tag || (l.split("@")[1] ?? "").split(",").includes(tag)).map((l) => l.split("@")[0]);
-
-export const CATEGORIES: Record<string, { prompt: string; lines: () => string[] }> = {
-  pais: { prompt: "Um país", lines: () => tagged(PAISES) },
-  "pais-africa": { prompt: "Um país da África", lines: () => tagged(PAISES, "af") },
-  "pais-americas": { prompt: "Um país das Américas", lines: () => tagged(PAISES, "am") },
-  "pais-asia": { prompt: "Um país da Ásia", lines: () => tagged(PAISES, "as") },
-  "pais-europa": { prompt: "Um país da Europa", lines: () => tagged(PAISES, "eu") },
-  "pais-oceania": { prompt: "Um país da Oceania", lines: () => tagged(PAISES, "oc") },
-  "capital-europa": { prompt: "Uma capital da Europa", lines: () => tagged(CAPITAIS, "eu") },
-  "capital-americas": { prompt: "Uma capital das Américas", lines: () => tagged(CAPITAIS, "am") },
-  "capital-asia": { prompt: "Uma capital da Ásia", lines: () => tagged(CAPITAIS, "as") },
-  "capital-africa": { prompt: "Uma capital da África", lines: () => tagged(CAPITAIS, "af") },
-  "estado-br": { prompt: "Um estado brasileiro", lines: () => ESTADOS_BR },
-  "capital-br": { prompt: "Uma capital de estado brasileiro", lines: () => CAPITAIS_BR },
-  elementos: { prompt: "Um elemento químico", lines: () => ELEMENTOS },
-  constelacoes: { prompt: "Uma constelação", lines: () => CONSTELACOES },
-  ossos: { prompt: "Um osso do corpo humano", lines: () => OSSOS },
-  biblia: { prompt: "Um livro da Bíblia", lines: () => BIBLIA },
-  deuses: { prompt: "Um deus da mitologia grega", lines: () => DEUSES_GREGOS },
-  presidentes: { prompt: "Um presidente do Brasil", lines: () => PRESIDENTES },
-  idiomas: { prompt: "Um idioma", lines: () => IDIOMAS },
-  esportes: { prompt: "Um esporte olímpico", lines: () => ESPORTES_OLIMPICOS },
-  frutas: { prompt: "Uma fruta", lines: () => FRUTAS },
-  caes: { prompt: "Uma raça de cachorro", lines: () => RACAS_CAES },
-  instrumentos: { prompt: "Um instrumento musical", lines: () => INSTRUMENTOS },
-  rios: { prompt: "Um rio", lines: () => RIOS },
-  vulcoes: { prompt: "Um vulcão", lines: () => VULCOES },
-  orgaos: { prompt: "Um órgão do corpo humano", lines: () => ORGAOS },
-  musculos: { prompt: "Um músculo do corpo humano", lines: () => MUSCULOS },
-  planetas: { prompt: "Um planeta, planeta anão ou lua do Sistema Solar", lines: () => PLANETAS_LUAS },
-  pedras: { prompt: "Uma pedra ou mineral", lines: () => PEDRAS },
-  pintores: { prompt: "Um pintor ou pintora", lines: () => PINTORES },
-  compositores: { prompt: "Um compositor de música clássica", lines: () => COMPOSITORES },
-  escritores: { prompt: "Um escritor ou escritora brasileira", lines: () => ESCRITORES_BR },
-  ritmos: { prompt: "Um ritmo musical brasileiro", lines: () => RITMOS_BR },
-  signos: { prompt: "Um signo do zodíaco (ou do horóscopo chinês)", lines: () => SIGNOS },
-  "clubes-br": { prompt: "Um clube de futebol brasileiro", lines: () => CLUBES_BR },
-  "clubes-europa": { prompt: "Um clube de futebol europeu", lines: () => CLUBES_EUROPA },
-  animais: { prompt: "Um animal da fauna brasileira", lines: () => ANIMAIS_BR },
-  aves: { prompt: "Uma ave brasileira", lines: () => AVES_BR },
-  peixes: { prompt: "Um peixe", lines: () => PEIXES },
-  arvores: { prompt: "Uma árvore", lines: () => ARVORES },
-  flores: { prompt: "Uma flor", lines: () => FLORES },
-  cores: { prompt: "Uma cor", lines: () => CORES },
-  pratos: { prompt: "Um prato ou doce brasileiro", lines: () => PRATOS_BR },
-  moedas: { prompt: "Uma moeda, atual ou antiga", lines: () => MOEDAS },
-};
-
-export type CategoryId = keyof typeof CATEGORIES;
+export { CATEGORIES, type CategoryId };
 
 /**
- * A day's five rounds come from five different shelves, so no question repeats in a day.
- * Each shelf mixes every kind of topic, so any round can be anything; questions of one
- * family (countries, capitals) are spread one per shelf, so two of them in a day is rare.
+ * How days before the schedule (lib/raro/schedule.ts) drew their questions: each round from
+ * its own shelf, at random. Kept exactly as it was, so those days still rebuild and score
+ * the same (the ranking accepts yesterday's challenge for an hour after midnight).
  */
-export const SHELVES: CategoryId[][] = [
+export const LEGACY_SHELVES: CategoryId[][] = [
   ["pais", "capital-americas", "elementos", "biblia", "frutas", "pintores", "cores", "clubes-br", "planetas"],
   ["pais-africa", "capital-europa", "estado-br", "constelacoes", "deuses", "caes", "compositores", "pratos", "rios"],
   ["pais-americas", "pais-europa", "capital-asia", "ossos", "presidentes", "aves", "ritmos", "moedas", "vulcoes", "clubes-europa"],
@@ -82,8 +26,14 @@ export const SHELVES: CategoryId[][] = [
   ["pais-oceania", "capital-br", "musculos", "esportes", "animais", "arvores", "flores", "pedras"],
 ];
 
+/** Practice rounds: five shelves of every live question, one round from each, so none repeats in a run. */
+const PRACTICE: CategoryId[][] = (() => {
+  const live = Object.keys(CATEGORIES).filter((id) => !CATEGORIES[id].until);
+  return Array.from({ length: ROUNDS }, (_, s) => live.filter((_, i) => i % ROUNDS === s));
+})();
+
 /**
- * An answer that isn't on the list never counts: the game says so and you try another.
+ * An answer that isn't in the set never counts: the game says so and you try another.
  * Easy mode has no clock; hard mode gives half a minute per question, and when it runs out
  * (or you skip) the round is worth nothing.
  */
@@ -104,33 +54,101 @@ export interface RaroAnswer {
   text: string;
 }
 
-export interface RaroEntry {
-  /** The name to show. */
-  name: string;
-  /** 0 is the most common answer. */
-  rank: number;
-  points: number;
+// ---------- Answer sets ----------
+
+/** An answer as sent: [id, points × 10, name, ...other accepted spellings]. */
+export type SetRow = [id: string, tenths: number, name: string, ...aliases: string[]];
+
+/** A question's answers for one day, as the server sends them: most common first. */
+export interface RaroSetData {
+  category: CategoryId;
+  /** The stored version the day is pinned to; "legacy" for a day before the schedule. */
+  version: string;
+  entries: SetRow[];
 }
 
-export interface RaroList {
-  prompt: string;
+export interface RaroEntry {
+  id: string;
+  /** The name to show. */
+  name: string;
+  points: number;
+  /** How deep it sits: 0 the most common answer, 1 the rarest. */
+  depth: number;
+  /** Its place in the set, 0 being the most common. */
+  index: number;
+}
+
+export interface RaroSet {
+  category: CategoryId;
+  version: string;
+  /** Days before the schedule read answers exactly as they were read then (no partial names). */
+  legacy: boolean;
   entries: RaroEntry[];
-  /** Every accepted spelling, squeezed (see `squeeze`), to the entry's rank. */
+  /** Every accepted spelling, squeezed (see `squeeze`), to its entry. */
   keys: Map<string, number>;
+  /** Each entry's spellings as written (the name first) and normalized, for suggestions. */
+  spellings: string[][];
+  forms: string[][];
+  /** The same, squeezed. */
+  flat: string[][];
+  /** Each entry's normalized spellings in one string, " a | b ", to look for whole words in. */
+  hay: string[];
 }
 
 /** Lower case, no accents, punctuation and hyphens as spaces. */
 export function normalize(text: string) {
   return text
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
 /** The form spellings are compared in: normalized, without spaces ("Guiné-Bissau" is "guinebissau"). */
-const squeeze = (words: string) => words.replace(/ /g, "");
+export const squeeze = (words: string) => words.replace(/ /g, "");
+
+const built = new WeakMap<RaroSetData, RaroSet>();
+
+/** Reads a set as sent by the server. Built once per set: big ones take a moment. */
+export function buildSet(data: RaroSetData): RaroSet {
+  const hit = built.get(data);
+  if (hit) return hit;
+  const keys = new Map<string, number>();
+  const spellings: string[][] = [];
+  const forms: string[][] = [];
+  const entries = data.entries.map(([id, tenths, name, ...aliases], index) => {
+    const all = [name, ...aliases];
+    const normal = all.map(normalize);
+    // The server makes every spelling unique; should two ever clash, the more common answer keeps it
+    for (const n of normal) if (n && !keys.has(squeeze(n))) keys.set(squeeze(n), index);
+    spellings.push(all);
+    forms.push(normal);
+    const points = tenths / 10;
+    return { id, name, points, depth: (points - 1) / 9, index };
+  });
+  const set: RaroSet = {
+    category: data.category,
+    version: data.version,
+    legacy: data.version === "legacy",
+    entries,
+    keys,
+    spellings,
+    forms,
+    flat: forms.map((f) => f.map(squeeze)),
+    hay: forms.map((f) => ` ${f.join(" | ")} `),
+  };
+  built.set(data, set);
+  return set;
+}
+
+/** The points an answer is worth for how deep it sits (0 the most common, 1 the rarest), in tenths. */
+export const tenthsFor = (depth: number) => Math.round((1 + 9 * depth) * 10);
+
+/** Points for the n-th of a list ranked by hand, as lists have always been scored. */
+export const listPoints = (rank: number, last: number) => round1(1 + (9 * rank) / Math.max(1, last));
+
+// ---------- Reading what the player typed ----------
 
 // "I Samuel", "primeiro Samuel", "1ª Samuel" are 1 Samuel
 const NUMBERS: Record<string, string> = {
@@ -143,7 +161,8 @@ const ARTICLES = new Set(["o", "a", "os", "as", "um", "uma", "the", "el", "la", 
 
 /**
  * Words people put before the answer itself: "osso frontal", "livro de Rute", "carta aos
- * Romanos", "presidente Lula", "deusa Atena", "cão pastor alemão". Longest first.
+ * Romanos", "presidente Lula", "deusa Atena", "cão pastor alemão". Longest first within each
+ * group; the newer questions' words come after the first ones, so those read as they did.
  */
 const LEADS = [
   "evangelho segundo sao", "evangelho segundo", "evangelho de sao", "evangelho de",
@@ -158,25 +177,38 @@ const LEADS = [
   "planeta anao", "planeta", "lua", "signo de", "signo do", "signo",
   "time do", "time da", "time", "clube do", "clube", "pintor", "pintora", "compositor", "escritor", "escritora",
   "ritmo", "cor", "moeda", "pedra", "mineral", "musculo", "orgao", "flor de", "arvore", "peixe", "ave", "passaro",
+  "ilha de", "ilha do", "ilha da", "ilha", "praia de", "praia do", "praia da", "praia", "lago", "lagoa",
+  "pico do", "pico da", "pico", "serra do", "serra da", "serra", "deserto de", "deserto do", "deserto da", "deserto",
+  "mar de", "mar do", "mar da", "cachoeira do", "cachoeira da", "cachoeira", "cataratas do", "cataratas de", "cataratas",
+  "cidade de", "cidade do", "cidade da", "cidade", "cometa", "asteroide", "imperio", "dinastia",
+  "filme", "serie", "desenho", "anime", "jogo", "opera", "banda", "cantora", "cantor", "papa", "imperador", "orixa",
+  "estadio do", "estadio da", "estadio", "piloto", "tenista", "jogador", "religiao", "parque nacional do",
+  "parque nacional da", "parque nacional de", "parque nacional", "escola de samba", "novela", "gato", "cavalo",
 ].map((l) => l.split(" "));
 
-const cache = new Map<string, RaroList>();
+/** Little words that say nothing on their own. */
+const STOP = new Set([
+  "de", "do", "da", "dos", "das", "e", "o", "a", "os", "as", "em", "no", "na", "um", "uma",
+  "the", "of", "and", "el", "la", "del", "di", "du", "des", "le", "les", "y", "von", "van", "der",
+]);
 
-export function getList(id: CategoryId): RaroList {
-  const hit = cache.get(id);
-  if (hit) return hit;
-  const { prompt, lines } = CATEGORIES[id];
-  const all = lines();
-  const last = Math.max(1, all.length - 1);
-  const keys = new Map<string, number>();
-  const entries = all.map((line, rank) => {
-    const names = line.split("|");
-    for (const n of names) keys.set(squeeze(normalize(n)), rank);
-    return { name: names[0], rank, points: round1(1 + (9 * rank) / last) };
-  });
-  const list = { prompt, entries, keys };
-  cache.set(id, list);
-  return list;
+/**
+ * The ways an answer might be meant: as typed, numbers spelled out, without an article, without
+ * the words before it, singular. `forms` are squeezed spellings; `words` the same readings word by word.
+ */
+function readings(text: string): { forms: string[]; words: string[][] } {
+  const words = normalize(text).split(" ").filter(Boolean);
+  if (!words.length) return { forms: [], words: [] };
+  const out: string[][] = [words];
+  if (words.length > 1 && NUMBERS[words[0]]) out.push([NUMBERS[words[0]], ...words.slice(1)]);
+  if (words.length > 1 && ARTICLES.has(words[0])) out.push(words.slice(1));
+  for (const w of [...out]) {
+    const lead = LEADS.find((l) => l.length < w.length && l.every((x, i) => w[i] === x));
+    if (lead) out.push(w.slice(lead.length));
+  }
+  const forms = out.map((w) => squeeze(w.join(" ")));
+  for (const f of [...forms]) if (f.length > 3 && f.endsWith("s")) forms.push(f.slice(0, -1));
+  return { forms, words: out };
 }
 
 /** Edits between two strings (insert, delete, change, or swap two neighbours). */
@@ -193,20 +225,26 @@ export function editDistance(a: string, b: string) {
   return d[a.length][b.length];
 }
 
-/** The ways an answer might be meant: as typed, numbers spelled out, without an article, singular. */
-function readings(text: string): string[] {
-  const words = normalize(text).split(" ").filter(Boolean);
-  if (!words.length) return [];
-  const out: string[][] = [words];
-  if (words.length > 1 && NUMBERS[words[0]]) out.push([NUMBERS[words[0]], ...words.slice(1)]);
-  if (words.length > 1 && ARTICLES.has(words[0])) out.push(words.slice(1));
-  for (const w of [...out]) {
-    const lead = LEADS.find((l) => l.length < w.length && l.every((x, i) => w[i] === x));
-    if (lead) out.push(w.slice(lead.length));
+/**
+ * Part of a name, in whole words: "Flamengo" for "Clube de Regatas do Flamengo", "Picasso"
+ * for "Pablo Picasso". It means the most common answer with those words, unless too many
+ * answers share them to tell ("Rio", "Atlético"): then it means nothing.
+ */
+function byWords(set: RaroSet, readings: string[][]): number | null {
+  const tooMany = Math.max(5, Math.ceil(set.entries.length * 0.02));
+  for (const w of readings) {
+    if (w.join("").length < 4 || !w.some((x) => x.length >= 3 && !STOP.has(x))) continue;
+    const needle = ` ${w.join(" ")} `;
+    let first = -1;
+    let count = 0;
+    for (let i = 0; i < set.hay.length && count <= tooMany; i++) {
+      if (!set.hay[i].includes(needle)) continue;
+      if (first < 0) first = i;
+      count++;
+    }
+    if (first >= 0 && count <= tooMany) return first;
   }
-  const forms = out.map((w) => squeeze(w.join(" ")));
-  for (const f of [...forms]) if (f.length > 3 && f.endsWith("s")) forms.push(f.slice(0, -1));
-  return forms;
+  return null;
 }
 
 export interface RaroMatch extends RaroEntry {
@@ -216,39 +254,128 @@ export interface RaroMatch extends RaroEntry {
 
 /**
  * The entry an answer names, or null. Exact spellings first (accents, case, hyphens and
- * spaces never matter); then one typo in answers of five letters or more, two from nine,
- * as long as only one entry is that close.
+ * spaces never matter); then part of a name in whole words; then one typo in answers of
+ * five letters or more, two from nine, as long as only one entry is that close.
  */
-export function findAnswer(id: CategoryId, text: string): RaroMatch | null {
-  const list = getList(id);
-  const forms = readings(text);
+export function findAnswer(set: RaroSet, text: string): RaroMatch | null {
+  const { forms, words } = readings(text);
   for (const f of forms) {
-    const rank = list.keys.get(f);
-    if (rank !== undefined) return { ...list.entries[rank], corrected: false };
+    const i = set.keys.get(f);
+    if (i !== undefined) return { ...set.entries[i], corrected: false };
+  }
+  if (!set.legacy) {
+    const i = byWords(set, words);
+    if (i !== null) return { ...set.entries[i], corrected: false };
   }
   const typed = forms[0];
   if (!typed || typed.length < 5) return null;
   const allowed = typed.length >= 9 ? 2 : 1;
   let best = allowed + 1;
   let found = new Set<number>();
-  for (const [key, rank] of list.keys) {
+  for (const [key, i] of set.keys) {
     if (key.length < 4 || Math.abs(key.length - typed.length) > allowed) continue;
     const d = editDistance(typed, key);
     if (d < best) {
       best = d;
-      found = new Set([rank]);
-    } else if (d === best) found.add(rank);
+      found = new Set([i]);
+    } else if (d === best) found.add(i);
   }
   if (best > allowed || found.size !== 1) return null;
-  return { ...list.entries[[...found][0]], corrected: true };
+  return { ...set.entries[[...found][0]], corrected: true };
 }
 
-export const raroRules: Rules<RaroTarget, RaroAnswer> = {
-  makeTarget(rng, _difficulty, index) {
-    const shelf = SHELVES[index % SHELVES.length];
+// ---------- Suggestions ----------
+
+export interface Suggestion {
+  index: number;
+  name: string;
+  /** The other name that matched, when it wasn't the name itself ("Mengão" for Flamengo). */
+  alias?: string;
+}
+
+/** Typed letters before suggestions show. */
+export const SUGGEST_FROM = 2;
+
+/** How well a spelling fits what was typed: 0 starts with it, 1 a word starts with it, 2 contains it, 3 a typo away. */
+function fit(form: string, flat: string, typed: string, squeezedTyped: string, typos: boolean): number {
+  if (form.startsWith(typed) || flat.startsWith(squeezedTyped)) return 0;
+  if (` ${form}`.includes(` ${typed}`)) return 1;
+  // Two letters are inside half the names: only from the third do they narrow anything
+  if (squeezedTyped.length >= 3 && flat.includes(squeezedTyped)) return 2;
+  if (!typos) return 9;
+  // From the start of any word, about as many letters as were typed, a letter or two off
+  // (a dropped or doubled letter changes the length too: "bielorusia" is "Bielorrússia")
+  const n = squeezedTyped.length;
+  const allowed = n >= 8 ? 2 : 1;
+  let at = 0;
+  for (const word of form.split(" ")) {
+    const tail = squeeze(form.slice(at));
+    at += word.length + 1;
+    if (tail.length < n - allowed) break;
+    for (let len = n - allowed; len <= Math.min(tail.length, n + allowed); len++) {
+      if (editDistance(squeezedTyped, tail.slice(0, len)) <= allowed) return 3;
+    }
+  }
+  return 9;
+}
+
+/**
+ * Answers from the set that fit what's typed, the best fits first: names and other names
+ * that start with it, then a word that does, then (from three letters) any that contain it,
+ * then (from four) a letter or two off. Among equal fits, names before other names, then
+ * the shorter first: never by rarity, which would give the points away.
+ */
+export function suggest(set: RaroSet, text: string, limit = 6): Suggestion[] {
+  const typed = normalize(text);
+  const squeezed = squeeze(typed);
+  if (squeezed.length < SUGGEST_FROM) return [];
+  const rank = (typos: boolean) => {
+    const found: { index: number; tier: number; via: number }[] = [];
+    for (let i = 0; i < set.forms.length; i++) {
+      let tier = 9;
+      let via = 0;
+      set.forms[i].forEach((form, k) => {
+        if (!form) return;
+        const t = fit(form, set.flat[i][k], typed, squeezed, typos);
+        if (t < tier) {
+          tier = t;
+          via = k;
+        }
+      });
+      if (tier < 9) found.push({ index: i, tier, via });
+    }
+    return found;
+  };
+  let found = rank(false);
+  if (found.length < limit && squeezed.length >= 4) found = rank(true);
+  const name = (i: number) => set.entries[i].name;
+  return found
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        Number(a.via > 0) - Number(b.via > 0) ||
+        name(a.index).length - name(b.index).length ||
+        name(a.index).localeCompare(name(b.index), "pt-BR"),
+    )
+    .slice(0, limit)
+    .map(({ index, via }) => ({ index, name: name(index), ...(via > 0 ? { alias: set.spellings[index][via] } : {}) }));
+}
+
+// ---------- The rules ----------
+
+export const raroRules: Rules<RaroTarget, RaroAnswer, RaroSet> = {
+  makeTarget(rng, difficulty, index, day) {
+    if (day && day >= SCHEDULE_FROM) return { category: questionsFor(day)![difficulty][index] };
+    // Before the schedule, and in practice: a question from this round's shelf
+    const shelf = (day ? LEGACY_SHELVES : PRACTICE)[index % ROUNDS];
     return { category: shelf[Math.floor(rng() * shelf.length)] };
   },
-  score: (target, answer) => findAnswer(target.category, answer.text)?.points ?? 0,
+  load: (target, day, context) => context.raroSet(target.category, day),
+  score(target, answer, _difficulty, set) {
+    // Scoring against another question's answers would be a quiet, wrong 0: fail loudly
+    if (set?.category !== target.category) throw new Error(`Raro needs the answers to "${target.category}"`);
+    return findAnswer(set, answer.text)?.points ?? 0;
+  },
   parse(raw) {
     const text = field(raw, "text");
     if (typeof text !== "string") return null;

@@ -5,7 +5,9 @@ import { DIFFICULTIES, type Difficulty } from "@/lib/config";
 import { dateKey } from "@/lib/daily";
 import { GAMES, type GameSlug } from "@/lib/games";
 import { recordDaily, redis } from "@/lib/ranking";
+import { daySet } from "@/lib/raro/source";
 import { scoreDaily } from "@/lib/rules";
+import { buildSet } from "@/lib/rules/raro";
 
 // A finished daily challenge arrives here from a signed-in player's browser. Only the
 // answers are trusted, never a score: the server rebuilds the day's rounds from the
@@ -48,7 +50,16 @@ export async function POST(request: Request) {
   const now = Date.now();
   if (day !== dateKey(new Date(now)) && day !== dateKey(new Date(now - GRACE_MS))) return fail("too-late", 410);
 
-  const scored = scoreDaily(slug as GameSlug, difficulty as Difficulty, day, answers);
+  // Raro scores against the answers pinned for that day, the same the player was shown
+  let scored: Awaited<ReturnType<typeof scoreDaily>>;
+  try {
+    scored = await scoreDaily(slug as GameSlug, difficulty as Difficulty, day, answers, {
+      raroSet: async (question, d) => buildSet(await daySet(d, question)),
+    });
+  } catch (e) {
+    console.error("Ranking: couldn't score", slug, day, e);
+    return fail("unavailable", 503);
+  }
   if (!scored) return fail("invalid", 400);
 
   const { added, total } = await recordDaily(db, userId, slug as GameSlug, difficulty as Difficulty, day, scored.total);

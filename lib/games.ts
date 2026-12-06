@@ -166,7 +166,8 @@ export const GAMES: GameMeta[] = [
     },
     about: [
       "Peça um país e quase todo mundo diz Brasil, Argentina ou Estados Unidos. O Raro vale o contrário: quanto menos gente lembraria da sua resposta, mais pontos ela rende.",
-      "Cada pergunta tem uma lista de respostas, da mais lembrada à mais rara. A mais comum vale 1 ponto e a mais rara, 10. Acentos, maiúsculas e um errinho de digitação não contam contra você.",
+      "Cada pergunta tem suas respostas, da mais lembrada à mais rara. A mais comum vale 1 ponto e a mais rara, 10. Acentos, maiúsculas e um errinho de digitação não contam contra você, e sugestões aparecem enquanto você digita.",
+      "Muitas perguntas buscam as respostas na Wikidata, a base de dados aberta da Wikipédia, que se atualiza toda semana: o quanto uma resposta é famosa vem de quantas edições da Wikipédia falam dela. Com o tempo, conta também o que os jogadores respondem de verdade: o que todo mundo diz vai valendo menos.",
     ],
   },
 ];
