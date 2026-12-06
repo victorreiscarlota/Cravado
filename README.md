@@ -1,23 +1,28 @@
 # Cravado
 
-Daily perception mini-games in Brazilian Portuguese. Five games, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
+Daily perception mini-games in Brazilian Portuguese. Ten games, each with an easy and a hard mode, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.gif" width="560" alt="A miniature Cravado home screen drawn with bars, dots and tiles: a cursor hovers the Ritmo card, taps it, and the card springs open into a round result with five score tiles and a total"></a>
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" width="560" alt="A sketch of Cravado drawn with bars, dots and tiles: the wordmark builds on a ruler and its dot lands like a dart, on the home page the cursor passes over today's game cards, each lifting and playing its little picture, a round of Raro lets a weight down to the answer's depth, then the last round of Tempo is held and let go, and the day's result fills its five rulers"></a>
 </p>
-<p align="center"><sub>A sketch of the site, not a recording: pick one of today's games, get a score for each of its five rounds · <a href="docs/demo.mp4">ver em vídeo</a> · <a href="https://ocravado.com.br">ocravado.com.br</a></sub></p>
+<p align="center"><sub>A sketch of the site, not a recording: the preloader, the home page, a round of Raro, the last round of Tempo and the day's result · <a href="docs/demo.mp4">ver em vídeo</a> · <a href="https://ocravado.com.br">ocravado.com.br</a></sub></p>
 
 | Game | What you do |
 | --- | --- |
-| **Tom** (`/tom`) | Hear a tone once, then find the same pitch on a strip. Scored in cents. |
-| **Cor** (`/cor`) | See a color for 3 s, rebuild it with hue/saturation/light. Scored by ΔE (CIELAB). |
-| **Ângulo** (`/angulo`) | A clock hand flashes for 1.5 s. Point it back. Scored in degrees. |
-| **Quantos** (`/quantos`) | Dots flash for 1.2 s. Estimate how many. Scored by ratio error. |
-| **Ritmo** (`/ritmo`) | Hear 8 beats, then tap the same tempo from memory. Scored by BPM % error. |
+| **Tom** (`/tom`) | Hear a tone, then find the same pitch by ear. Scored in cents. |
+| **Cor** (`/cor`) | See a color for a few seconds, rebuild it with hue, saturation and light. Scored by CIEDE2000 color difference. |
+| **Ângulo** (`/angulo`) | A pointer flashes on a small dial. Point the big one the same way. Scored in degrees. |
+| **Quantos** (`/quantos`) | Dots flash for a moment. Estimate how many. Scored by ratio error. |
+| **Ritmo** (`/ritmo`) | Hear a short rhythm, then tap it back. Easy scores its shape; hard also its tempo. |
+| **Tempo** (`/tempo`) | Hear how long a sound (or the silence between two beats) lasts, then hold for as long. Scored by % error. |
+| **Centro** (`/centro`) | See an arc, mark the center of its circle. Scored by the miss relative to the radius. |
+| **Medida** (`/medida`) | See a line, draw one as long (on hard, in another direction). Scored by % error. |
+| **Chegada** (`/chegada`) | A ball rolls behind a cover. Tap when it reaches the line. Scored relative to the time it was hidden. |
+| **Raro** (`/raro`) | Name something for a prompt. The rarer the answer, the more it's worth (1 to 10); only answers on the list count. |
 
 ## How "new every day" works
 
-There's no database and no daily deploy. `lib/daily.ts` turns today's date in `America/Sao_Paulo` into a seed (`cravado/<game>/<YYYY-MM-DD>`). Each game builds its five rounds from that seed, so every player gets identical rounds and they change at midnight on their own. Puzzle numbers count from `LAUNCH_DATE` in `lib/config.ts`.
+The daily challenge needs no database and no daily deploy. `lib/daily.ts` turns today's date in `America/Sao_Paulo` into a seed (`cravado/<game>/<difficulty>/<YYYY-MM-DD>`). Each game builds its five rounds from that seed, so every player gets identical rounds and they change at midnight on their own. Puzzle numbers count from `LAUNCH_DATE` in `lib/config.ts`. The ranking relies on this too: the server rebuilds the day's rounds from the date and scores the answers itself (`lib/rules`).
 
 Progress, streaks and records live in the visitor's `localStorage` (`lib/storage.ts`). The daily run is saved after every round, so reloading the page can't re-roll a bad round.
 
@@ -26,16 +31,17 @@ Progress, streaks and records live in the visitor's `localStorage` (`lib/storage
 ```bash
 pnpm install
 pnpm dev           # http://localhost:3000
-pnpm build         # production build (all pages are static)
+pnpm build         # production build (runs the unit tests first)
 ```
 
 The demo above is a small animated sketch, `docs/demo/scene.html` (open it in a browser to watch it live). To regenerate `docs/demo.gif` and `docs/demo.mp4` after changing it: `node docs/demo/render.mjs`. It needs ffmpeg on PATH and Google Chrome (driven by Playwright); no server.
 
 ## Adding a game
 
-1. Add its metadata to `GAMES` in `lib/games.ts`.
-2. Create `games/<slug>.tsx` exporting a `GameImpl` (`makeTarget(rng)` plus a `Round` component that calls `onSubmit(score0to10)` and then `onNext()`).
-3. Add `app/<slug>/page.tsx` (copy any existing one) and a glyph in `components/GameGlyph.tsx`.
+1. Add its slug to `GameSlug` and its metadata to `GAMES` in `lib/games.ts`, and its color in `app/globals.css`: a `--<slug>` in every theme and a `[data-game="<slug>"]` line.
+2. Write its rules in `lib/rules/<slug>.ts` (`makeTarget`, `score`, `parse`) and register them in `RULES` in `lib/rules/index.ts`. The game in the browser and the ranking's server both score with them.
+3. Create `games/<slug>.tsx` exporting a `GameImpl` (the rules' `makeTarget` plus a `Round` component that calls `onSubmit(score, answer)` and then `onNext()`).
+4. Add `app/<slug>/page.tsx` (copy any existing one), a glyph in `components/GameGlyph.tsx`, its card art in `components/GamePreview.tsx`, and answers for it in `tests/support/answers.ts`.
 
 ## Monetization (Google AdSense)
 
