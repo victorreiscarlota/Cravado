@@ -15,7 +15,7 @@ import { dateKey, formatLongDate } from "@/lib/daily";
 import { fmt1 } from "@/lib/format";
 import { GAMES, type GameSlug } from "@/lib/games";
 import { readProfile } from "@/lib/profile";
-import { avgKey, dayKey, MIN_ALL_DAYS, MIN_GAME_DAYS, readBoard, redis, type Board, type Entry, type Scope } from "@/lib/ranking";
+import { anonName, avgKey, dayKey, MIN_ALL_DAYS, MIN_GAME_DAYS, readBoard, redis, type Board, type Entry, type Scope } from "@/lib/ranking";
 
 export const metadata: Metadata = {
   title: "Ranking",
@@ -74,8 +74,8 @@ interface Player {
 }
 
 /**
- * Names and pictures for a board's players, from their profiles. Kept for a few minutes,
- * so a busy board doesn't ask Clerk on every visit.
+ * Names and pictures for the players who chose to show them, from their profiles. Kept for a
+ * few minutes, so a busy board doesn't ask Clerk on every visit.
  */
 async function lookupPlayers(ids: string[]): Promise<Record<string, Player>> {
   "use cache";
@@ -111,8 +111,10 @@ async function RankingBoard({ searchParams }: { searchParams: PageProps<"/rankin
   const { userId } = await auth();
   const today = dateKey();
   const key = scope === "day" ? dayKey(today, difficulty, board) : avgKey(difficulty, board);
-  const { rows, me, viewerVisible } = await readBoard(db, key, LIMIT, userId);
-  const ids = [...new Set([...rows.map((r) => r.userId), ...(me ? [me.userId] : [])])];
+  const { rows, me, viewerNamed } = await readBoard(db, key, LIMIT, userId);
+  // Only the players who chose to show their name are looked up; the rest show as anonName
+  const named = [...rows, ...(me ? [me] : [])].filter((r) => r.named).map((r) => r.userId);
+  const ids = [...new Set(named)];
   const players = ids.length ? await lookupPlayers(ids.sort()) : {};
   const meShown = me && rows.some((r) => r.userId === me.userId);
 
@@ -142,12 +144,12 @@ async function RankingBoard({ searchParams }: { searchParams: PageProps<"/rankin
       )}
       {me && !meShown && (
         <ol className="board board-me" start={me.rank} aria-label="Sua posição">
-          <Row entry={me} player={players[me.userId]} isMe hidden={!viewerVisible} />
+          <Row entry={me} player={players[me.userId]} isMe />
         </ol>
       )}
       <div className="ranking-you">
         {userId ? (
-          <RankingOptIn initial={viewerVisible} />
+          <RankingOptIn initial={viewerNamed} alias={anonName(userId)} />
         ) : (
           <div className="optin">
             <div className="optin-text">
@@ -162,15 +164,17 @@ async function RankingBoard({ searchParams }: { searchParams: PageProps<"/rankin
   );
 }
 
-function Row({ entry, player, isMe, hidden }: { entry: Entry; player?: Player; isMe: boolean; hidden?: boolean }) {
-  const name = player?.name ?? "Jogador";
+function Row({ entry, player, isMe }: { entry: Entry; player?: Player; isMe: boolean }) {
+  // A player who hasn't chosen to show their name never gets their profile's, even if it's at hand
+  if (!entry.named) player = undefined;
+  const name = player?.name ?? anonName(entry.userId);
   return (
     <li className="board-row" data-me={isMe || undefined} data-top={entry.rank <= 3 || undefined}>
       <span className="board-rank num">{entry.rank}</span>
       <Avatar src={player?.image} name={name} glyph={player?.glyph} className="board-avatar" />
       <span className="board-name">
         {name}
-        {isMe && <span className="small muted"> · você{hidden ? ", só você vê" : ""}</span>}
+        {isMe && <span className="small muted"> · você</span>}
       </span>
       <span className="board-score num">{fmt1(entry.score / 10)}</span>
     </li>
