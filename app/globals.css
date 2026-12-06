@@ -5744,25 +5744,29 @@ html:has(.editor[open]) {
   pointer-events: none;
 }
 
-/* The rule for every browser, including ones that don't know view-transition-class (Safari
-   before iOS 18.2): there the browser's own cross-fade would lay the two pages over each
-   other and stretch one into the other, mixing their text. Instead nothing stretches, and the
-   old view is gone before the new one appears. The slides below refine this where classes work. */
+/* The page you leave is gone at once, and only the new one moves. Safari draws the new page
+   as soon as a page change starts, so anything left of the old page (a fade, a slide) lies
+   over it and the two pages' text mixes. Nothing stretches either: the browser's own
+   cross-fade would stretch one page into the other. The slides below are for browsers that
+   know view-transition-class; the others (Safari before iOS 18.2) get the plain fade. */
 ::view-transition-group(*) {
   animation-duration: 0s;
 }
 
 ::view-transition-old(*) {
-  animation: vt-fade-out 140ms var(--ease-exit) both;
+  animation: none;
+  opacity: 0;
 }
 
 ::view-transition-new(*) {
-  animation: vt-fade-in 240ms var(--ease) 140ms both;
+  animation: vt-fade-in 240ms var(--ease) both;
 }
 
+/* The page behind everything: kept as it is, so a theme change can reveal the new one over it */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
+  opacity: 1;
 }
 
 ::view-transition-group(site-header) {
@@ -5778,44 +5782,23 @@ html:has(.editor[open]) {
   animation: none;
 }
 
-::view-transition-old(.nav-forward) {
-  --slide: -48px;
-  animation:
-    vt-fade-out 140ms var(--ease-exit) both,
-    vt-slide-out 300ms var(--ease) both;
-}
-
+/* The new page slides in from the side it lies on: from the right going forward, from the left going back */
 ::view-transition-new(.nav-forward) {
   --slide: 48px;
   animation:
-    vt-fade-in 240ms var(--ease) 140ms both,
-    vt-slide-in 560ms var(--spring) 60ms both;
-}
-
-::view-transition-old(.nav-back) {
-  --slide: 48px;
-  animation:
-    vt-fade-out 140ms var(--ease-exit) both,
-    vt-slide-out 300ms var(--ease) both;
+    vt-fade-in 240ms var(--ease) both,
+    vt-slide-in 560ms var(--spring) both;
 }
 
 ::view-transition-new(.nav-back) {
   --slide: -48px;
   animation:
-    vt-fade-in 240ms var(--ease) 140ms both,
-    vt-slide-in 560ms var(--spring) 60ms both;
-}
-
-@keyframes vt-fade-out {
-  to { opacity: 0; }
+    vt-fade-in 240ms var(--ease) both,
+    vt-slide-in 560ms var(--spring) both;
 }
 
 @keyframes vt-fade-in {
   from { opacity: 0; }
-}
-
-@keyframes vt-slide-out {
-  to { translate: var(--slide) 0; }
 }
 
 @keyframes vt-slide-in {

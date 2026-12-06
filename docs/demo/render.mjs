@@ -17,7 +17,7 @@ const WIDTH = 640; // CSS px of the scene; frames are taken at 2x
 const HEIGHT = 400;
 const SCALE = 2;
 const GIF_WIDTH = 640;
-const MP4_LOOPS = 3; // the video plays the loop a few times, so it can be watched as one
+const MP4_LOOPS = 1; // the loop is long enough to watch as it is
 const MP4_SURROUND = "0x161513"; // fills the rounded corners in the video (it has no transparency)
 
 const here = path.dirname(fileURLToPath(import.meta.url));
