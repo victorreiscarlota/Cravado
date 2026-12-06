@@ -36,13 +36,14 @@ export default function Privacidade() {
           pelo menu da conta, e o resumo é apagado junto.
         </p>
 
-        <h2>Ranking (opcional)</h2>
+        <h2>Ranking</h2>
         <p>
           Com conta, o resultado de cada desafio diário que você termina vai para o nosso banco de dados, guardado
           pela Upstash, para montar o ranking: o total do dia em cada jogo e as médias de todos os dias. As respostas
-          de cada rodada são enviadas só para o servidor conferir a pontuação, e não ficam guardadas. Você só aparece
-          no ranking, com o nome e a foto do seu perfil, se ativar &quot;Aparecer no ranking&quot; no perfil ou na página
-          do ranking, e pode sair quando quiser. Ao sair, seu nome some do ranking na hora. Nunca mostramos seu e-mail.
+          de cada rodada são enviadas só para o servidor conferir a pontuação, e não ficam guardadas. No ranking você
+          aparece com um nome neutro, como &quot;Jogador 4821&quot;, sem foto. O nome e a foto do seu perfil só aparecem se
+          você escolher &quot;Mostrar meu nome&quot; no perfil ou na página do ranking, e dá para voltar a ficar anônimo
+          quando quiser: a troca vale na hora. Nunca mostramos seu e-mail.
         </p>
 
         <h2>Quantas pessoas jogaram hoje</h2>
@@ -54,9 +55,10 @@ export default function Privacidade() {
 
         <h2>Respostas do Raro</h2>
         <p>
-          Quando o Raro não reconhece uma resposta, ela é contada no nosso banco de dados junto com a pergunta, sem nada
-          que identifique quem digitou, para descobrirmos o que falta nas listas. Para evitar abusos, o endereço de
-          internet passa por um resumo irreversível e só serve para limitar envios por um minuto.
+          Cada resposta do Raro é contada no nosso banco de dados junto com a pergunta e o dia, sem nada que identifique
+          quem digitou: as reconhecidas, para saber quais respostas os jogadores mais dão e pontuar as raras; as que o
+          Raro não reconhece, para descobrirmos o que falta nas listas. Para evitar abusos, o endereço de internet passa
+          por um resumo irreversível e só serve para limitar envios por um minuto.
         </p>
 
         <h2>Visitas</h2>

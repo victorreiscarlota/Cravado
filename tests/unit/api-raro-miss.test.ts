@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { bundledData } from "@/lib/raro/bundled";
 
-// The rate limiter and the database are stand-ins; the answer lists are the real ones.
-const mocks = vi.hoisted(() => ({ limit: vi.fn(), redis: vi.fn(), zincrby: vi.fn(), zremrangebyrank: vi.fn() }));
+// The rate limiter and the database are stand-ins; the answers are the real bundled ones.
+const mocks = vi.hoisted(() => ({ limit: vi.fn(), redis: vi.fn(), zincrby: vi.fn(), zremrangebyrank: vi.fn(), daySet: vi.fn() }));
+vi.mock("@/lib/raro/source", () => ({ daySet: mocks.daySet }));
 vi.mock("@upstash/ratelimit", () => ({
   Ratelimit: class {
     static slidingWindow() {
@@ -19,6 +21,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.daySet.mockImplementation(async (_day: string, q: string) => bundledData(q));
   mocks.limit.mockResolvedValue({ success: true });
   mocks.redis.mockReturnValue({ zincrby: mocks.zincrby, zremrangebyrank: mocks.zremrangebyrank });
 });
@@ -43,9 +46,15 @@ describe("POST /api/raro/miss", () => {
     expect(key).not.toContain("203.0.113.7");
   });
 
-  it("doesn't count answers the list already knows", async () => {
+  it("doesn't count answers the day's set already knows", async () => {
     expect((await send({ category: "caes", text: "Sloughi" })).status).toBe(204);
     expect(mocks.zincrby).not.toHaveBeenCalled();
+  });
+
+  it("still counts when the day's answers can't be loaded", async () => {
+    mocks.daySet.mockRejectedValue(new Error("database down"));
+    expect((await send({ category: "caes", text: "Cão inventado" })).status).toBe(204);
+    expect(mocks.zincrby).toHaveBeenCalledWith("raro:miss:caes", 1, "cão inventado");
   });
 
   it("refuses unknown questions and bad bodies", async () => {

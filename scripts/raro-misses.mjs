@@ -1,6 +1,7 @@
 // Lists the answers Raro players typed that weren't on the lists, most typed first, per
 // question: `node scripts/raro-misses.mjs [question] [how many]`. Reads the database keys
-// from .env.local (never printed). Add the real ones to lib/raro/*.ts.
+// from .env.local (never printed). Add the real ones to the curated lists (lib/raro/*.ts),
+// or, for a question answered by Wikidata (lib/raro/questions.ts), to Wikidata itself or its query.
 import { readFileSync } from "node:fs";
 import { Redis } from "@upstash/redis";
 

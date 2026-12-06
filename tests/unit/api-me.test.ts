@@ -2,7 +2,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), redis: vi.fn(), isOptedIn: vi.fn(), setOptIn: vi.fn() }));
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
-vi.mock("@/lib/ranking", () => ({ redis: mocks.redis, isOptedIn: mocks.isOptedIn, setOptIn: mocks.setOptIn }));
+vi.mock("@/lib/ranking", () => ({
+  redis: mocks.redis,
+  isOptedIn: mocks.isOptedIn,
+  setOptIn: mocks.setOptIn,
+  anonName: (id: string) => `Jogador de ${id}`,
+}));
 
 let GET: () => Promise<Response>;
 let POST: (req: Request) => Promise<Response>;
@@ -22,11 +27,11 @@ const post = (body: unknown) =>
   POST(new Request("http://x/api/ranking/me", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
 
 describe("/api/ranking/me", () => {
-  it("tells the player whether they appear", async () => {
+  it("tells the player whether their name shows, and the neutral name they show under otherwise", async () => {
     mocks.isOptedIn.mockResolvedValue(true);
     const res = await GET();
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ optIn: true });
+    expect(await res.json()).toEqual({ optIn: true, alias: "Jogador de user_1" });
   });
 
   it("turns appearing on and off for the signed-in player only", async () => {

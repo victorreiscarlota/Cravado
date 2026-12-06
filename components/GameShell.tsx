@@ -12,7 +12,7 @@ import { NavLink } from "@/components/NavLink";
 import { ResultScale, StepRuler } from "@/components/Ruler";
 import { DIFFICULTIES, difficultyLabel, MAX_SCORE, ROUNDS, type Difficulty } from "@/lib/config";
 import { useToday } from "@/lib/clock";
-import { dailyRng, mulberry32, puzzleNumber, type Rng } from "@/lib/daily";
+import { dailyRng, dateKey, mulberry32, puzzleNumber, type Rng } from "@/lib/daily";
 import { fmt1, plural, sum, tier, verdict } from "@/lib/format";
 import { GAMES, getGame, type GameMeta, type GameSlug } from "@/lib/games";
 import { shareResult, shareText } from "@/lib/share";
@@ -33,6 +33,8 @@ import { markPlayed } from "@/lib/played";
 export interface RoundProps<T, A = unknown> {
   target: T;
   difficulty: Difficulty;
+  /** The challenge's date; a practice run takes today's. */
+  day: string;
   isLast: boolean;
   /**
    * Call once, as soon as the player commits an answer. The score and the answer are saved
@@ -44,8 +46,13 @@ export interface RoundProps<T, A = unknown> {
 }
 
 export interface GameImpl<T, A = unknown> {
-  /** Builds round `index` from the seeded generator. Must only use `rng` for randomness. */
-  makeTarget: (rng: Rng, difficulty: Difficulty, index: number) => T;
+  /**
+   * Builds round `index` from the seeded generator. Must only use `rng` for randomness.
+   * `day` is the daily challenge's date; practice runs have none.
+   */
+  makeTarget: (rng: Rng, difficulty: Difficulty, index: number, day?: string) => T;
+  /** Starts loading what the rounds will need (Raro's answers) as soon as a run begins. */
+  prefetch?: (targets: T[], day: string) => void;
   Round: ComponentType<RoundProps<T, A>>;
 }
 
@@ -95,8 +102,8 @@ export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl
   const difficulty = preferredDifficulty(store);
   const entry = dailyEntry(store, slug, difficulty, today);
 
-  const buildTargets = (rng: Rng, d: Difficulty) =>
-    Array.from({ length: ROUNDS }, (_, i) => impl.makeTarget(rng, d, i));
+  const buildTargets = (rng: Rng, d: Difficulty, day?: string) =>
+    Array.from({ length: ROUNDS }, (_, i) => impl.makeTarget(rng, d, i, day));
 
   function chooseDifficulty(d: Difficulty) {
     setFinished(null);
@@ -106,13 +113,15 @@ export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl
   function startDaily() {
     if (!today) return;
     const played = entry?.rounds ?? [];
+    const targets = buildTargets(dailyRng(slug, difficulty, today), difficulty, today);
+    impl.prefetch?.(targets.slice(played.length), today);
     setFinished(null);
     setRun({
       id: Math.random(),
       mode: "daily",
       difficulty,
       day: today,
-      targets: buildTargets(dailyRng(slug, difficulty, today), difficulty),
+      targets,
       scores: played,
       answers: played.map((_, i) => entry?.answers?.[i] ?? null),
       index: played.length,
@@ -121,13 +130,16 @@ export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl
 
   function startPractice() {
     const seed = Math.floor(Math.random() * 2 ** 32);
+    const targets = buildTargets(mulberry32(seed), difficulty);
+    const day = today ?? dateKey();
+    impl.prefetch?.(targets, day);
     setFinished(null);
     setRun({
       id: Math.random(),
       mode: "practice",
       difficulty,
-      day: today ?? "",
-      targets: buildTargets(mulberry32(seed), difficulty),
+      day,
+      targets,
       scores: [],
       answers: [],
       index: 0,
@@ -177,6 +189,7 @@ export function GameShell<T, A>({ slug, impl }: { slug: GameSlug; impl: GameImpl
           key={`${run.id}-${run.index}`}
           target={run.targets[run.index]}
           difficulty={run.difficulty}
+          day={run.day}
           isLast={run.index === ROUNDS - 1}
           onSubmit={submit}
           onNext={next}

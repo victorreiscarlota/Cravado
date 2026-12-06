@@ -60,15 +60,15 @@ describe.skipIf(!enabled)("ranking on Redis", async () => {
     expect(Number(await db.zscore(dayKey(day0, "facil", "all"), A))).toBe(712);
   });
 
-  it("shows only opted-in players, ties sharing a place", async () => {
+  it("shows everyone who played, ties sharing a place, names only where chosen", async () => {
     await recordDaily(db, B, "tom", "facil", day0, 455);
     await recordDaily(db, C, "tom", "facil", day0, 455);
     await setOptIn(db, B, true);
-    await setOptIn(db, C, true);
     const r = await readBoard(db, dayKey(day0, "facil", "tom"), 50, A);
-    expect(r.rows.map((x) => x.rank)).toEqual([1, 1]);
-    expect(r.me).toMatchObject({ rank: 3, score: 412 });
-    expect(r.viewerVisible).toBe(false);
+    expect(r.rows.map((x) => x.rank)).toEqual([1, 1, 3]);
+    expect(r.rows.filter((x) => x.named).map((x) => x.userId)).toEqual([B]);
+    expect(r.me).toMatchObject({ rank: 3, score: 412, named: false });
+    expect(r.viewerNamed).toBe(false);
   });
 
   it("ranks a game's average only after enough days", async () => {

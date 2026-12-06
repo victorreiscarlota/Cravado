@@ -18,13 +18,28 @@ Daily perception mini-games in Brazilian Portuguese. Ten games, each with an eas
 | **Centro** (`/centro`) | See an arc, mark the center of its circle. Scored by the miss relative to the radius. |
 | **Medida** (`/medida`) | See a line, draw one as long (on hard, in another direction). Scored by % error. |
 | **Chegada** (`/chegada`) | A ball rolls behind a cover. Tap when it reaches the line. Scored relative to the time it was hidden. |
-| **Raro** (`/raro`) | Name something for a prompt. The rarer the answer, the more it's worth (1 to 10); only answers on the list count. |
+| **Raro** (`/raro`) | Name something for a prompt (a Brazilian club, a moon, an opera…). The rarer the answer, the more it's worth (1 to 10); only real answers count, and suggestions show as you type. |
 
 ## How "new every day" works
 
 The daily challenge needs no database and no daily deploy. `lib/daily.ts` turns today's date in `America/Sao_Paulo` into a seed (`cravado/<game>/<difficulty>/<YYYY-MM-DD>`). Each game builds its five rounds from that seed, so every player gets identical rounds and they change at midnight on their own. Puzzle numbers count from `LAUNCH_DATE` in `lib/config.ts`. The ranking relies on this too: the server rebuilds the day's rounds from the date and scores the answers itself (`lib/rules`).
 
 Progress, streaks and records live in the visitor's `localStorage` (`lib/storage.ts`). The daily run is saved after every round, so reloading the page can't re-roll a bad round.
+
+## Raro's questions and answers
+
+Raro has about a hundred questions (`lib/raro/questions.ts`). Each day asks ten of them, five in Fácil and five in Difícil, from a schedule worked out from the date (`lib/raro/schedule.ts`): the questions go round in cycles, each cycle in a new order, so none comes back until every other has been asked, none is asked two days running, and two alike ("Um país da Ásia", "Um país da Europa") never share a day. Days before 2026-12-07 keep the old random draw, so they still score the same. Never remove a question or change its id (the schedule is planned from the list): give it `until`, and give a new one `since`.
+
+Where the answers come from is each question's `source`:
+
+- **wikidata**: a SPARQL query (`lib/raro/wikidata.ts`), for open-ended things (cities, films, clubs, painters, dinosaurs…). The server fetches the whole set with its Portuguese names and other names, keeps it in Redis, and fetches it again once it's a week old, in the background after a reply (`lib/raro/source.ts`). Every request sends a `User-Agent` naming the site.
+- **list**: a curated list in `lib/raro/*.ts`, for closed sets (countries, books of the Bible, bones) and things Wikidata models badly (colours, dishes, rhythms). Wikidata questions that used to be lists keep theirs as the fallback.
+
+The first time a day needs a question, its answers are **pinned** for that day: everyone that day, and the ranking scoring it again, gets the same answers and points, even if a fresher version arrives at noon. The game loads a round's answers from `GET /api/raro/set?d=<day>&c=<question>`, uses them for the suggestions and to show the score, and the ranking scores with the same pinned set.
+
+Points: the most common answer is worth 1, the rarest 10. At first that's fame: how many Wikipedia editions an answer has (population, for places), on a log scale; a list's own order for curated lists. As people play, what they actually answer (`POST /api/raro/hit`, counted per question and day, nothing about who) is blended in, from earlier days only, so a day's points never move while it's played. The formula is in `lib/raro/rarity.ts`.
+
+Without Redis (local development, CI, previews without it) the bundled answers stand in: the curated lists and `lib/raro/snapshot.json`, the most famous answers to each Wikidata question. Tests never reach Wikidata. To check every query against the live endpoint and refresh the snapshot: `node scripts/raro-snapshot.mjs` (`--check` only prints the sizes). Answers players typed that weren't recognised: `node scripts/raro-misses.mjs`.
 
 ## Run it
 

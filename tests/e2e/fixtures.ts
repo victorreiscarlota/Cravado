@@ -18,11 +18,12 @@ export const test = base.extend<{ errors: string[] }>({
       // Vercel's analytics scripts: served only on Vercel's hosting (a production build run
       // locally answers 404), and test visits shouldn't count as real ones anywhere
       await page.route("**/_vercel/**", (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
-      // Test plays never count as real players or real missed answers
+      // Test plays never count as real players, or as answers real players gave or missed
       await page.route("**/api/players", (route) =>
         route.request().method() === "GET" ? route.fulfill({ json: { today: 0 } }) : route.fulfill({ status: 204 }),
       );
       await page.route("**/api/raro/miss", (route) => route.fulfill({ status: 204 }));
+      await page.route("**/api/raro/hit", (route) => route.fulfill({ status: 204 }));
       await page.addInitScript(() => sessionStorage.setItem("cravado:intro", "1"));
       await use(errors);
       expect(errors, "errors on the page").toEqual([]);

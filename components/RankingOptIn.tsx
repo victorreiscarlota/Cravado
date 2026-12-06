@@ -4,22 +4,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
- * The player's choice to appear in the ranking, with their profile's name and photo.
- * Off until they turn it on; their daily results count either way. Pass `initial` where
- * the server already knows it; without it, the switch asks.
+ * The player's choice to show their profile's name and photo in the ranking. Everyone who
+ * plays is on the board either way; until they turn this on, under a neutral name (`alias`).
+ * Pass `initial` and `alias` where the server already knows them; without them, the switch asks.
  */
-export function RankingOptIn({ initial }: { initial?: boolean }) {
+export function RankingOptIn({ initial, alias: knownAlias }: { initial?: boolean; alias?: string }) {
   const router = useRouter();
   const [on, setOn] = useState<boolean | null>(initial ?? null);
+  const [alias, setAlias] = useState(knownAlias);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (initial !== undefined) return;
     let live = true;
     fetch("/api/ranking/me")
-      .then((r) => (r.ok ? (r.json() as Promise<{ optIn: boolean }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ optIn: boolean; alias?: string }>) : null))
       .then((d) => {
-        if (live && d) setOn(d.optIn);
+        if (!live || !d) return;
+        setOn(d.optIn);
+        setAlias(d.alias);
       })
       .catch(() => {});
     return () => {
@@ -50,15 +53,15 @@ export function RankingOptIn({ initial }: { initial?: boolean }) {
   return (
     <div className="optin" data-on={on || undefined}>
       <div className="optin-text">
-        <p className="optin-title">{on ? "Você aparece no ranking" : "Aparecer no ranking"}</p>
+        <p className="optin-title">{on ? "Você aparece com seu nome" : `Você aparece como ${alias ?? "jogador anônimo"}`}</p>
         <p className="small muted">
           {on
-            ? "Com o nome e a foto do seu perfil. Dá para sair quando quiser."
-            : "Seus desafios diários já contam. Ative para aparecer com o nome e a foto do seu perfil."}
+            ? "Com o nome e a foto do seu perfil. Dá para voltar a ficar anônimo quando quiser."
+            : "Seus desafios diários já estão no ranking. Mostre o nome e a foto do seu perfil, se quiser."}
         </p>
       </div>
       <button type="button" className={on ? "btn btn-ghost" : "btn"} onClick={toggle} disabled={busy}>
-        {on ? "Sair do ranking" : "Aparecer"}
+        {on ? "Ficar anônimo" : "Mostrar meu nome"}
       </button>
     </div>
   );
