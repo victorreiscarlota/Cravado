@@ -18,11 +18,13 @@ Next.js 16 game site (pt-BR) at ocravado.com.br. pnpm, Vitest (unit), Playwright
 - It must work at any text size and on narrow phones (320px): use rem/em, check before reporting done.
 - Don't hide AdSense ads with CSS. No fake numbers shown to real visitors (simulated counters only on dev and previews).
 
-## Which model to use
+## Which model and effort to use
 
-The model of the main session is set by the user (`/model`; `opusplan` plans on Opus and builds on Sonnet). A file cannot switch it. What routes work automatically are the fixed-model agents in `.claude/agents/`:
+Cheap by default, Opus at xhigh only for demanding work. The full rules are in the `model-routing` skill (`.claude/skills/model-routing/SKILL.md`). The agents in `.claude/agents/` have their model and effort fixed:
 
-- **`sonnet-worker`**: simple, well-defined work (lookups, small edits, renames, formatting, summaries, running and reading tests, commit messages, quick questions).
-- **`opus-worker`**: complex work (designs and features across several files, hard debugging, scoring or ranking logic, security, refactors, reviews).
+- **`sonnet-worker`** (Sonnet, effort low): simple, well-defined work (lookups, small edits, renames, formatting, summaries, running and reading tests, commit messages, quick questions).
+- **`opus-worker`** (Opus, effort xhigh): demanding work (designs and features across several files, hard debugging, scoring or ranking logic, security, refactors, reviews).
 
-For each task, decide which kind it is and hand it to the matching agent with the Agent tool, unless the main session is already on the right model. Say which one you chose in a line.
+Open every reply to a new task with the choice, model first, then effort, then carry on: `Model: Sonnet · Effort: low · sonnet-worker`. Hand the task to that agent with the Agent tool, unless this session already runs that model at that effort.
+
+The main session's own model and effort are the user's (`/model`, `/effort`; `opusplan` plans on Opus and builds on Sonnet). A file can't switch them.

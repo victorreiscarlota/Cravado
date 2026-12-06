@@ -1,8 +1,11 @@
 <!doctype html>
 <!--
-  The README animation: a tiny, stylised replica of Cravado's home screen, made of bars,
-  dots and tiles (not a recording). The cursor glides in, hovers a game card, taps it, the
-  card opens into a round-result panel, and it all closes again. One loop of LOOP seconds.
+  The README animation: a sketch of Cravado drawn in bars, dots and tiles (not a recording),
+  laid out like the site on a 1280×800 screen, at half size. One loop of LOOP seconds:
+  the preloader (the ruler draws itself, the letters rise, the dot lands like a dart), the home
+  page (today's game, then the cards, each lifting and playing its art as the cursor passes),
+  a round of Raro (the weight sinks to the answer's depth), the header's marker sliding over to Tempo, Tempo's last round (listen, hold, let go)
+  and the day's result. Then the paper comes back and the preloader starts again.
 
   Every moving part is a Web Animation built from a function of time (see `play` below),
   so the page plays on its own in a browser, and docs/demo/render.mjs can pause it and
@@ -21,7 +24,6 @@
         --raised: #ece7dd;
         --ink: #1f1b16;
         --ink-2: #574f45;
-        --muted: #6f665a;
         --line: rgb(31 27 22 / 0.1);
         --line-2: rgb(31 27 22 / 0.2);
         --rule: rgb(31 27 22 / 0.3);
@@ -42,24 +44,12 @@
         --good: #d4a12a;
         --meh: #d97c2e;
         --bad: #c9463a;
-
-        /* the selection brackets (borrowed from a game console's home menu) */
-        --select: #ffcf1a;
       }
 
       html,
       body {
         margin: 0;
         background: transparent;
-      }
-
-      .bar {
-        display: block;
-        border-radius: 999px;
-        background: var(--ink);
-      }
-      .bar.soft {
-        background: rgb(31 27 22 / 0.22);
       }
 
       /* ── the screen ─────────────────────────────────────────── */
@@ -69,326 +59,376 @@
         height: 400px;
         overflow: hidden;
         border-radius: 22px;
-        background: linear-gradient(140deg, #f7f3ec 0%, var(--paper) 45%, #eee8dc 100%);
+        background: var(--paper);
         font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
         color: var(--ink);
       }
-      /* the edge, drawn over everything (backdrop included) so the screen reads on any page */
+      /* the edge, drawn over everything so the screen reads on any page */
       #scene::after {
         content: "";
         position: absolute;
         inset: 0;
-        z-index: 50;
+        z-index: 70;
         border-radius: inherit;
         box-shadow: inset 0 0 0 1px var(--line-2);
         pointer-events: none;
       }
+      /* everything is placed by hand, in the scene's own pixels */
+      #scene div {
+        position: absolute;
+        box-sizing: border-box;
+      }
+
+      /* text, drawn as bars */
+      .bar {
+        border-radius: 999px;
+        background: var(--ink);
+      }
+      .bar.soft {
+        background: rgb(31 27 22 / 0.2);
+      }
+      .bar.mid {
+        background: rgb(87 79 69 / 0.55);
+      }
+      .bar.dark {
+        background: rgb(31 27 22 / 0.75);
+      }
+      .bar.t {
+        border-radius: 5px;
+      }
+      .bar.sq {
+        border-radius: 2px;
+      }
+      .bar.w {
+        background: rgb(255 255 255 / 0.92);
+      }
+      .bar.g {
+        background: var(--g);
+      }
+      .hr {
+        background: var(--line);
+      }
+
+      /* the tick-mark ruler, Cravado's one recurring detail */
+      .ruler {
+        background:
+          linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
+          repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 3px) left bottom / 100% 3px no-repeat;
+      }
+      .cell {
+        --tick: var(--rule);
+        background:
+          linear-gradient(var(--tick), var(--tick)) left bottom / 100% 1px no-repeat,
+          repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px 2.5px) left bottom / 100% 3px no-repeat;
+        box-shadow: inset 1px 0 0 var(--ink-2);
+      }
+      .cell.last {
+        box-shadow:
+          inset 1px 0 0 var(--ink-2),
+          inset -1px 0 0 var(--ink-2);
+      }
+      .cell.current {
+        --tick: rgb(87 79 69 / 0.8);
+      }
+      .fill {
+        border-radius: 2px;
+        background: var(--c);
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      .fill.on {
+        transform: none;
+      }
 
       /* ── header ─────────────────────────────────────────────── */
       .hdr {
-        position: absolute;
-        inset: 0 0 auto;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 0 24px;
+        z-index: 40;
+        background: var(--paper);
         border-bottom: 1px solid var(--line);
       }
       .wm {
-        font-size: 18px;
+        font-size: 13px;
         font-weight: 700;
-        letter-spacing: -0.03em;
-        line-height: 1;
+        letter-spacing: -0.02em;
+        line-height: 14px;
+        white-space: nowrap;
       }
       .wm b {
         color: var(--accent);
       }
-      .navdots {
-        display: flex;
-        gap: 9px;
-        margin-left: auto;
+      .hbtn {
+        border: 1px solid var(--line-2);
+        border-radius: 5px;
       }
-      .navdots span {
-        width: 7px;
-        height: 7px;
+      .swatch {
         border-radius: 50%;
+        background: linear-gradient(90deg, var(--ink) 50%, var(--accent) 50%);
+        box-shadow: 0 0 0 1px var(--line-2);
+      }
+      .marker {
+        border-radius: 1px;
         background: var(--g);
+        transform-origin: left;
+        opacity: 0;
       }
-      .avatar {
-        width: 18px;
-        height: 18px;
-        margin-left: 6px;
-        border-radius: 50%;
-        background: var(--raised);
-        box-shadow: inset 0 0 0 1px var(--line-2);
+      .glyph {
+        color: var(--g);
+        transform: scale(0);
+      }
+      .glyph svg,
+      .art svg,
+      .icon svg {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
-      /* ── hero: title bars and today's challenge ─────────────── */
-      .hero {
-        position: absolute;
-        top: 56px;
-        left: 24px;
-        right: 24px;
-        height: 118px;
-        display: grid;
-        grid-template-columns: 1fr 228px;
-        gap: 36px;
-        align-items: center;
+      /* ── pages ──────────────────────────────────────────────── */
+      .page {
+        z-index: 10;
       }
-      .hero-text .t1 {
-        height: 12px;
-        width: 86%;
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
       }
-      .hero-text .t2 {
-        height: 12px;
-        width: 54%;
-        margin-top: 8px;
-      }
-      .hero-text .s1 {
-        height: 5px;
-        width: 78%;
-        margin-top: 16px;
-      }
-      .hero-text .s2 {
-        height: 5px;
-        width: 46%;
-        margin-top: 6px;
-      }
-      .today {
-        display: grid;
-        gap: 9px;
-        padding: 12px 14px;
+      .stage {
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 12px;
       }
-      .today-head {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-      }
-      .today-head .num {
-        width: 44px;
-        height: 17px;
-        border-radius: 4px;
-      }
-      .today-head .meta {
-        display: grid;
-        gap: 4px;
-        justify-items: end;
-      }
-      .today-row {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 5px;
-      }
-      .steps {
-        position: relative;
-        display: flex;
-        height: 10px;
-      }
-      .steps i {
-        position: relative;
-        flex: 1;
-        box-shadow: inset 1px 0 0 var(--rule);
-      }
-      .steps i:last-child {
-        box-shadow:
-          inset 1px 0 0 var(--rule),
-          inset -1px 0 0 var(--rule);
-      }
-      .steps i::after {
-        content: "";
-        position: absolute;
-        left: 2px;
-        right: 2px;
-        bottom: 0;
-        height: 3px;
-        border-radius: 2px;
-        background: var(--c, transparent);
-      }
-      .steps::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 1px;
-        background: var(--rule);
-      }
-      .today-stats {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        padding-top: 8px;
-        border-top: 1px solid var(--line);
-      }
-      .today-stats div {
-        display: grid;
-        gap: 4px;
-      }
-
-      /* ── the board of game cards ───────────────────────────── */
-      .board {
-        position: absolute;
-        top: 186px;
-        left: 24px;
-        right: 24px;
-        bottom: 18px;
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        grid-template-rows: 1fr 1fr;
-        gap: 10px;
-      }
-      .wrap {
-        position: relative;
-      }
-      .wrap.target {
-        z-index: 5;
-      }
-      .card {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-      }
       .lift {
-        position: absolute;
-        inset: 0;
         border-radius: 10px;
         box-shadow:
-          0 10px 22px rgb(31 27 22 / 0.16),
-          0 2px 4px rgb(31 27 22 / 0.08);
+          0 4px 12px rgb(31 27 22 / 0.1),
+          0 1px 2px rgb(31 27 22 / 0.06);
         opacity: 0;
       }
-      .preview {
-        position: relative;
-        display: grid;
-        place-items: center;
-        height: 52px;
-        flex: none;
-        background: color-mix(in srgb, var(--g) 8%, var(--card));
-        border-bottom: 1px solid var(--line);
-        color: var(--g);
-      }
-      .preview .tint {
-        position: absolute;
-        inset: 0;
-        background: var(--g);
+      .edge {
+        border: 1px solid var(--line-2);
+        border-radius: 10px;
         opacity: 0;
       }
-      .preview svg {
-        position: relative;
-        width: 38px;
-        height: 38px;
+      .tint {
+        background: color-mix(in srgb, var(--g) 7%, var(--card));
       }
-      .body {
-        display: grid;
-        gap: 5px;
-        padding: 8px 10px;
-      }
-      .body .name {
-        height: 6px;
-        width: 46%;
-      }
-      .body .short {
-        height: 3.5px;
-        width: 84%;
-      }
-      .body .status {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        margin-top: 3px;
-      }
-      .body .status span {
-        height: 4px;
-        width: 16px;
-        border-radius: 2px;
+      .pill {
+        border-radius: 8px;
         background: var(--raised);
       }
-      .body .status em {
-        margin-left: auto;
-        width: 8px;
-        height: 2px;
-        border-radius: 1px;
-        background: rgb(31 27 22 / 0.35);
+      .thumb {
+        border-radius: 6px;
+        background: var(--card);
+        box-shadow: 0 1px 2px rgb(31 27 22 / 0.12);
       }
-
-      /* Ritmo's bars, as real elements so they can bounce */
-      .rbars {
-        position: relative;
-        display: flex;
-        align-items: flex-end;
-        gap: 5px;
-        height: 22px;
+      .btn {
+        border-radius: 6px;
       }
-      .rbars span {
-        width: 3px;
-        border-radius: 2px;
+      .btn.solid {
         background: var(--g);
-        transform-origin: 50% 100%;
+      }
+      .btn.ghost {
+        background: var(--card);
+        border: 1px solid var(--line-2);
+      }
+      .dot {
+        border-radius: 50%;
       }
 
-      /* the yellow corner brackets */
-      .brackets {
-        position: absolute;
-        inset: -6px;
+      /* the card art, a small version of each game */
+      .pv {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .pv .k {
+        stroke: var(--ink);
+      }
+      .pv .k2 {
+        stroke: var(--ink-2);
+      }
+      .pv .gs {
+        stroke: var(--g);
+      }
+      .pv .gf {
+        fill: var(--g);
+      }
+      .pv .kf {
+        fill: var(--ink);
+      }
+      .pv .hair {
+        stroke: var(--rule);
+        stroke-width: 1.5;
+      }
+      .pv .face {
+        fill: var(--card);
+        stroke: var(--line-2);
+        stroke-width: 1.5;
+      }
+      .pv .sink {
+        transform-box: view-box;
+      }
+      .pv .pay {
+        transform-box: fill-box;
+        transform-origin: top;
+      }
+      .pv .guess {
+        transform-box: fill-box;
+        transform-origin: left center;
+        transform: scaleX(0.796);
+      }
+      .pv .cross {
+        transform-box: view-box;
+        transform: translate(-22px, 18px);
+      }
+      .pv .grow {
+        transform-box: view-box;
+        transform-origin: 60px 0;
+        transform: scaleX(0.72);
+      }
+      /* a hovered card's art sits on a deeper tint */
+      .tint-on {
+        background: color-mix(in srgb, var(--g) 11%, var(--card));
         opacity: 0;
-        pointer-events: none;
-        filter: drop-shadow(0 0 0.6px rgb(120 86 0 / 0.55));
       }
-      .brackets span {
+
+      /* Raro's sounding chart */
+      .chart {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+      }
+      .chart .rule {
+        height: 0;
+        border-top: 1px dashed rgb(31 27 22 / 0.2);
+      }
+      .chart .floor {
+        background: repeating-linear-gradient(45deg, rgb(31 27 22 / 0.12) 0 1px, transparent 1px 5px);
+        border-top: 1.5px solid #8ea0c8;
+      }
+      .chart .line {
+        background: var(--ink-2);
+        transform-origin: top;
+      }
+      .chart .ticks {
+        background: repeating-linear-gradient(to bottom, rgb(87 79 69 / 0.7) 0 1px, transparent 1px 6px);
+      }
+      .label {
+        background: var(--card);
+        border: 1px solid var(--line-2);
+        border-radius: 4px;
+      }
+
+      /* Tempo's listening box and pad */
+      .listen {
+        border: 1px solid var(--line-2);
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--raised) 55%, var(--card));
+      }
+      .listen.on {
+        border-color: var(--g);
+        background: color-mix(in srgb, var(--g) 7%, var(--card));
+      }
+      .waves {
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+        mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+      }
+      .pad {
+        border: 1px solid var(--g);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--g) 10%, var(--card));
+      }
+      .pad.on {
+        overflow: hidden;
+        background: var(--g);
+      }
+      .ring {
+        border: 1.5px solid rgb(255 255 255 / 0.7);
+        border-radius: 50%;
+      }
+
+      /* the result's scale: five rounds placed on 0 to 10 */
+      .scale {
+        background:
+          linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
+          repeating-linear-gradient(to right, var(--ink-2) 0 1px, transparent 1px 50%) left bottom / 100% 8px no-repeat,
+          repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 10%) left bottom / 100% 4px no-repeat;
+        box-shadow: inset -1px 0 0 var(--ink-2);
+      }
+      .mark {
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 0 1.5px var(--card);
+      }
+
+      /* ── the preloader ──────────────────────────────────────── */
+      .pre {
+        z-index: 60;
+        background: var(--paper);
+      }
+      .pl-word {
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        font-size: 36px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .pl-letter {
+        display: inline-block;
+        opacity: 0;
+      }
+      .pl-hit {
+        position: relative;
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-left: 2px;
+      }
+      .pl-dot,
+      .pl-ring {
         position: absolute;
-        width: 30%;
-        height: 30%;
-        border: 0 solid var(--select);
+        inset: 0;
+        border-radius: 50%;
       }
-      .brackets .tl {
-        left: 0;
-        top: 0;
-        border-width: 3px 0 0 3px;
-        border-top-left-radius: 9px;
+      .pl-dot {
+        background: var(--accent);
+        transform-origin: 50% 100%;
+        opacity: 0;
       }
-      .brackets .tr {
-        right: 0;
-        top: 0;
-        border-width: 3px 3px 0 0;
-        border-top-right-radius: 9px;
+      .pl-ring {
+        inset: -1px;
+        border: 1px solid var(--accent);
+        opacity: 0;
       }
-      .brackets .bl {
-        left: 0;
-        bottom: 0;
-        border-width: 0 0 3px 3px;
-        border-bottom-left-radius: 9px;
+      .pl-ruler {
+        transform-origin: left;
+        transform: scaleX(0);
       }
-      .brackets .br {
-        right: 0;
-        bottom: 0;
-        border-width: 0 3px 3px 0;
-        border-bottom-right-radius: 9px;
+      .pl-tick {
+        background: var(--accent);
+        transform-origin: bottom;
+        transform: scaleY(0);
       }
 
       /* ── the cursor ─────────────────────────────────────────── */
       .cursor {
-        position: absolute;
-        left: 0;
-        top: 0;
-        z-index: 20;
+        z-index: 50;
         opacity: 0;
       }
-      .cursor .dot {
-        position: absolute;
+      .cursor .pt {
         left: -5px;
         top: -5px;
         width: 10px;
         height: 10px;
       }
-      .cursor .dot span {
-        position: absolute;
+      .cursor .a,
+      .cursor .b {
         inset: 0;
         border-radius: 50%;
       }
@@ -400,336 +440,606 @@
         opacity: 0;
       }
       .cursor .ripple {
-        position: absolute;
         left: -14px;
         top: -14px;
         width: 28px;
         height: 28px;
-        box-sizing: border-box;
         border: 2px solid var(--accent);
         border-radius: 50%;
         opacity: 0;
       }
-
-      /* ── the round result ───────────────────────────────────── */
-      .backdrop {
-        position: absolute;
-        inset: 0;
-        z-index: 30;
-        background: rgb(31 27 22 / 0.45);
-        opacity: 0;
-      }
-      .modal {
-        position: absolute;
-        left: 140px;
-        top: 88px;
-        z-index: 31;
-        width: 360px;
-        box-sizing: border-box;
-        padding: 18px;
-        background: var(--card);
-        border-radius: 16px;
-        box-shadow:
-          0 24px 48px rgb(0 0 0 / 0.28),
-          0 2px 6px rgb(0 0 0 / 0.12);
-        opacity: 0;
-      }
-      .m-head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .m-icon {
-        display: grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--ritmo) 12%, var(--card));
-      }
-      .m-icon .rbars {
-        gap: 3px;
-        height: 14px;
-      }
-      .m-icon .rbars span {
-        width: 2px;
-      }
-      .m-title {
-        display: grid;
-        gap: 5px;
-        flex: 1;
-      }
-      .m-close {
-        align-self: flex-start;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--raised);
-      }
-      .tiles {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 9px;
-        margin-top: 18px;
-      }
-      .tile {
-        display: grid;
-        place-items: center;
-        align-content: center;
-        gap: 5px;
-        height: 50px;
-        border-radius: 8px;
-        background: var(--c);
-        opacity: 0;
-      }
-      .tile .v {
-        height: 7px;
-        border-radius: 4px;
-        background: rgb(255 255 255 / 0.92);
-      }
-      .tile .r {
-        width: 10px;
-        height: 3px;
-        border-radius: 2px;
-        background: rgb(255 255 255 / 0.5);
-      }
-      .total {
-        margin-top: 16px;
-      }
-      .total-row {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        margin-bottom: 6px;
-      }
-      .total-row .sum {
-        width: 40px;
-        height: 12px;
-        border-radius: 3px;
-        transform-origin: 100% 50%;
-      }
-      .ruler {
-        position: relative;
-        height: 12px;
-        background:
-          linear-gradient(var(--rule), var(--rule)) left bottom / 100% 1px no-repeat,
-          repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 6px) left bottom / 100% 6px no-repeat;
-      }
-      .ruler .fill {
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        width: 82%;
-        height: 5px;
-        border-radius: 3px;
-        background: var(--ritmo);
-        transform-origin: 0 50%;
-        transform: scaleX(0);
-      }
-      .m-foot {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 18px;
-      }
-      .m-foot .c {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--raised);
-      }
-      .m-foot .btn {
-        display: grid;
-        place-items: center;
-        margin-left: auto;
-        width: 98px;
-        height: 24px;
-        border-radius: 12px;
-        background: var(--ink);
-      }
-      .m-foot .btn span {
-        width: 42px;
-        height: 4px;
-        border-radius: 2px;
-        background: rgb(251 249 244 / 0.85);
-      }
     </style>
   </head>
   <body>
-    <div id="scene" aria-hidden="true">
-      <header class="hdr">
-        <span class="wm">cravado<b>.</b></span>
-        <nav class="navdots">
-          <span style="--g: var(--tom)"></span><span style="--g: var(--cor)"></span
-          ><span style="--g: var(--angulo)"></span><span style="--g: var(--quantos)"></span
-          ><span style="--g: var(--ritmo)"></span><span style="--g: var(--tempo)"></span
-          ><span style="--g: var(--centro)"></span><span style="--g: var(--medida)"></span
-          ><span style="--g: var(--chegada)"></span><span style="--g: var(--raro)"></span>
-        </nav>
-        <span class="avatar"></span>
-      </header>
-
-      <section class="hero">
-        <div class="hero-text">
-          <span class="bar t1"></span>
-          <span class="bar t2"></span>
-          <span class="bar soft s1"></span>
-          <span class="bar soft s2"></span>
-        </div>
-        <aside class="today">
-          <div class="today-head">
-            <div style="display: grid; gap: 6px">
-              <span class="bar soft" style="width: 58px; height: 4px"></span>
-              <span class="bar num"></span>
-            </div>
-            <div class="meta">
-              <span class="bar soft" style="width: 70px; height: 4px"></span>
-            </div>
-          </div>
-          <div>
-            <div class="today-row">
-              <span class="bar soft" style="width: 46px; height: 4px"></span>
-              <span class="bar soft" style="width: 30px; height: 4px"></span>
-            </div>
-            <div class="steps">
-              <i style="--c: var(--great)"></i><i style="--c: var(--good)"></i><i style="--c: var(--great)"></i><i></i
-              ><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-          </div>
-          <div class="today-stats">
-            <div>
-              <span class="bar soft" style="width: 40px; height: 3.5px"></span>
-              <span class="bar" style="width: 34px; height: 7px"></span>
-            </div>
-            <div>
-              <span class="bar soft" style="width: 52px; height: 3.5px"></span>
-              <span class="bar" style="width: 46px; height: 7px"></span>
-            </div>
-          </div>
-        </aside>
-      </section>
-
-      <!-- today's games, in the day's order (the site rotates which one leads) -->
-      <section class="board" id="board"></section>
-
-      <div class="cursor" id="cursor">
-        <span class="ripple" id="ripple"></span>
-        <span class="dot" id="dot"><span class="a" id="dotA"></span><span class="b" id="dotB"></span></span>
-      </div>
-
-      <div class="backdrop" id="backdrop"></div>
-
-      <div class="modal" id="modal">
-        <div class="m-head">
-          <span class="m-icon"
-            ><span class="rbars" style="--g: var(--ritmo)"
-              ><span style="height: 9px"></span><span style="height: 13px"></span><span style="height: 6px"></span
-              ><span style="height: 13px"></span><span style="height: 9px"></span></span
-          ></span>
-          <span class="m-title">
-            <span class="bar" style="width: 38%; height: 9px"></span>
-            <span class="bar soft" style="width: 62%; height: 4.5px"></span>
-          </span>
-          <span class="m-close"></span>
-        </div>
-        <div class="tiles" id="tiles"></div>
-        <div class="total">
-          <div class="total-row">
-            <span class="bar soft" style="width: 54px; height: 4.5px"></span>
-            <span class="bar sum" id="sum"></span>
-          </div>
-          <div class="ruler"><span class="fill" id="fill"></span></div>
-        </div>
-        <div class="m-foot">
-          <span class="c"></span><span class="c"></span>
-          <span class="btn" id="btn"><span></span></span>
-        </div>
-      </div>
-    </div>
+    <div id="scene" aria-hidden="true"></div>
 
     <script>
-      /* ── content ─────────────────────────────────────────────── */
+      /* ── building blocks ─────────────────────────────────────── */
+
+      const scene = document.getElementById("scene");
+      const r2 = (n) => Math.round(n * 100) / 100;
+
+      /** A box placed in its parent's pixels. */
+      function box(parent, cls, x, y, w, h, style = "") {
+        const el = document.createElement("div");
+        if (cls) el.className = cls;
+        el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${style}`;
+        parent.appendChild(el);
+        return el;
+      }
+      const bar = (parent, x, y, w, h, cls = "") => box(parent, `bar ${cls}`, x, y, w, h);
+      /** A whole-scene layer, so what's in it can be placed in scene pixels and faded together. */
+      const layer = (parent, cls = "", style = "") => box(parent, cls, 0, 0, 640, 400, style);
+      function art(parent, x, y, w, h, inner, viewBox = "0 0 320 200", cls = "art") {
+        const el = box(parent, cls, x, y, w, h);
+        el.innerHTML = `<svg class="pv" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+        return el;
+      }
+      function btn(parent, x, y, w, h, kind, label) {
+        const el = box(parent, `btn ${kind}`, x, y, w, h);
+        bar(el, (w - label) / 2 - (kind === "ghost" ? 1 : 0), h / 2 - 2 - (kind === "ghost" ? 1 : 0), label, 3.5, kind === "solid" ? "w" : "");
+        return el;
+      }
+      /** A ruler split into `n` equal sections, each with a fill bar that can light up. */
+      function steps(parent, x, y, w, h, n) {
+        const wrap = box(parent, "", x, y, w, h);
+        const cw = w / n;
+        const cells = [];
+        const fills = [];
+        for (let i = 0; i < n; i++) {
+          const c = box(wrap, `cell${i === n - 1 ? " last" : ""}`, r2(i * cw), 0, r2(cw), h);
+          cells.push(c);
+          fills.push(box(c, "fill", 1.5, h - 2.5, r2(cw - 3), 2.5));
+        }
+        return { cells, fills };
+      }
+      const ARROW =
+        '<svg viewBox="0 0 10 9"><path d="M1 4.5h7.5M5.5 1.5l3 3-3 3" style="fill:none;stroke:var(--ink-2);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round"/></svg>';
+      const arrow = (parent, x, y) => {
+        const el = box(parent, "icon", x, y, 10, 9);
+        el.innerHTML = ARROW;
+        return el;
+      };
 
       // The game glyphs, simplified from components/GameGlyph.tsx (viewBox 0 0 100 100).
-      const GLYPHS = {
-        tom: '<path d="M8 50c7-26 14-26 21 0s14 26 21 0 14-26 21 0 14 26 21 0"/>',
-        cor:
-          '<circle cx="38" cy="40" r="22" fill="currentColor" fill-opacity="0.9" stroke="none"/>' +
-          '<circle cx="62" cy="40" r="22"/><circle cx="50" cy="62" r="22"/>',
-        angulo: '<circle cx="50" cy="50" r="38"/><path d="M50 50 76 26"/><circle cx="50" cy="50" r="4" fill="currentColor"/>',
-        quantos: [
-          [22, 30], [38, 22], [54, 34], [70, 24], [30, 48], [46, 52],
-          [62, 46], [78, 44], [24, 66], [40, 72], [58, 66], [74, 70],
-        ]
-          .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="currentColor" stroke="none"/>`)
-          .join(""),
+      const GLYPH = {
         tempo:
           '<path d="M26 12h48M26 88h48M32 12c0 22 36 24 36 38S32 66 32 88M68 12c0 22-36 24-36 38s36 16 36 38"/>' +
           '<path d="M40 82h20L50 70Z" fill="currentColor" stroke="none"/>',
-        centro: '<path d="M20 69.6A34 34 0 0 1 69 28.6"/><path d="M46 58h12M52 52v12" stroke-width="5"/>',
-        medida: '<path d="M14 50h72M14 36v28M86 36v28"/><path d="M32 50v-8M50 50v-12M68 50v-8" stroke-width="5"/>',
-        chegada:
-          '<path d="M10 70h80" stroke-width="5" stroke-dasharray="2 9"/><path d="M80 24v62"/>' +
-          '<circle cx="28" cy="52" r="11" fill="currentColor" stroke="none"/>',
         raro:
           '<path d="M14 24h72" stroke-width="5"/><path d="M50 16v44" stroke-width="5"/>' +
           '<path d="M40 34h10M44 46h6" stroke-width="4"/>' +
           '<path d="M45 60h10l5 16q0 8-10 8q-10 0-10-8z" fill="currentColor" stroke="none"/>',
       };
-      // Ritmo's bars (heights from its glyph); these bounce on hover
-      const RITMO_BARS = [15, 8, 21, 8, 15];
-
-      const ORDER = ["angulo", "quantos", "ritmo", "tempo", "centro", "medida", "chegada", "raro", "tom", "cor"];
-      const TARGET = "ritmo";
-
-      const board = document.getElementById("board");
-      for (const slug of ORDER) {
-        const art =
-          slug === "ritmo"
-            ? `<span class="rbars">${RITMO_BARS.map((h) => `<span style="height:${h}px"></span>`).join("")}</span>`
-            : `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[slug]}</svg>`;
-        board.insertAdjacentHTML(
-          "beforeend",
-          `<div class="wrap${slug === TARGET ? " target" : ""}" data-game="${slug}" style="--g: var(--${slug})">
-            <span class="lift"></span>
-            <div class="card">
-              <span class="preview"><span class="tint"></span>${art}</span>
-              <span class="body">
-                <span class="bar name"></span>
-                <span class="bar soft short"></span>
-                <span class="status"><span></span><span></span><em></em></span>
-              </span>
-            </div>
-            ${slug === TARGET ? '<span class="brackets"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></span>' : ""}
-          </div>`,
-        );
+      function glyph(parent, slug, x, y, w, h) {
+        const el = box(parent, "glyph", x, y, w, h, `--g: var(--${slug})`);
+        el.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${GLYPH[slug]}</svg>`;
+        return el;
       }
 
-      // the round result: five rounds, each tile in its score's colour
-      const TILES = [
-        { c: "--great", w: 22, rot: 2 },
-        { c: "--great", w: 18, rot: -1.5 },
-        { c: "--good", w: 14, rot: 1 },
-        { c: "--meh", w: 12, rot: -2 },
-        { c: "--great", w: 22, rot: 1.5 },
+      /* ── each game's card art, after components/GamePreview.tsx (viewBox 0 0 320 200) ── */
+
+      function wavePath(cycles, amp, phase) {
+        let d = "";
+        for (let i = 0; i <= 160; i++) {
+          const u = i / 160;
+          const y = 100 - Math.sin(2 * Math.PI * cycles * u + phase) * amp * Math.sin(Math.PI * u) ** 1.4;
+          d += `${i ? "L" : "M"}${r2(20 + 280 * u)} ${r2(y)}`;
+        }
+        return d;
+      }
+      const polar = (deg, r) => ({
+        x: r2(160 + r * Math.sin((deg * Math.PI) / 180)),
+        y: r2(100 - r * Math.cos((deg * Math.PI) / 180)),
+      });
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      // Quantos' dots, placed exactly as the site places them
+      const DOTS = (() => {
+        const rng = mulberry32(20261130);
+        const out = [];
+        let guard = 0;
+        while (out.length < 46 && guard++ < 4000) {
+          const x = 98 + rng() * 124;
+          const y = 30 + rng() * 140;
+          if (out.every(([a, b]) => (a - x) ** 2 + (b - y) ** 2 > 13 ** 2)) out.push([r2(x), r2(y)]);
+        }
+        return out;
+      })();
+      let uid = 0;
+
+      const PREVIEW = {
+        tom: () =>
+          '<line x1="20" x2="300" y1="100" y2="100" class="hair"/>' +
+          `<path d="${wavePath(3.5, 54, 0)} L300 100 L20 100 Z" class="gf" opacity=".1"/>` +
+          `<path d="${wavePath(3.5, 26, 1.4)}" class="gs" stroke-width="2" opacity=".25"/>` +
+          `<path d="${wavePath(3.5, 40, 0.7)}" class="gs" stroke-width="2.5" opacity=".5"/>` +
+          `<path d="${wavePath(3.5, 54, 0)}" class="gs" stroke-width="3.5"/>`,
+        cor: () =>
+          [
+            ["#4f8fb0", -26],
+            ["#7fa877", -13],
+            ["#d9b24a", 13],
+            ["#c7577f", 26],
+            ["var(--g)", 0],
+          ]
+            .map(
+              ([color, a]) =>
+                `<g transform="rotate(${a} 160 236)"><rect x="124" y="28" width="72" height="128" rx="8" class="face"/>` +
+                `<rect x="130" y="34" width="60" height="84" rx="4" style="fill:${color}"/>` +
+                '<line x1="134" x2="170" y1="132" y2="132" class="hair"/><line x1="134" x2="156" y1="142" y2="142" class="hair"/></g>',
+            )
+            .join(""),
+        angulo: () => {
+          const a = polar(128, 70);
+          const b = polar(150, 70);
+          let ticks = "";
+          for (let i = 0; i < 12; i++) {
+            const p = polar(i * 30, 76);
+            const q = polar(i * 30, i % 3 === 0 ? 64 : 70);
+            ticks += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${i % 3 === 0 ? "k2" : "hair"}" stroke-width="2.5"/>`;
+          }
+          return (
+            '<circle cx="160" cy="100" r="84" class="face"/>' +
+            ticks +
+            `<path d="M160 100L${a.x} ${a.y}A70 70 0 0 1 ${b.x} ${b.y}Z" class="gf" opacity=".22"/>` +
+            `<line x1="160" y1="100" x2="${a.x}" y2="${a.y}" class="k" stroke-width="4"/>` +
+            `<line x1="160" y1="100" x2="${b.x}" y2="${b.y}" class="gs" stroke-width="4"/>` +
+            '<circle cx="160" cy="100" r="5" class="kf"/>'
+          );
+        },
+        quantos: () =>
+          '<rect x="88" y="20" width="144" height="160" rx="10" class="face"/>' +
+          DOTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" class="gf"/>`).join(""),
+        ritmo: () => {
+          let s = '<line x1="40" x2="280" y1="160" y2="160" class="k2" stroke-width="1.5"/>';
+          for (let i = 0; i <= 8; i++)
+            s += `<line x1="${40 + i * 30}" x2="${40 + i * 30}" y1="160" y2="${i % 2 ? 165 : 170}" class="${i % 2 ? "hair" : "k2"}" stroke-width="1.5"/>`;
+          for (const [pos, pitch] of [[0, 2], [1.5, 3], [2, 1], [3.5, 4], [5, 2], [6, 3]]) {
+            const x = 40 + pos * 30;
+            const y = 132 - pitch * 18;
+            s += `<line x1="${x}" x2="${x}" y1="${y}" y2="160" class="gs" stroke-width="2" opacity=".45"/><circle cx="${x}" cy="${y}" r="8" class="gf"/>`;
+          }
+          return s + '<line x1="166" x2="166" y1="24" y2="160" class="k2" stroke-width="1.5"/>';
+        },
+        tempo: () => {
+          let s =
+            '<rect x="40" y="62" width="162" height="20" rx="6" class="kf" opacity=".85"/>' +
+            '<rect x="40" y="98" width="162" height="20" rx="6" class="gf guess"/>' +
+            '<line x1="202" x2="202" y1="50" y2="156" class="k2 tl0" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+            '<line x1="202" x2="202" y1="50" y2="156" class="gs tl1" stroke-width="1.5" stroke-dasharray="4 4" opacity="0"/>' +
+            '<line x1="40" x2="280" y1="156" y2="156" class="k2" stroke-width="1.5"/>';
+          for (let i = 0; i <= 16; i++)
+            s += `<line x1="${40 + i * 15}" x2="${40 + i * 15}" y1="156" y2="${i % 2 ? 161 : 166}" class="${i % 2 ? "hair" : "k2"}" stroke-width="1.5"/>`;
+          return s;
+        },
+        centro: () =>
+          '<circle cx="166" cy="104" r="72" class="hair" stroke-dasharray="4 6"/>' +
+          '<path d="M115.09 154.91A72 72 0 0 1 196.43 38.75" class="k" stroke-width="4"/>' +
+          '<circle cx="166" cy="104" r="4" class="kf"/>' +
+          '<g class="cross">' +
+          '<line x1="144" x2="188" y1="104" y2="104" class="gs" stroke-width="1.5" opacity=".55"/>' +
+          '<line x1="166" x2="166" y1="82" y2="126" class="gs" stroke-width="1.5" opacity=".55"/>' +
+          '<circle cx="166" cy="104" r="9" class="gs" stroke-width="3" style="fill:color-mix(in srgb, var(--g) 22%, transparent)"/></g>',
+        medida: () => {
+          const span = (y, cls) =>
+            `<g class="${cls}" stroke-width="4"><line x1="60" x2="260" y1="${y}" y2="${y}"/>` +
+            `<line x1="60" x2="60" y1="${y - 12}" y2="${y + 12}"/><line x1="260" x2="260" y1="${y - 12}" y2="${y + 12}"/></g>`;
+          return (
+            span(76, "k") +
+            span(124, "gs grow") +
+            '<line x1="260" x2="260" y1="52" y2="148" class="k2 tl0" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+            '<line x1="260" x2="260" y1="52" y2="148" class="gs tl1" stroke-width="1.5" stroke-dasharray="4 4" opacity="0"/>'
+          );
+        },
+        chegada: () => {
+          const id = `hatch${uid++}`;
+          return (
+            `<defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+            '<rect width="10" height="10" style="fill:color-mix(in srgb, var(--g) 12%, var(--card))"/>' +
+            '<line x1="0" x2="0" y1="0" y2="10" stroke-width="3" style="stroke:color-mix(in srgb, var(--g) 30%, transparent)"/></pattern></defs>' +
+            '<line x1="40" x2="290" y1="112" y2="112" stroke-width="2" stroke-dasharray="2 8" style="stroke:var(--rule)"/>' +
+            '<line x1="40" x2="40" y1="90" y2="134" class="k2" stroke-width="2.5"/>' +
+            '<circle cx="64" cy="112" r="13" class="kf"/>' +
+            `<rect x="186" y="66" width="104" height="92" rx="10" style="fill:url(#${id});stroke:var(--line-2)"/>` +
+            '<line x1="266" x2="266" y1="58" y2="166" class="gs" stroke-width="3"/>'
+          );
+        },
+        raro: () =>
+          ["#eceff5", "#e3e8f4", "#d8e0f2", "#ccd8f0"]
+            .map((c, i) => `<rect x="28" y="${44 + i * 32}" width="264" height="32" fill="${c}"/>`)
+            .join("") +
+          [1, 2, 3]
+            .map((i) => `<line x1="28" x2="292" y1="${44 + i * 32}" y2="${44 + i * 32}" class="hair" stroke-dasharray="3 4"/>`)
+            .join("") +
+          '<line x1="28" x2="292" y1="44" y2="44" stroke="#a9a49d" stroke-width="2"/>' +
+          '<line x1="196" x2="196" y1="28" y2="152" class="k2 pay" stroke-width="2.5"/>' +
+          '<g class="sink"><path d="M193 152h6l5 16q0 7-8 7q-8 0-8-7z" class="gf"/></g>',
+      };
+
+      /* ── the header ──────────────────────────────────────────── */
+
+      const header = box(scene, "hdr", 0, 0, 640, 32);
+      box(header, "wm", 56, 9, 70, 14).innerHTML = "cravado<b>.</b>";
+      // the game names, on a ruler (positions from the real header, halved)
+      const NAV = [
+        ["tom", 128, 13], ["cor", 151, 12], ["angulo", 173, 22], ["quantos", 205, 27], ["ritmo", 242, 19],
+        ["tempo", 271, 21], ["centro", 302, 21], ["medida", 333, 23], ["chegada", 366, 28], ["raro", 404, 15],
       ];
-      const tiles = document.getElementById("tiles");
-      for (const t of TILES)
-        tiles.insertAdjacentHTML(
-          "beforeend",
-          `<span class="tile" style="--c: var(${t.c})"><span class="v" style="width:${t.w}px"></span><span class="r"></span></span>`,
-        );
+      box(header, "ruler", 123, 23, 304, 3);
+      const nav = {};
+      for (const [slug, x, w] of NAV) nav[slug] = { x, w, name: bar(header, x, 13, w, 3.5, "mid") };
+      // the page you're on: its name darkens and moves aside for its glyph
+      for (const slug of ["raro", "tempo"]) {
+        const n = nav[slug];
+        n.ink = bar(header, n.x, 13, n.w, 3.5);
+        n.ink.style.opacity = 0;
+        n.glyph = glyph(header, slug, n.x - 4, 10, 7, 9);
+      }
+      // the marker that measures the name you're on, in that game's colour
+      const markR = box(header, "marker", 0, 24, 1, 2, "--g: var(--raro)");
+      const markT = box(header, "marker", 0, 24, 1, 2, "--g: var(--tempo)");
+      // sound, theme, sign-in
+      box(header, "hbtn icon", 476, 7, 19, 18).innerHTML =
+        '<svg viewBox="0 0 19 18"><path d="M5 7.5h1.8L9 5.5v7L6.8 10.5H5z" style="fill:none;stroke:var(--ink-2);stroke-width:1;stroke-linejoin:round"/><path d="M11 7q1.2 2 0 4" style="fill:none;stroke:var(--ink-2);stroke-width:1;stroke-linecap:round"/></svg>';
+      const tema = box(header, "hbtn", 500, 7, 40, 18);
+      box(tema, "swatch", 5, 4, 8, 8);
+      bar(tema, 17, 6.25, 17, 3.5);
+      bar(box(header, "hbtn", 545, 7, 39, 18), 8, 6.25, 22, 3.5);
+
+      /* ── the home page, as the site lays it out today ─────────── */
+
+      const home = layer(scene, "page");
+      const homeIn = box(home, "", 0, 0, 640, 1100); // scrolls
+
+      /** A line of text, drawn as one bar per word, each as long as its word. */
+      function words(parent, x, y, w, h, str, cls = "mid") {
+        const list = str.split(" ");
+        const gap = Math.max(2, h * 0.7);
+        const unit = (w - gap * (list.length - 1)) / list.join("").length;
+        let at = x;
+        for (const word of list) {
+          bar(parent, r2(at), y, r2(word.length * unit), h, cls);
+          at += word.length * unit + gap;
+        }
+      }
+
+      // "Quão preciso você é?" and the line under it
+      bar(homeIn, 56, 121, 99, 17, "t");
+      bar(homeIn, 165, 121, 131, 17, "t");
+      bar(homeIn, 56, 154, 97, 17, "t");
+      bar(homeIn, 159, 154, 38, 17, "t");
+      words(homeIn, 56, 194, 179, 4.5, "Dez jogos rápidos. Um desafio novo todo dia.");
+
+      // today's challenge: number, date, progress over the 20 challenges, streak, countdown
+      box(homeIn, "stage", 369, 57, 215, 201);
+      words(homeIn, 381, 72, 48, 3.5, "Desafio de hoje");
+      bar(homeIn, 381, 86, 34, 15, "t");
+      words(homeIn, 381, 110, 72, 3.5, "sábado, 5 de dezembro");
+      words(homeIn, 381, 132, 34, 3.5, "Feitos hoje", "dark");
+      words(homeIn, 542, 132, 29, 3.5, "0 de 20", "dark sq");
+      steps(homeIn, 381, 141, 190, 8, 20);
+      box(homeIn, "hr", 381, 183, 190, 1);
+      words(homeIn, 381, 197, 33, 3.5, "Sequência");
+      words(homeIn, 381, 209, 36, 6, "0 dias", "dark sq");
+      words(homeIn, 480, 197, 50, 3.5, "Próximo desafio");
+      bar(homeIn, 480, 209, 48, 6, "dark sq");
+      words(homeIn, 381, 238, 39, 3.5, "Estatísticas", "dark");
+      arrow(homeIn, 562, 235);
+      box(homeIn, "hr", 56, 282, 528, 1);
+
+      // each card's line, from lib/games.ts, and the widths the site gives names and lines (halved)
+      const SHORT = {
+        tempo: "Sinta quanto dura e segure igual",
+        centro: "Veja um arco e ache o centro",
+        medida: "Veja uma linha e trace do mesmo tamanho",
+        chegada: "Veja a bola sumir e toque quando ela chegar",
+        raro: "Responda o que pouca gente lembraria",
+        tom: "Ouça um tom e encontre ele de novo",
+        cor: "Veja uma cor e recrie de memória",
+        angulo: "Veja um ponteiro e aponte igual",
+        quantos: "Pontos piscam. Quantos eram?",
+        ritmo: "Ouça um ritmo e toque de volta",
+      };
+      const NAME_W = { tempo: 47, centro: 46, medida: 50, chegada: 62, raro: 36, tom: 30, cor: 25, angulo: 47, quantos: 59, ritmo: 40 };
+      const SHORT_W = { tempo: 99, centro: 88, medida: 130, chegada: 135, raro: 120, tom: 113, cor: 102, angulo: 96, quantos: 97, ritmo: 96 };
+
+      /** A game card: its art on a tint of the game's colour, name, line, and today's two scores. */
+      function gameCard(parent, slug, x, y, w, h, featured) {
+        const wrap = box(parent, "", x, y, w, h, `--g: var(--${slug})`);
+        const lift = box(wrap, "lift", 0, 0, w, h);
+        const card = box(wrap, "card", 0, 0, w, h);
+        const [pw, ph] = featured ? [293, h] : [w, 106];
+        const pane = box(card, "tint", 0, 0, pw, ph, `border-${featured ? "right" : "bottom"}: 1px solid var(--line)`);
+        const tintOn = box(pane, "tint-on", 0, 0, pw, ph);
+        const pv = art(pane, 0, 0, pw, ph, PREVIEW[slug]());
+        const [tx, ny, nh, sy, sh, sw, my] = featured
+          ? [314, 60, 15, 92, 4, SHORT_W[slug] * 1.28, 122]
+          : [10, 118.5, 7.5, 136.5, 3, SHORT_W[slug], 155];
+        bar(card, tx, ny, NAME_W[slug] * (featured ? 2 : 1), nh, "t");
+        words(card, tx, sy, sw, sh, SHORT[slug]);
+        bar(card, tx, my, 13, 3, "mid");
+        bar(card, tx + 16, my + 1, 4, 1.5, "soft");
+        bar(card, tx + 27, my, 17, 3, "mid");
+        bar(card, tx + 47, my + 1, 4, 1.5, "soft");
+        const arr = arrow(card, featured ? 498 : w - 20, my - 3);
+        const edge = box(wrap, "edge", 0, 0, w, h);
+        const part = (sel) => pv.querySelector(sel);
+        return { wrap, lift, edge, tintOn, arrow: arr, part };
+      }
+
+      // today's order: the day's game leads, the rest follow in rows of three
+      const cards = { tempo: gameCard(homeIn, "tempo", 56, 283, 528, 183, true) };
+      ["centro", "medida", "chegada", "raro", "tom", "cor", "angulo", "quantos", "ritmo"].forEach((slug, i) => {
+        cards[slug] = gameCard(homeIn, slug, [56, 235, 414][i % 3], [474, 655, 836][Math.floor(i / 3)], 170, 172);
+      });
+
+      /* ── a game page's frame ─────────────────────────────────── */
+
+      function gamePage(slug, nameW, shortW) {
+        const page = layer(scene, "page", `--g: var(--${slug}); opacity: 0`);
+        const g = glyph(page, slug, 150, 66, 16, 18);
+        g.style.transform = "none";
+        bar(page, 176, 58, nameW, 19, "t");
+        bar(page, 176, 86, shortW, 5, "soft");
+        // Fácil / Difícil, one thumb
+        const diff = layer(page);
+        box(diff, "pill", 148, 108, 75, 19);
+        box(diff, "thumb", 150, 110, 35, 15);
+        bar(diff, 158, 115.5, 17, 3.5);
+        bar(diff, 194, 115.5, 20, 3.5, "mid");
+        // the start card: the game's art playing once, the challenge number, Jogar and Treinar
+        const intro = layer(page);
+        box(intro, "stage", 148, 136, 344, 280);
+        const pane = box(intro, "tint", 161, 148, 318, 179, "border: 1px solid var(--line); border-radius: 8px");
+        const pv = art(pane, 0, 0, 316, 177, PREVIEW[slug]());
+        bar(intro, 161, 341, 34, 3.5, "soft");
+        // the round: challenge and round on top, five sections of ruler under them
+        const round = layer(page, "", "opacity: 0");
+        box(round, "stage", 148, 108, 344, 300);
+        bar(round, 161, 122, 54, 3.5, "soft");
+        const st = steps(round, 161, 136, 318, 8, 5);
+        return { page, diff, intro, pv, round, steps: st };
+      }
+
+      /* ── Raro ────────────────────────────────────────────────── */
+
+      const R = gamePage("raro", 64, 138);
+      const rPlay = btn(R.intro, 161, 360, 40, 22, "solid", 18);
+      btn(R.intro, 206, 360, 44, 22, "ghost", 24);
+      bar(R.round, 417, 122, 62, 3.5, "soft");
+      R.steps.cells[0].classList.add("current");
+      R.steps.fills[0].style.setProperty("--c", "var(--great)");
+
+      // the question, the answer being typed, Pular and Responder
+      const rAsk = layer(R.round);
+      [17, 33, 15, 44, 59].reduce((x, w) => (bar(rAsk, x, 186, w, 9, "t"), x + w + 4.5), 227);
+      bar(rAsk, 215, 206, 210, 3.5, "soft");
+      const typed = [0, 1, 2].map(() => bar(rAsk, 320, 229, 0, 8, "sq"));
+      const caret = box(rAsk, "", 320, 226, 1.5, 13, "background: var(--ink); opacity: 0");
+      box(rAsk, "", 208, 249, 224, 1.5, "background: var(--g)");
+      bar(rAsk, 230, 260, 180, 3.5, "soft");
+      btn(rAsk, 269, 278, 38, 21, "ghost", 18);
+      const rAnswer = btn(rAsk, 312, 278, 59, 21, "solid", 34);
+      rAnswer.style.opacity = 0.45;
+
+      // the sounding chart: five depth bands, the line paid out, the weight let down
+      const rRes = layer(R.round, "", "opacity: 0");
+      bar(rRes, 271, 151, 98, 3.5, "soft");
+      const chart = box(rRes, "chart", 204, 160, 232, 186);
+      ["#eceff5", "#e3e8f4", "#d8e0f2", "#ccd8f0", "#c2d1ee"].forEach((c, i) => {
+        box(chart, "", 0, 22 + i * 30, 232, 30, `background: ${c}`);
+        if (i) box(chart, "rule", 0, 22 + i * 30, 232, 0);
+        bar(chart, 6, 27 + i * 30, 10, 2.6, "soft sq");
+        bar(chart, 19, 27 + i * 30, 24, 2.6, "soft");
+      });
+      box(chart, "", 0, 21, 232, 1.5, "background: rgb(31 27 22 / 0.35)");
+      box(chart, "floor", 0, 172, 232, 14);
+      bar(chart, 188, 12, 34, 2.6, "soft"); // the most common answer, at the surface
+      bar(chart, 8, 176, 86, 2.6, "soft"); // the rarest, on the floor
+      box(chart, "", 110, 9, 16, 1.5, "background: var(--ink-2)");
+      const cLine = box(chart, "line", 117.25, 10, 1.5, 162);
+      const cTicks = box(chart, "ticks", 112, 10, 5, 162);
+      const cWeight = art(chart, 112, 0, 12, 15, '<path d="M3 0h6l3 10q0 5-6 5q-6 0-6-5z" class="gf"/>', "0 0 12 15", "icon");
+      const cLabel = box(chart, "label", 128, 145, 62, 27, "opacity: 0");
+      bar(cLabel, 8, 5, 44, 3.5);
+      bar(cLabel, 17, 12, 26, 3, "mid sq");
+      bar(cLabel, 13, 18.5, 34, 2.6, "soft");
+      // the round's score, 8,6 of 10
+      const rScore = box(rRes, "", 288, 350, 60, 22, "opacity: 0");
+      bar(rScore, 0, 2, 12, 18, "sq").style.background = "var(--great)";
+      bar(rScore, 15, 15, 4, 5, "sq").style.background = "var(--great)";
+      bar(rScore, 22, 2, 12, 18, "sq").style.background = "var(--great)";
+      bar(rScore, 39, 13, 13, 4, "soft");
+      btn(rRes, 282, 381, 76, 22, "solid", 50);
+
+      /* ── Tempo ───────────────────────────────────────────────── */
+
+      const P = gamePage("tempo", 94, 113);
+      const tContinue = btn(P.intro, 161, 360, 100, 22, "solid", 70);
+      btn(P.intro, 266, 360, 44, 22, "ghost", 24);
+      P.pv.guess = P.pv.querySelector(".guess");
+      P.pv.tl0 = P.pv.querySelector(".tl0");
+      P.pv.tl1 = P.pv.querySelector(".tl1");
+      bar(P.round, 410, 122, 69, 3.5, "soft");
+      // four rounds already played this morning; this is the last one
+      ["great", "good", "great", "great", "great"].forEach((tier, i) => {
+        P.steps.fills[i].style.setProperty("--c", `var(--${tier})`);
+        if (i < 4) P.steps.fills[i].classList.add("on");
+      });
+      P.steps.cells[4].classList.add("current");
+
+      /** Waves to listen to: a wide periodic line that slides under a fixed, soft-edged window. */
+      function waves(parent, x, y, w, h, period, amp, cls, opacity) {
+        const win = box(parent, "waves", x, y, w, h);
+        let d = "";
+        for (let i = 0; i <= (w + period) / 2; i++) {
+          const px = i * 2;
+          d += `${i ? "L" : "M"}${px} ${r2(h / 2 + amp * Math.sin((2 * Math.PI * px) / period))}`;
+        }
+        const wave = art(win, 0, 0, w + period, h, `<path d="${d}" class="${cls}" stroke-width="1.6" opacity="${opacity}" vector-effect="non-scaling-stroke"/>`, `0 0 ${w + period} ${h}`, "icon");
+        wave.querySelector("svg").setAttribute("preserveAspectRatio", "none");
+        return wave;
+      }
+
+      // ready, listening, "your turn"
+      const tReady = layer(P.round);
+      box(tReady, "listen", 190, 172, 260, 88);
+      const listenOn = box(tReady, "listen on", 190, 172, 260, 88, "opacity: 0");
+      box(tReady, "dot", 197, 179, 5, 5, "background: var(--line-2)");
+      const dotOn = box(tReady, "dot", 197, 179, 5, 5, "background: var(--g); opacity: 0");
+      box(tReady, "", 190, 215.5, 260, 1, "background: color-mix(in srgb, var(--g) 35%, transparent)");
+      const waveA = waves(tReady, 190, 172, 260, 88, 46, 26, "gs", 1);
+      const waveB = waves(tReady, 190, 172, 260, 88, 62, 18, "gs", 0.4);
+      const sayReady = bar(tReady, 261, 270, 118, 7, "t");
+      const sayListen = bar(tReady, 302, 270, 36, 7, "t");
+      const sayGap = bar(tReady, 284, 270, 72, 7, "t");
+      sayListen.style.opacity = sayGap.style.opacity = 0;
+      const tListen = btn(tReady, 280, 290, 81, 24, "solid", 52);
+
+      // the pad: hold it as long as the sound lasted
+      const tHold = layer(P.round, "", "opacity: 0");
+      box(tHold, "pad", 212, 174, 216, 108);
+      const padIdle = layer(tHold);
+      bar(padIdle, 298, 222, 44, 10, "g t");
+      bar(padIdle, 277, 241, 86, 3.5, "soft");
+      const padOn = box(tHold, "pad on", 212, 174, 216, 108, "opacity: 0");
+      const padWave = waves(padOn, 0, 0, 216, 108, 54, 20, "", 0.5);
+      padWave.querySelector("path").style.stroke = "rgb(255 255 255 / 0.8)";
+      const padRing = box(padOn, "ring", 92, 20, 32, 32);
+      box(padOn, "dot", 96, 24, 24, 24, "background: #fff");
+      bar(padOn, 14, 56, 188, 11, "w t");
+      bar(padOn, 65, 74, 86, 3.5, "w").style.opacity = 0.7;
+      btn(tHold, 285, 290, 70, 22, "ghost", 40).style.opacity = 0.5;
+
+      // the comparison: the duration and yours, on a ruler in seconds
+      const tRes = layer(P.round, "", "opacity: 0");
+      bar(tRes, 210, 155, 22, 3.5, "soft");
+      bar(tRes, 210, 171, 14, 3.5, "soft");
+      bar(tRes, 244, 153, 122, 8, "sq");
+      const youBar = box(tRes, "bar sq", 244, 169, 132, 8, "background: var(--g); transform-origin: left");
+      box(tRes, "ruler", 244, 182, 186, 6);
+      [0, 1, 2, 3, 4].forEach((s) => {
+        box(tRes, "", 244 + s * 46.25, 180, 1, 8, "background: var(--ink-2)");
+        bar(tRes, 241 + s * 46.25, 193, 7, 2.6, "soft");
+      });
+      const tScore = box(tRes, "", 296, 205, 60, 24, "opacity: 0");
+      for (const [x, y, w, h] of [[0, 0, 13, 19], [16, 13, 4, 6], [23, 0, 13, 19]])
+        box(tScore, "bar sq", x, y, w, h, "background: var(--great)");
+      bar(tScore, 40, 13, 13, 4, "soft");
+      [239, 263, 287, 310].forEach((y) => box(tRes, "hr", 210, y, 220, 1));
+      [[249, 54, 26], [273, 42, 26], [297, 36, 48]].forEach(([y, lw, vw]) => {
+        bar(tRes, 210, y, lw, 3.5, "mid");
+        bar(tRes, 430 - vw, y, vw, 3.5, "sq");
+      });
+      btn(tRes, 246, 321, 67, 22, "ghost", 40);
+      const tSee = btn(tRes, 317, 321, 77, 22, "solid", 50);
+
+      // the day's result for Tempo: total, verdict, the five rounds on a scale, share
+      const tFinal = layer(P.page, "", "opacity: 0");
+      const doneDot = box(P.diff, "dot", 179, 116, 3, 3, "background: var(--g); opacity: 0");
+      box(tFinal, "stage", 148, 136, 344, 280);
+      bar(tFinal, 293, 149, 54, 3.5, "soft");
+      const bigScore = box(tFinal, "", 268, 164, 105, 36, "transform-origin: 50% 100%");
+      for (const [x, y, w, h] of [[0, 0, 22, 36], [25, 0, 22, 36], [50, 28, 6, 10], [59, 0, 22, 36]])
+        box(bigScore, "bar t", x, y, w, h, "border-radius: 4px");
+      bar(bigScore, 86, 26, 18, 7, "soft");
+      const verdict = bar(tFinal, 282, 218, 76, 7, "t");
+      const ROUNDS = [9.4, 7.6, 9.1, 8.8, 8.7];
+      const tierOf = (s) => (s >= 8.5 ? "great" : s >= 6 ? "good" : s >= 3 ? "meh" : "bad");
+      const scaleRows = ROUNDS.map((s, i) => {
+        const y = 240 + i * 14;
+        const c = `var(--${tierOf(s)})`;
+        bar(tFinal, 210, y + 2, 3.5, 4.5, "soft sq");
+        box(tFinal, "scale", 224, y, 180, 8);
+        const fill = box(tFinal, "fill", 224, y + 6, 180 * (s / 10), 2, `--c: ${c}`);
+        const mark = box(tFinal, "mark", 224 + 180 * (s / 10) - 3.5, y + 3.5, 7, 7, `--c: ${c}; opacity: 0`);
+        box(tFinal, "bar sq", 414, y + 2, 16, 4.5, `background: ${c}`);
+        return { fill, mark };
+      });
+      bar(tFinal, 222, 312, 3, 3, "soft sq");
+      bar(tFinal, 312, 312, 3, 3, "soft sq");
+      bar(tFinal, 401, 312, 6, 3, "soft sq");
+      btn(tFinal, 247, 328, 68, 22, "solid", 44);
+      btn(tFinal, 319, 328, 73, 22, "ghost", 48);
+      bar(tFinal, 303, 362, 34, 3.5, "soft");
+
+      /* ── the preloader ───────────────────────────────────────── */
+
+      const pre = layer(scene, "pre");
+      const plMark = layer(pre);
+      const plWord = box(plMark, "pl-word", 0, 172, 640, 40);
+      const letters = [..."cravado"].map((ch) => {
+        const s = document.createElement("span");
+        s.className = "pl-letter";
+        s.textContent = ch;
+        plWord.appendChild(s);
+        return s;
+      });
+      const plHit = document.createElement("span");
+      plHit.className = "pl-hit";
+      plHit.innerHTML = '<span class="pl-ring"></span><span class="pl-ring"></span><span class="pl-dot"></span>';
+      plWord.appendChild(plHit);
+      const plRings = [...plHit.querySelectorAll(".pl-ring")];
+      const plDot = plHit.querySelector(".pl-dot");
+      const plRuler = box(plMark, "ruler pl-ruler", 0, 0, 0, 5);
+      const plTick = box(plMark, "pl-tick", 0, 0, 1.5, 5);
+
+      /* ── the cursor ──────────────────────────────────────────── */
+
+      const cursor = box(scene, "cursor", 0, 0, 0, 0);
+      const ripple = box(cursor, "ripple", 0, 0, 28, 28);
+      const pt = box(cursor, "pt", 0, 0, 10, 10);
+      const ptA = box(pt, "a", 0, 0, 10, 10);
+      const ptB = box(pt, "b", 0, 0, 10, 10);
 
       /* ── timing ──────────────────────────────────────────────── */
 
-      const LOOP = 5.6; // seconds
       const T = {
-        enter: 0, // the cursor glides in from the bottom right
-        hover: 0.9, // it rests on the card: brackets, lift, bars bounce
-        tap: 1.95, // a short press, a ripple
-        open: 2.17, // the card opens into the round result
-        close: 4.6, // the result closes; the board is idle until the loop restarts
+        out: 1.45, // the preloader lifts away
+        enter: 2.05, // the cursor comes in, onto today's game
+        hoverTempo: 2.1, // Tempo's card lifts and its bar stretches
+        leaveTempo: 3.7, // the cursor moves off to the side
+        scroll: 3.95, // and the page scrolls down to the cards
+        hoverCentro: 5.1, // the crosshair slides onto the centre
+        leaveCentro: 5.95,
+        hoverMedida: 6.0, // the line grows to length
+        leaveMedida: 6.9,
+        hoverRaro: 6.95, // the weight sinks
+        tapCard: 8.25,
+        toRaro: 8.4, // the page changes
+        tapPlay: 9.55,
+        ask: 9.65, // the first question
+        typeFrom: 10,
+        tapAnswer: 11.7,
+        sounding: 11.8, // the weight is let down
+        depth: 13.8, // and stops
+        hoverNav: 14.55, // pointing at Tempo in the header
+        tapNav: 14.95,
+        toTempo: 15.1,
+        tapContinue: 16.35,
+        ready: 16.45,
+        tapListen: 17.25,
+        listen: 17.35, // the sound plays
+        gap: 18.75, // "your turn"
+        hold: 19.2, // the pad
+        press: 19.7,
+        release: 21.2,
+        result: 21.3,
+        tapSee: 22.45,
+        final: 22.55, // the day's result
+        reset: 24.6, // the preloader quietly rewinds behind the page
+        fade: 24.8, // and the paper comes back over it
+        end: 25.34, // everything else rewinds under the paper
       };
+      const LOOP = 25.4; // seconds
 
       /* ── easing ──────────────────────────────────────────────── */
 
@@ -751,10 +1061,14 @@
           return sy(t);
         };
       }
-      const glide = bezier(0.22, 1, 0.36, 1);
+      const glide = bezier(0.22, 1, 0.36, 1); // the site's --ease
+      const pop = bezier(0.25, 1.1, 0.4, 1); // the site's --spring
       const easeOut = bezier(0, 0, 0.2, 1);
       const easeIn = bezier(0.4, 0, 1, 1);
       const easeInOut = bezier(0.45, 0, 0.55, 1);
+      const smooth = bezier(0.3, 0, 0.2, 1);
+      const fall = bezier(0.55, 0, 1, 0.45);
+      const cubicOut = (x) => 1 - (1 - x) ** 3;
       const linear = (x) => x;
       // a damped spring from 0 to 1 (stiffness, damping, unit mass), as a function of seconds
       function spring(k, c) {
@@ -782,122 +1096,304 @@
         return (t) => at(t, segs.length);
       }
       const S = (k, c) => ({ spring: spring(k, c) });
+      /** A short press: in a little, and back. */
+      const press = (t0, s = 0.95) => track(1, [[t0, s, 0.07, easeOut], [t0 + 0.08, 1, 0.3, glide]]);
 
       /* ── the motion ──────────────────────────────────────────── */
 
       function play() {
-        const scene = document.getElementById("scene").getBoundingClientRect();
-        const wrap = document.querySelector(".wrap.target");
-        const card = wrap.getBoundingClientRect();
-        const cx = card.left + card.width / 2 - scene.left;
-        const cy = card.top + card.height / 2 - scene.top;
-        const modalEl = document.getElementById("modal");
-        const m = modalEl.getBoundingClientRect();
-        const mx = m.left + m.width / 2 - scene.left;
-        const my = m.top + m.height / 2 - scene.top;
-        const start = { x: scene.width * 0.86, y: scene.height * 0.98 };
-        const aim = { x: cx + 4, y: cy + 6 };
+        // the preloader's ruler runs from the first letter to just past the dot
+        const sc = scene.getBoundingClientRect();
+        const first = letters[0].getBoundingClientRect();
+        const hit = plHit.getBoundingClientRect();
+        const rx = first.left - sc.left - 1;
+        const ry = hit.bottom - sc.top + 8;
+        Object.assign(plRuler.style, { left: `${rx}px`, top: `${ry}px`, width: `${hit.right - sc.left + 3 - rx}px` });
+        Object.assign(plTick.style, { left: `${hit.left + hit.width / 2 - sc.left - 0.75}px`, top: `${ry}px` });
 
         const anims = [];
-        const animate = (el, f) => anims.push([el, f]);
+        const on = (el, f) => anims.push([el, f]);
+        const fade = (el, f) => on(el, (t) => ({ opacity: f(t) }));
+        const E = T.end;
 
-        // cursor: glides in, rests on the card, fades out as the card opens, then goes home
-        const curX = track(start.x, [[T.enter, aim.x, 0.85, glide], [T.close, start.x, 0.3, linear]]);
-        const curY = track(start.y, [[T.enter, aim.y, 0.85, glide], [T.close, start.y, 0.3, linear]]);
-        const curO = track(0, [[T.enter + 0.05, 1, 0.3, easeOut], [T.open + 0.05, 0, 0.2, easeOut]]);
-        animate(document.getElementById("cursor"), (t) => ({
-          transform: `translate(${curX(t)}px, ${curY(t)}px)`,
-          opacity: curO(t),
-        }));
-        // the dot grows on the card, gives a quick press, and is back to size before it returns
-        const dotS = track(1, [
-          [T.hover, 2.6, 0.9, S(500, 24)],
-          [T.tap, 1.9, 0.08, easeOut],
-          [T.tap + 0.09, 2.6, 0.8, S(500, 24)],
-          [T.close, 1, 0, linear],
-        ]);
-        animate(document.getElementById("dot"), (t) => ({ transform: `scale(${dotS(t)})` }));
-        const dotB = track(0, [[T.hover, 1, 0.22, easeOut], [T.close, 0, 0, linear]]);
-        animate(document.getElementById("dotA"), (t) => ({ opacity: 1 - dotB(t) }));
-        animate(document.getElementById("dotB"), (t) => ({ opacity: dotB(t) }));
-        // the tap's ripple
-        const ripP = track(0, [[T.tap + 0.03, 1, 0.55, easeOut], [T.close, 0, 0, linear]]);
-        animate(document.getElementById("ripple"), (t) => {
-          const p = ripP(t);
-          const on = t >= T.tap + 0.03 && t < T.close;
-          return { transform: `scale(${0.4 + 2.4 * p})`, opacity: on ? 0.9 * (1 - p) : 0 };
+        /* the preloader: the ruler sweeps in, the letters rise, the dot drops like a dart and sticks */
+        fade(pre, track(1, [[T.out, 0, 0.45, glide], [T.fade, 1, 0.54, easeInOut]]));
+        const lift = track(0, [[T.out, 1, 0.45, glide], [T.reset, 0, 0, linear]]);
+        on(plMark, (t) => ({ transform: `translateY(${-7 * lift(t)}px) scale(${1 - 0.03 * lift(t)})` }));
+        const sweep = track(0, [[0.06, 1, 0.65, glide], [T.reset, 0, 0, linear]]);
+        on(plRuler, (t) => ({ transform: `scaleX(${sweep(t)})` }));
+        letters.forEach((el, i) => {
+          const p = track(0, [[0.14 + i * 0.045, 1, 0.56, pop], [T.reset, 0, 0, linear]]);
+          on(el, (t) => ({ opacity: clamp01(p(t)), transform: `translateY(${18 * (1 - p(t))}px) rotate(${8 * (1 - p(t))}deg)` }));
         });
-
-        // the card: lifts on hover, dips on the press, settles back once the result closes
-        const cardS = track(1, [
-          [T.hover, 1.07, 0.3, easeOut],
-          [T.tap, 1.02, 0.08, easeOut],
-          [T.tap + 0.09, 1.07, 0.8, S(380, 18)],
-          [T.close + 0.28, 1, 0.8, S(300, 22)],
-        ]);
-        const lift = track(0, [[T.hover, 1, 0.3, easeOut], [T.close + 0.28, 0, 0.35, easeOut]]);
-        animate(wrap, (t) => ({ transform: `translateY(${-3 * lift(t)}px) scale(${cardS(t)})` }));
-        animate(wrap.querySelector(".lift"), (t) => ({ opacity: lift(t) }));
-        animate(wrap.querySelector(".tint"), (t) => ({ opacity: 0.06 * lift(t) }));
-
-        // the yellow brackets pop on, breathe, and go as the card opens
-        const brO = track(0, [[T.hover, 1, 0.12, easeOut], [T.open, 0, 0.12, linear]]);
-        const brS = track(1.3, [[T.hover, 1, 0.8, S(520, 32)], [T.close, 1.3, 0, linear]]);
-        animate(wrap.querySelector(".brackets"), (t) => {
-          const u = t - (T.hover + 0.32);
-          const breathe = u > 0 && t < T.open + 0.2 ? 0.035 * (1 - Math.cos((2 * Math.PI * u) / 1.1)) : 0;
-          return { transform: `scale(${brS(t) + breathe})`, opacity: brO(t) };
+        const drop = track(-122, [[0.56, 0, 0.48, fall], [T.reset, -122, 0, linear]]);
+        const dotO = track(0, [[0.56, 1, 0, linear], [T.reset, 0, 0, linear]]);
+        on(plDot, (t) => {
+          // lands at 1.04 s: flattens on impact, springs back
+          let sx = 1, sy = 1, ty = drop(t);
+          const u = (t - 1.04) / 0.42;
+          if (u >= 0 && u < 1) {
+            const p = u < 0.45 ? glide(u / 0.45) : glide((u - 0.45) / 0.55);
+            if (u < 0.45) [sx, sy, ty] = [1.6 - 0.75 * p, 0.5 + 0.7 * p, ty - 2 * p];
+            else [sx, sy, ty] = [0.85 + 0.15 * p, 1.2 - 0.2 * p, ty - 2 * (1 - p)];
+          }
+          return { opacity: dotO(t), transform: `translateY(${ty}px) scale(${sx}, ${sy})` };
         });
+        [1.04, 1.15].forEach((t0, i) =>
+          on(plRings[i], (t) => {
+            const u = (t - t0) / 0.7;
+            if (u < 0 || u >= 1) return { opacity: 0, transform: "scale(0.8)" };
+            return { opacity: 0.8 * (1 - glide(u)), transform: `scale(${0.8 + 3.2 * glide(u)})` };
+          }),
+        );
+        const tick = track(0, [[1.06, 1, 0.35, pop], [T.reset, 0, 0, linear]]);
+        on(plTick, (t) => ({ transform: `scaleY(${tick(t)})` }));
 
-        // Ritmo's bars bounce one after another while the cursor is on the card
-        wrap.querySelectorAll(".rbars span").forEach((bar, i) => {
-          animate(bar, (t) => {
-            let y = 0;
-            for (let k = 0; k < 4; k++) {
-              const s = T.hover + 0.08 + i * 0.08 + k * 0.5;
-              if (s >= T.tap) break;
-              const u = (t - s) / 0.42;
-              if (u > 0 && u < 1) y = Math.sin(Math.PI * u);
-            }
-            return { transform: `scaleY(${1 + 0.55 * y})` };
+        /* the home page: the cursor rests on today's game, the page scrolls, then it crosses Centro
+           and Medida to Raro. A card pointed at lifts, its art's tint deepens and its art plays,
+           as on the site; each eases back when the cursor leaves. Then the page slides away. */
+        const scroll = track(0, [[T.scroll, 430, 0.9, smooth], [E, 0, 0, linear]]);
+        on(homeIn, (t) => ({ transform: `translateY(${-scroll(t)}px)` }));
+        const homeO = track(1, [[T.toRaro, 0, 0.14, easeIn], [E, 1, 0, linear]]);
+        const homeX = track(0, [[T.toRaro, -24, 0.3, glide], [E, 0, 0, linear]]);
+        on(home, (t) => ({ opacity: homeO(t), transform: `translateX(${homeX(t)}px)` }));
+        /** On from `from` to `to` (or until the page changes), easing `dur` each way. */
+        const pointed = (from, to, dur, delay = 0) =>
+          track(0, [[from + delay, 1, dur, glide], to === undefined ? [E, 0, 0, linear] : [to, 0, dur, glide]]);
+        function hover(c, from, to, tap) {
+          const h = pointed(from, to, 0.25);
+          const p = tap ? press(tap, 0.985) : () => 1;
+          on(c.wrap, (t) => ({ transform: `translateY(${-2 * h(t)}px) scale(${p(t)})` }));
+          fade(c.lift, h);
+          fade(c.edge, h);
+          fade(c.tintOn, h);
+          on(c.arrow, (t) => ({ transform: `translateX(${2 * h(t)}px)` }));
+        }
+        hover(cards.tempo, T.hoverTempo, T.leaveTempo);
+        hover(cards.centro, T.hoverCentro, T.leaveCentro);
+        hover(cards.medida, T.hoverMedida, T.leaveMedida);
+        hover(cards.raro, T.hoverRaro, undefined, T.tapCard);
+        // Tempo: your bar stretches to the right length, and the target line takes the game's colour
+        const tempoBar = pointed(T.hoverTempo, T.leaveTempo, 0.9);
+        on(cards.tempo.part(".guess"), (t) => ({ transform: `scaleX(${0.796 + 0.204 * tempoBar(t)})` }));
+        const tempoLine = pointed(T.hoverTempo, T.leaveTempo + 0.6, 0.3, 0.6);
+        fade(cards.tempo.part(".tl0"), (t) => 1 - tempoLine(t));
+        fade(cards.tempo.part(".tl1"), tempoLine);
+        // Centro: the crosshair slides onto the centre
+        const centro = pointed(T.hoverCentro, T.leaveCentro, 0.8, 0.08);
+        on(cards.centro.part(".cross"), (t) => ({ transform: `translate(${-22 * (1 - centro(t))}px, ${18 * (1 - centro(t))}px)` }));
+        // Medida: your line grows to the same length
+        const medida = pointed(T.hoverMedida, T.leaveMedida, 0.9);
+        on(cards.medida.part(".grow"), (t) => ({ transform: `scaleX(${0.72 + 0.28 * medida(t)})` }));
+        const medidaLine = pointed(T.hoverMedida, T.leaveMedida + 0.6, 0.3, 0.6);
+        fade(cards.medida.part(".tl0"), (t) => 1 - medidaLine(t));
+        fade(cards.medida.part(".tl1"), medidaLine);
+        // Raro: the weight is let down from the surface while the line pays out
+        const sinkCard = track(1, [[T.hoverRaro, 0, 0, linear], [T.hoverRaro, 1, 1.4, glide], [E, 1, 0, linear]]);
+        on(cards.raro.part(".sink"), (t) => ({ transform: `translateY(${-108 * (1 - sinkCard(t))}px)` }));
+        on(cards.raro.part(".pay"), (t) => ({ transform: `scaleY(${0.08 + 0.92 * sinkCard(t)})` }));
+
+        /* the header: the page you're on gets its glyph and the marker; pointing at Tempo slides it there */
+        const activeR = track(0, [[T.toRaro + 0.1, 1, 0.3, glide], [T.toTempo, 0, 0.25, glide]]);
+        const popR = track(0, [[T.toRaro + 0.1, 1, 0.6, S(380, 18)], [T.toTempo, 0, 0.15, easeIn]]);
+        const activeT = track(0, [[T.toTempo + 0.05, 1, 0.3, glide], [E, 0, 0, linear]]);
+        const popT = track(0, [[T.toTempo + 0.05, 1, 0.6, S(380, 18)], [E, 0, 0, linear]]);
+        for (const [n, active, pp] of [[nav.raro, activeR, popR], [nav.tempo, activeT, popT]]) {
+          on(n.name, (t) => ({ transform: `translateX(${4 * active(t)}px)` }));
+          on(n.ink, (t) => ({ opacity: active(t), transform: `translateX(${4 * active(t)}px)` }));
+          on(n.glyph, (t) => ({ transform: `scale(${Math.max(0, pp(t))})` }));
+        }
+        const mo = track(0, [[T.toRaro + 0.1, 1, 0.25, glide], [E, 0, 0, linear]]);
+        const mx = track(399, [[T.hoverNav, 266, 0.35, glide], [E, 399, 0, linear]]);
+        const mw = track(25, [[T.hoverNav, 31, 0.35, glide], [E, 25, 0, linear]]);
+        const toTempo = track(0, [[T.hoverNav, 1, 0.3, glide], [E, 0, 0, linear]]);
+        const marker = (t) => `translateX(${mx(t)}px) scaleX(${mw(t)})`;
+        on(markR, (t) => ({ opacity: mo(t) * (1 - toTempo(t)), transform: marker(t) }));
+        on(markT, (t) => ({ opacity: mo(t) * toTempo(t), transform: marker(t) }));
+
+        /* Raro: slides in from the right; the start card's art plays; Jogar */
+        const rO = track(0, [[T.toRaro + 0.14, 1, 0.24, glide], [T.toTempo, 0, 0.14, easeIn]]);
+        const rX = track(24, [[T.toRaro + 0.06, 0, 0.56, pop], [T.toTempo, 24, 0.3, glide], [E, 24, 0, linear]]);
+        on(R.page, (t) => ({ opacity: rO(t), transform: `translateX(${rX(t)}px)` }));
+        const sinkArt = track(1, [[T.toRaro + 0.4, 0, 0, linear], [T.toRaro + 0.4, 1, 1.4, glide], [E, 1, 0, linear]]);
+        on(R.pv.querySelector(".sink"), (t) => ({ transform: `translateY(${-108 * (1 - sinkArt(t))}px)` }));
+        on(R.pv.querySelector(".pay"), (t) => ({ transform: `scaleY(${0.08 + 0.92 * sinkArt(t)})` }));
+        const pPlay = press(T.tapPlay);
+        on(rPlay, (t) => ({ transform: `scale(${pPlay(t)})` }));
+        const rIntroO = track(1, [[T.ask, 0, 0.12, easeIn], [E, 1, 0, linear]]);
+        fade(R.intro, rIntroO);
+        fade(R.diff, rIntroO);
+        fade(R.round, track(0, [[T.ask, 1, 0.18, glide], [E, 0, 0, linear]]));
+
+        // the answer is typed into the middle of the line, so it grows both ways
+        const GAPS = [0.07, 0.06, 0.08, 0.055, 0.09, 0.13, 0.06, 0.07, 0.12, 0.06, 0.065, 0.08, 0.06, 0.075, 0.06];
+        const KEYS = GAPS.reduce((ks, g) => [...ks, ks[ks.length - 1] + g], [T.typeFrom]); // "Inter de Limeira"
+        const WORDS = [5, 2, 7];
+        const count = (t) => (t >= E ? 0 : KEYS.filter((k) => k <= t).length);
+        function layout(n) {
+          let x = 0;
+          const out = WORDS.map((len, i) => {
+            const c = Math.max(0, Math.min(len, n));
+            const word = { x, w: c * 5.1 };
+            x += c * 5.1;
+            n -= c;
+            if (i < WORDS.length - 1 && n > 0) [x, n] = [x + 3.4, n - 1];
+            return word;
           });
+          return { words: out, w: x };
+        }
+        typed.forEach((el, i) =>
+          on(el, (t) => {
+            const { words, w } = layout(count(t));
+            return { left: `${320 - w / 2 + words[i].x}px`, width: `${words[i].w}px` };
+          }),
+        );
+        on(caret, (t) => {
+          const { w } = layout(count(t));
+          const typing = t >= KEYS[0] - 0.1 && t < KEYS[KEYS.length - 1] + 0.4;
+          const blink = Math.floor((t - T.ask) / 0.53) % 2 === 0;
+          const shown = t >= T.ask + 0.1 && t < T.sounding && (typing || blink);
+          return { opacity: shown ? 1 : 0, left: `${320 + w / 2 + 1}px` };
+        });
+        fade(rAnswer, track(0.45, [[KEYS[0], 1, 0.12, linear], [E, 0.45, 0, linear]]));
+        const pAnswer = press(T.tapAnswer);
+        on(rAnswer, (t) => ({ transform: `scale(${pAnswer(t)})` }));
+        fade(rAsk, track(1, [[T.sounding, 0, 0.12, easeIn], [E, 1, 0, linear]]));
+        fade(rRes, track(0, [[T.sounding, 1, 0.18, glide], [E, 0, 0, linear]]));
+
+        // the weight is let down to the answer's depth, the line paying out behind it
+        const sink = track(0, [[T.sounding + 0.1, 1, T.depth - T.sounding - 0.1, cubicOut], [E, 0, 0, linear]]);
+        const wy = (t) => 22 + 131 * sink(t);
+        on(cWeight, (t) => ({ transform: `translateY(${wy(t)}px)` }));
+        on(cLine, (t) => ({ transform: `scaleY(${(wy(t) - 10) / 162})` }));
+        on(cTicks, (t) => ({ clipPath: `inset(0px 0px ${172 - wy(t)}px 0px)` }));
+        const label = track(0, [[T.depth, 1, 0.3, glide], [E, 0, 0, linear]]);
+        on(cLabel, (t) => ({ opacity: label(t), transform: `translateX(${-4 * (1 - label(t))}px)` }));
+        const rPts = track(0, [[T.sounding + 0.15, 1, 0.6, S(420, 20)], [E, 0, 0, linear]]);
+        on(rScore, (t) => ({ opacity: clamp01(rPts(t) * 3), transform: `scale(${Math.max(0, rPts(t))})` }));
+        const rStep = track(0, [[T.sounding, 1, 0.35, glide], [E, 0, 0, linear]]);
+        on(R.steps.fills[0], (t) => ({ transform: `scaleX(${rStep(t)})` }));
+
+        /* Tempo: slides in from the left (it sits before Raro); its art plays; the last round */
+        const tO = track(0, [[T.toTempo + 0.14, 1, 0.24, glide], [E, 0, 0, linear]]);
+        const tX = track(-24, [[T.toTempo + 0.06, 0, 0.56, pop], [E, -24, 0, linear]]);
+        on(P.page, (t) => ({ opacity: tO(t), transform: `translateX(${tX(t)}px)` }));
+        const grow = track(0, [[T.toTempo + 0.4, 1, 0.9, glide], [E, 0, 0, linear]]);
+        on(P.pv.guess, (t) => ({ transform: `scaleX(${0.796 + 0.204 * grow(t)})` }));
+        const lit = track(0, [[T.toTempo + 1, 1, 0.3, glide], [E, 0, 0, linear]]);
+        fade(P.pv.tl0, (t) => 1 - lit(t));
+        fade(P.pv.tl1, lit);
+        const pContinue = press(T.tapContinue);
+        on(tContinue, (t) => ({ transform: `scale(${pContinue(t)})` }));
+        fade(P.intro, track(1, [[T.ready, 0, 0.12, easeIn], [E, 1, 0, linear]]));
+        fade(P.diff, track(1, [[T.ready, 0, 0.12, easeIn], [T.final, 1, 0.2, glide]]));
+        fade(P.round, track(0, [[T.ready, 1, 0.18, glide], [T.final, 0, 0.12, easeIn], [E, 0, 0, linear]]));
+
+        // listening: the box lights up and the waves swell while the sound plays
+        fade(tReady, track(1, [[T.hold, 0, 0.1, easeIn], [E, 1, 0, linear]]));
+        const heard = track(0, [[T.listen, 1, 0.2, glide], [T.gap, 0, 0.25, glide]]);
+        fade(listenOn, heard);
+        fade(dotOn, heard);
+        const amp = track(0.08, [[T.listen, 1, 0.3, glide], [T.gap, 0.08, 0.35, glide]]);
+        const slide = (speed, period) => (t) => (t >= T.ready && t < T.hold ? ((t - T.ready) * speed) % period : 0);
+        const sA = slide(60, 46);
+        const sB = slide(38, 62);
+        on(waveA, (t) => ({ transform: `translateX(${-sA(t)}px) scaleY(${amp(t)})` }));
+        on(waveB, (t) => ({ transform: `translateX(${-sB(t)}px) scaleY(${amp(t)})` }));
+        fade(sayReady, track(1, [[T.listen, 0, 0.06, linear], [E, 1, 0, linear]]));
+        fade(sayListen, track(0, [[T.listen, 1, 0.06, linear], [T.gap, 0, 0.06, linear]]));
+        fade(sayGap, track(0, [[T.gap, 1, 0.06, linear], [E, 0, 0, linear]]));
+        fade(tListen, track(1, [[T.listen, 0, 0, linear], [E, 1, 0, linear]]));
+        const pListen = press(T.tapListen);
+        on(tListen, (t) => ({ transform: `scale(${pListen(t)})` }));
+
+        // holding: the pad fills, a ring pulses from the dot, the waves run while you hold
+        fade(tHold, track(0, [[T.hold, 1, 0.15, glide], [T.result, 0, 0.1, easeIn], [E, 0, 0, linear]]));
+        const held = track(0, [[T.press, 1, 0.12, glide], [T.release, 0, 0.15, glide]]);
+        fade(padOn, held);
+        fade(padIdle, (t) => 1 - held(t));
+        on(padRing, (t) => {
+          if (t < T.press || t >= T.release) return { opacity: 0, transform: "scale(1)" };
+          const u = ((t - T.press) % 0.8) / 0.8;
+          return { opacity: 0.7 * (1 - u), transform: `scale(${1 + 0.7 * u})` };
+        });
+        const sPad = (t) => (t >= T.press && t < T.release ? ((t - T.press) * 50) % 54 : 0);
+        on(padWave, (t) => ({ transform: `translateX(${-sPad(t)}px)` }));
+
+        // the comparison: your bar stretches out under the original; the score pops
+        fade(tRes, track(0, [[T.result, 1, 0.18, glide], [E, 0, 0, linear]]));
+        const you = track(0, [[T.result + 0.1, 1, 0.6, glide], [E, 0, 0, linear]]);
+        on(youBar, (t) => ({ transform: `scaleX(${you(t)})` }));
+        const tPts = track(0, [[T.result + 0.2, 1, 0.6, S(420, 20)], [E, 0, 0, linear]]);
+        on(tScore, (t) => ({ opacity: clamp01(tPts(t) * 3), transform: `scale(${Math.max(0, tPts(t))})` }));
+        const tStep = track(0, [[T.result, 1, 0.35, glide], [E, 0, 0, linear]]);
+        on(P.steps.fills[4], (t) => ({ transform: `scaleX(${tStep(t)})` }));
+        const pSee = press(T.tapSee);
+        on(tSee, (t) => ({ transform: `scale(${pSee(t)})` }));
+
+        // the day's result: the total pops, the verdict follows, each round fills its scale
+        fade(tFinal, track(0, [[T.final, 1, 0.2, glide], [E, 0, 0, linear]]));
+        fade(doneDot, track(0, [[T.final, 1, 0.2, glide], [E, 0, 0, linear]]));
+        const big = track(0, [[T.final + 0.08, 1, 0.8, S(300, 20)], [E, 0, 0, linear]]);
+        on(bigScore, (t) => ({ opacity: clamp01(big(t) * 2), transform: `scale(${0.6 + 0.4 * big(t)})` }));
+        const said = track(0, [[T.final + 0.4, 1, 0.35, glide], [E, 0, 0, linear]]);
+        on(verdict, (t) => ({ opacity: said(t), transform: `translateY(${4 * (1 - said(t))}px)` }));
+        scaleRows.forEach(({ fill, mark }, i) => {
+          const f = track(0, [[T.final + 0.15 + i * 0.06, 1, 0.5, glide], [E, 0, 0, linear]]);
+          const m = track(0, [[T.final + 0.27 + i * 0.06, 1, 0.5, glide], [E, 0, 0, linear]]);
+          on(fill, (t) => ({ transform: `scaleX(${f(t)})` }));
+          on(mark, (t) => ({ opacity: m(t), transform: `translateX(${-6 * (1 - m(t))}px)` }));
         });
 
-        // the dim backdrop
-        const bd = track(0, [[T.open, 1, 0.25, linear], [T.close + 0.08, 0, 0.3, linear]]);
-        animate(document.getElementById("backdrop"), (t) => ({ opacity: bd(t) }));
-
-        // the round result springs open out of the card, overshooting a little, and closes back into it
-        const dx = cx - mx, dy = cy - my;
-        const mP = track(0, [[T.open, 1, 1.2, S(240, 17)], [T.close, 0, 0.32, easeIn]]);
-        const mO = track(0, [[T.open, 1, 0.12, linear], [T.close + 0.1, 0, 0.22, easeIn]]);
-        animate(modalEl, (t) => {
-          const p = mP(t);
-          return { transform: `translate(${dx * (1 - p)}px, ${dy * (1 - p)}px) scale(${0.24 + 0.76 * p})`, opacity: mO(t) };
+        /* the cursor: glides from target to target, grows over what it can press, ripples on a tap */
+        const start = { x: 610, y: 430 };
+        // [leave at, x, y, travel time, size once there]
+        const MOVES = [
+          [T.enter, 200, 352, 0.7, 2.2], // onto today's game, Tempo
+          [T.leaveTempo - 0.1, 612, 250, 0.45, 1], // off to the side, to scroll
+          [T.hoverCentro - 0.15, 141, 120, 0.5, 2.2], // Centro
+          [T.leaveCentro - 0.05, 320, 120, 0.4, 2.2], // Medida
+          [T.leaveMedida - 0.05, 141, 305, 0.5, 2.2], // Raro
+          [T.toRaro + 0.1, 141, 305, 0.05, 1], // (the card is gone)
+          [T.toRaro + 0.45, 181, 371, 0.6, 1.8], // Jogar
+          [T.ask + 0.15, 400, 330, 0.55, 1], // out of the way while typing
+          [T.tapAnswer - 0.45, 342, 289, 0.4, 1.8], // Responder
+          [T.sounding + 0.2, 470, 250, 0.6, 1], // aside while the weight sinks
+          [T.hoverNav - 0.55, 285, 16, 0.55, 1.8], // Tempo, in the header
+          [T.toTempo + 0.35, 211, 371, 0.7, 1.8], // Continuar
+          [T.ready + 0.2, 320, 303, 0.5, 1.8], // Ouvir a duração
+          [T.listen + 0.05, 320, 303, 0.05, 1], // (the button is gone while the sound plays)
+          [T.hold + 0.05, 320, 232, 0.35, 1.8], // the pad
+          [T.tapSee - 0.65, 355, 332, 0.5, 1.8], // Ver resultado
+        ];
+        const TAPS = [T.tapCard, T.tapPlay, T.tapAnswer, T.tapNav, T.tapContinue, T.tapListen, T.press, T.tapSee];
+        const curX = track(start.x, [...MOVES.map(([t0, x, , d]) => [t0, x, d, glide]), [E, start.x, 0, linear]]);
+        const curY = track(start.y, [...MOVES.map(([t0, , y, d]) => [t0, y, d, glide]), [E, start.y, 0, linear]]);
+        const gone = T.final + 0.2;
+        const curO = track(0, [[T.enter, 1, 0.3, easeOut], [gone, 0, 0.3, easeOut]]);
+        on(cursor, (t) => ({ transform: `translate(${curX(t)}px, ${curY(t)}px)`, opacity: curO(t) }));
+        const sizeSegs = [];
+        const tintSegs = [];
+        MOVES.forEach(([t0, , , d, size], i) => {
+          // shrinks as it sets off, grows once it's there
+          sizeSegs.push([t0, 1, 0.15, easeOut], [t0 + d, size, 0.5, S(500, 24)]);
+          tintSegs.push([t0, 0, 0.15, easeOut], [t0 + d, size > 1 ? 1 : 0, 0.2, easeOut]);
+          for (const tap of TAPS.filter((x) => x > t0 + d && x < (MOVES[i + 1]?.[0] ?? gone))) {
+            if (tap === T.press) sizeSegs.push([tap, size * 0.75, 0.08, easeOut], [T.release, size, 0.5, S(500, 24)]);
+            else sizeSegs.push([tap, size * 0.75, 0.08, easeOut], [tap + 0.09, size, 0.6, S(500, 24)]);
+          }
         });
-
-        // the five round tiles drop in one after another, each landing a little askew
-        document.querySelectorAll(".tile").forEach((el, i) => {
-          const t0 = T.open + 0.16 + i * 0.085;
-          const p = track(0, [[t0, 1, 0.9, S(380, 18)], [T.close + 0.4, 0, 0, linear]]);
-          const o = track(0, [[t0, 1, 0.12, linear], [T.close + 0.4, 0, 0, linear]]);
-          animate(el, (t) => {
-            const v = p(t);
-            return {
-              transform: `translateY(${-16 * (1 - v)}px) rotate(${TILES[i].rot * v}deg) scale(${0.7 + 0.3 * v})`,
-              opacity: o(t),
-            };
-          });
+        const dotS = track(1, [...sizeSegs, [E, 1, 0, linear]]);
+        const dotB = track(0, [...tintSegs, [E, 0, 0, linear]]);
+        on(pt, (t) => ({ transform: `scale(${dotS(t)})` }));
+        fade(ptA, (t) => 1 - dotB(t));
+        fade(ptB, dotB);
+        on(ripple, (t) => {
+          const tap = TAPS.filter((x) => x <= t).pop();
+          const u = tap === undefined ? 1 : (t - tap) / 0.55;
+          if (u >= 1) return { opacity: 0, transform: "scale(0.4)" };
+          return { opacity: 0.9 * (1 - easeOut(u)), transform: `scale(${0.4 + 2.4 * easeOut(u)})` };
         });
-
-        // the total fills the ruler, then its number pops
-        const fill = track(0, [[T.open + 0.62, 1, 0.75, easeInOut], [T.close + 0.4, 0, 0, linear]]);
-        animate(document.getElementById("fill"), (t) => ({ transform: `scaleX(${fill(t)})` }));
-        const sum = track(0, [[T.open + 1.2, 1, 0.9, S(420, 18)], [T.close + 0.4, 0, 0, linear]]);
-        animate(document.getElementById("sum"), (t) => ({
-          transform: `scale(${Math.max(0, sum(t))})`,
-          opacity: clamp01(sum(t) * 3),
-        }));
 
         // (numbers rounded, so a value that comes back to where it started is exactly that)
         const r3 = (v) => String(+(+v).toFixed(3));
@@ -905,8 +1401,8 @@
           Object.fromEntries(
             Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? r3(v) : v.replace(/-?\d*\.?\d+(e-?\d+)?/g, r3)]),
           );
-        // build one Web Animation per element, sampled every 10 ms over one loop
-        const N = Math.round(LOOP * 100);
+        // one Web Animation per element and property set, sampled every 20 ms over one loop
+        const N = Math.round(LOOP * 50);
         for (const [el, f] of anims) {
           const frames = [];
           for (let i = 0; i <= N; i++) frames.push({ ...tidy(f((i / N) * LOOP)), offset: i / N });
