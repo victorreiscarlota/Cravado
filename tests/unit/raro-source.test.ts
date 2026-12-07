@@ -123,18 +123,69 @@ describe("a day's answers", () => {
 });
 
 describe("fetching from Wikidata", () => {
-  it("happens after the reply, the first time a question is needed, and says who's asking", async () => {
+  it("fetches live before pinning on a cold question, and says who's asking", async () => {
     const tasks: (() => Promise<unknown>)[] = [];
     const { daySet } = await instance();
-    fetchMock.mockResolvedValue(wikidataReply(30));
-    await daySet(DAY, "lua", (task) => tasks.push(task));
-    expect(fetchMock).not.toHaveBeenCalled();
-    for (const t of tasks) await t();
+    fetchMock.mockImplementation(async () => wikidataReply(30));
+    const set = await daySet(DAY, "lua", (task) => tasks.push(task));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://query.wikidata.org/sparql");
     expect(init.headers["user-agent"]).toBe(USER_AGENT);
     expect(String(init.body)).toContain("wd%3AQ2537");
+    expect(set.entries).toHaveLength(30);
+    expect(set.version).toMatch(/^w/);
     expect((await db.get<{ fetched: boolean }>("raro:v:lua"))?.fetched).toBe(true);
+    for (const t of tasks) await t();
+  });
+
+  it("falls back to the bundled snapshot if the cold Wikidata fetch fails", async () => {
+    const tasks: (() => Promise<unknown>)[] = [];
+    const { daySet } = await instance();
+    fetchMock.mockResolvedValueOnce(new Response("busy", { status: 503 }));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const set = await daySet(DAY, "lua", (task) => tasks.push(task));
+    expect(set.entries).toEqual(bundledData("lua").entries);
+    expect(set.version).toMatch(/^b/);
+  });
+
+  it("waits for an in-flight cold fetch instead of racing past with the bundled snapshot", async () => {
+    const [a, b] = [await instance(), await instance()];
+    let release!: () => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(wikidataReply(35));
+        }),
+    );
+    const p1 = a.daySet(DAY, "lua", () => {});
+    await new Promise((r) => setTimeout(r, 30));
+    const p2 = b.daySet(DAY, "lua", () => {});
+    await new Promise((r) => setTimeout(r, 30));
+    release();
+    const [s1, s2] = await Promise.all([p1, p2]);
+    expect(s1).toEqual(s2);
+    expect(s1.entries).toHaveLength(35);
+    expect(s1.version).toMatch(/^w/);
+  });
+
+  it("refreshes an already-fetched stale version after the reply without blocking", async () => {
+    const tasks: (() => Promise<unknown>)[] = [];
+    const { refresh } = await instance();
+    fetchMock.mockResolvedValueOnce(wikidataReply(30));
+    await refresh("lua");
+    // Age the stored Wikidata version past REFRESH_MS (7 days)
+    const meta = (await db.get<{ id: string; source: string; at: number; fetched: boolean; size: number }>("raro:v:lua"))!;
+    await db.set("raro:v:lua", { ...meta, at: Date.now() - 8 * 86_400 * 1000 });
+
+    fetchMock.mockImplementation(async () => wikidataReply(40));
+    const set = await (await instance()).daySet(DAY, "lua", (task) => tasks.push(task));
+    // Replied immediately with the existing 30-entry Wikidata version
+    expect(set.entries).toHaveLength(30);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Deferred freshen updates Redis to the 40-entry version for future days
+    for (const t of tasks) await t();
+    expect((await db.get<{ size: number }>("raro:v:lua"))?.size).toBe(40);
   });
 
   it("warms tomorrow's questions once a day", async () => {

@@ -125,16 +125,16 @@ export const WIKIDATA: Record<string, WikidataQuery> = {
   // ---------- Cultura pop e esporte ----------
   filme: { where: instance("Q11424"), minLinks: 40, english: true }, // 1,524
   serie: { where: instance("Q5398426"), minLinks: 25, english: true }, // 736
-  desenho: { where: "VALUES ?t { wd:Q581714 wd:Q117467246 } ?item wdt:P31 ?t .", minLinks: 15, english: true }, // 590
-  anime: { where: instance("Q63952888"), minLinks: 12, english: true }, // 263
+  desenho: { where: "VALUES ?t { wd:Q581714 wd:Q117467246 } ?item wdt:P31 ?t .", minLinks: 8, english: true }, // 1,004
+  anime: { where: instance("Q63952888"), minLinks: 8, english: true }, // 394
   videogame: { where: instance("Q7889"), minLinks: 20, english: true }, // 1,165
   tabuleiro: { where: instance("Q131436"), english: true }, // 153
   pokemon: { where: subclassesOf("Q3966183"), englishName: true }, // 1,234
   heroi: {
     where: `VALUES ?u { wd:Q931597 wd:Q1152150 wd:Q2246088 wd:Q1323497 } ?item wdt:P1080 ?u . VALUES ?t { wd:Q1114461 wd:Q188784 wd:Q6498903 wd:Q15773347 wd:Q14831768 wd:Q95074 } ?item wdt:P31 ?t .`,
-    minLinks: 15,
+    minLinks: 10,
     english: true,
-  }, // 275
+  }, // 436
   "banda-rock": { where: instance("Q5741069"), minLinks: 20, english: true }, // 191
   "marca-carro": { where: "VALUES ?t { wd:Q786820 wd:Q10429667 } ?item wdt:P31 ?t .", minLinks: 10 }, // 335
   futebolista: { where: "?item wdt:P106 wd:Q937857 .", minLinks: 60 }, // 452
