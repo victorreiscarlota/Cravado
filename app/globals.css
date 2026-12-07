@@ -720,6 +720,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -1369,6 +1370,7 @@ kbd {
 /* ───────────── Buttons ───────────── */
 
 .btn {
+  -webkit-appearance: none;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -2228,6 +2230,7 @@ kbd {
   aspect-ratio: 1;
   margin: 0 auto;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -2403,6 +2406,7 @@ kbd {
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 80ms var(--ease);
@@ -2856,21 +2860,21 @@ kbd {
 }
 
 /* The text grows open instead of popping in, where the browser can animate to auto height */
-.about::details-content {
-  block-size: 0;
-  overflow: hidden;
-  transition:
-    block-size 400ms var(--ease),
-    content-visibility 400ms allow-discrete;
-}
-
-.about[open]::details-content {
-  block-size: auto;
-}
-
 @supports (interpolate-size: allow-keywords) {
   .about {
     interpolate-size: allow-keywords;
+  }
+
+  .about::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 400ms var(--ease),
+      content-visibility 400ms allow-discrete;
+  }
+
+  .about[open]::details-content {
+    block-size: auto;
   }
 }
 
@@ -7360,6 +7364,7 @@ html.theme-switching::view-transition-new(root) {
 
 /* The footer's Feedback: a button that reads like the links around it */
 .footer-button {
+  -webkit-appearance: none;
   appearance: none;
   padding: 0;
   border: 0;
