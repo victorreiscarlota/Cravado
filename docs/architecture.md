@@ -2,7 +2,13 @@
 
 Cravado (`ocravado.com.br`) is a daily perception mini-game platform in Brazilian Portuguese (`pt-BR`) built on **Next.js 16 (App Router + Cache Components)**, **React 19**, **TypeScript**, **Clerk**, **Upstash Redis**, and **Vercel**. Ten mini-games unlock a shared daily challenge at midnight Brasília time (`America/Sao_Paulo`, UTC−3) across two difficulties (`facil` and `dificil`), five rounds each, scored out of `50.0`.
 
-Every architectural choice behind this document is recorded in [MADR 4.0](https://adr.github.io/madr/) format under [`docs/decisions/`](./decisions/README.md).
+Every architectural choice behind this document is recorded in [MADR 4.0](https://adr.github.io/madr/) format under [`docs/decisions/`](./decisions/README.md), and the complete suite of 12 standalone architectural diagrams (C4 Levels 1–3, Deployment, UML Class, ER, Sequences, State Machines, Security Boundaries, and CI/CD) lives in [`docs/diagrams/`](./diagrams/README.md).
+
+### Quick Diagram Navigator
+
+- **Structure (C4 & Code)**: [01 System Context](./diagrams/01-c4-system-context.md) · [02 Containers](./diagrams/02-c4-containers.md) · [03 Frontend Components](./diagrams/03-c4-components-frontend.md) · [04 Backend Components](./diagrams/04-c4-components-backend.md) · [06 Domain Class Model](./diagrams/06-domain-class-model.md)
+- **Data & Infrastructure**: [05 Deployment & Infrastructure](./diagrams/05-deployment-infrastructure.md) · [07 Data & ER Storage](./diagrams/07-data-er-storage.md) · [11 Security & Trust Boundaries](./diagrams/11-security-trust-boundaries.md)
+- **Behavior & Delivery**: [08 Gameplay, Sync & Ranking Sequences](./diagrams/08-sequence-gameplay-and-sync.md) · [09 Raro Pipeline Sequences](./diagrams/09-sequence-raro-pipeline.md) · [10 State Machines](./diagrams/10-state-machines.md) · [12 CI/CD & Release Pipeline](./diagrams/12-cicd-release-pipeline.md)
 
 ---
 

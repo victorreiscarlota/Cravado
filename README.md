@@ -20,11 +20,32 @@ Daily perception mini-games in Brazilian Portuguese. Ten games, each with an eas
 | **Chegada** (`/chegada`) | A ball rolls behind a cover. Tap when it reaches the line. Scored relative to the time it was hidden. |
 | **Raro** (`/raro`) | Name something for a prompt (a Brazilian club, a moon, an opera…). The rarer the answer, the more it's worth (1 to 10); only real answers count, and suggestions show as you type. |
 
-## Architecture & Decisions (MADR 4.0)
+## Architecture, Diagrams & Decisions (MADR 4.0)
 
-Full system architecture documentation (C4 diagrams, runtime flow, server-verified ranking Lua pipeline, Raro Wikidata pinning, Redis key catalog, and release pipeline) lives in [`docs/architecture.md`](docs/architecture.md).
+Full system architecture documentation lives in [`docs/architecture.md`](docs/architecture.md), supported by **12 dedicated architectural diagrams** in [`docs/diagrams/`](docs/diagrams/README.md) and **12 [MADR 4.0](https://adr.github.io/madr/) Architectural Decision Records** in [`docs/decisions/`](docs/decisions/README.md).
 
-All architectural decisions are recorded using **[MADR 4.0](https://adr.github.io/madr/)** under [`docs/decisions/`](docs/decisions/README.md) (see [`adr-template.md`](docs/decisions/adr-template.md) when proposing new changes):
+```mermaid
+flowchart LR
+  Player["Player Browser\n(10 Games, Web Audio,\nlocalStorage, ViewTransitions)"]
+  Next["Cravado (Next.js 16 on Vercel)\nPrerendered Shells + /ranking RSC\n+ Isomorphic Rules + API Routes"]
+  Clerk["Clerk\n(Optional Auth &\nCloud Metadata)"]
+  Redis["Upstash Redis\n(Lua Rankings, Raro Pins,\nHyperLogLog, Rate Limits)"]
+  Wikidata["Wikidata SPARQL\n(Background after()\nRaro Refresh)"]
+
+  Player -->|"HTTPS"| Next
+  Player -.->|"Optional Sign-In"| Clerk
+  Next -->|"auth() & cached profiles"| Clerk
+  Next -->|"Atomic Lua, ZSET, HLL"| Redis
+  Next -->|"Weekly SPARQL refresh"| Wikidata
+```
+
+### Architectural Diagrams ([`docs/diagrams/`](docs/diagrams/README.md))
+
+- **C4 Model**: [01 System Context](docs/diagrams/01-c4-system-context.md) · [02 Containers](docs/diagrams/02-c4-containers.md) · [03 Frontend Components](docs/diagrams/03-c4-components-frontend.md) · [04 Backend Components](docs/diagrams/04-c4-components-backend.md)
+- **Structure, Data & Security**: [05 Deployment & Infrastructure](docs/diagrams/05-deployment-infrastructure.md) · [06 Domain Class Model](docs/diagrams/06-domain-class-model.md) · [07 Data & ER Storage](docs/diagrams/07-data-er-storage.md) · [11 Security & Trust Boundaries](docs/diagrams/11-security-trust-boundaries.md)
+- **Runtime Flows & Delivery**: [08 Gameplay, Sync & Ranking Sequences](docs/diagrams/08-sequence-gameplay-and-sync.md) · [09 Raro Wikidata Pipeline Sequences](docs/diagrams/09-sequence-raro-pipeline.md) · [10 State Machines](docs/diagrams/10-state-machines.md) · [12 CI/CD & Release Pipeline](docs/diagrams/12-cicd-release-pipeline.md)
+
+### Architectural Decision Records ([`docs/decisions/`](docs/decisions/README.md) · [`adr-template.md`](docs/decisions/adr-template.md))
 
 - [ADR-0001](docs/decisions/0001-use-madr-for-architectural-decisions.md) — Use MADR 4.0 for Architectural Decision Records
 - [ADR-0002](docs/decisions/0002-nextjs-app-router-and-cache-components.md) — Next.js 16 App Router with Cache Components & Request Proxy
