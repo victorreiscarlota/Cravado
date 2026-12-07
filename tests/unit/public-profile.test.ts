@@ -102,7 +102,7 @@ describe("public profile helpers", () => {
     expect(profile.info.city).toBe("Curitiba");
     expect(profile.view.plays).toBe(5);
     expect(profile.view.average).toBeCloseTo(44, 1);
-    expect(profile.medals).toHaveLength(24);
+    expect(profile.medals).toHaveLength(100);
     expect(profile.medals.find((m) => m.id === "cirurgico")?.earned).toBe(true);
     expect(profile.badges.map((b) => b.id)).toEqual(["cirurgico", "primeiro"]);
   });

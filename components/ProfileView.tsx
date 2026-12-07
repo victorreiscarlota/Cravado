@@ -5,7 +5,8 @@ import { CalendarDays, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
-import { BadgeChip, BadgeCollection, Medals } from "@/components/Medals";
+import { BadgeChip, BadgeCollection } from "@/components/Medals";
+import { MedalBrowser } from "@/components/MedalBrowser";
 import { NavLink } from "@/components/NavLink";
 import { prestigeBadges, type Achievement } from "@/lib/achievements";
 import type { ComboKey, ProfileView } from "@/lib/cloud";
@@ -168,7 +169,7 @@ function MedalSection({ medals, isOwn }: { medals: Achievement[]; isOwn: boolean
         <p className="small muted">
           <span className="num">{earned}</span> de <span className="num">{medals.length}</span>
         </p>
-        <Medals medals={medals} />
+        <MedalBrowser medals={medals} />
       </section>
     </>
   );
