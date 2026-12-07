@@ -83,69 +83,47 @@ test.describe("full practice rounds", () => {
     expect(await readPoints(page)).toBe(0);
   });
 
-  test("raro: suggestions as you type, chosen with the keyboard or a tap, on a narrow phone", async ({ page }) => {
+  test("raro: no live autocomplete while typing, shows 'Você quis dizer' only after a close miss on a narrow phone", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/raro");
     await page.getByRole("radio", { name: "Fácil" }).click();
     await page.getByRole("button", { name: "Treinar", exact: true }).click();
-    const input = page.getByRole("combobox");
-    const list = page.getByRole("listbox", { name: "Sugestões" });
+    const input = page.getByPlaceholder("Sua resposta");
+    const group = page.getByRole("group", { name: "Você quis dizer" });
 
-    /** The suggestions' names, once they hold still (they catch up with the typing a moment later). */
-    const settled = async () => {
-      let names = "";
-      await expect
-        .poll(async () => {
-          const now = (await list.locator(".raro-option-name").allTextContents()).join("|");
-          const still = now === names;
-          names = now;
-          return still;
-        }, { intervals: [250] })
-        .toBe(true);
-      return names.split("|");
-    };
+    const prompt = (await page.locator(".raro-prompt").textContent())!.trim();
+    const id = (Object.keys(CATEGORIES) as CategoryId[]).find((c) => CATEGORIES[c].prompt === prompt)!;
+    const { entries } = await raroSet(page.request, id);
+    await expect(page.locator(".raro-note")).not.toContainText("Carregando");
 
-    /** Types the start of one of the round's answers and waits for suggestions. */
-    const typeStart = async () => {
-      const prompt = (await page.locator(".raro-prompt").textContent())!.trim();
-      const id = (Object.keys(CATEGORIES) as CategoryId[]).find((c) => CATEGORIES[c].prompt === prompt)!;
-      const { entries } = await raroSet(page.request, id);
-      await expect(page.locator(".raro-note")).not.toContainText("Carregando");
-      await input.pressSequentially(entries[Math.floor(entries.length / 3)].name.slice(0, 3), { delay: 30 });
-      await expect(list).toBeVisible();
-      await settled();
-      const options = list.getByRole("option");
-      expect(await options.count()).toBeGreaterThan(0);
-      expect(await options.count()).toBeLessThanOrEqual(6);
-      expect(await overflow(page)).toBeLessThanOrEqual(0);
-      const box = (await list.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(320);
-      return options;
-    };
+    // Pick an answer long enough that a 4-letter prefix is not a whole-word exact match
+    const targetName = entries.find((e) => e.name.replace(/\s+/g, "").length >= 7)?.name ?? entries[0].name;
+    const prefix = targetName.replace(/[^A-Za-zÀ-ÿ]/g, "").slice(0, 4);
 
-    // Arrows and Enter: the highlighted suggestion is the answer
-    let options = await typeStart();
-    await input.press("ArrowDown");
-    await expect(input).toHaveAttribute("aria-activedescendant", /option-0$/);
-    await expect(options.first()).toHaveAttribute("aria-selected", "true");
-    const chosen = (await options.first().locator(".raro-option-name").textContent())!;
+    // Typing never shows suggestions on its own
+    await input.fill(prefix);
+    await expect(group).toHaveCount(0);
+
+    // Submitting something unrelated gives a miss with no suggestions
+    await input.fill("zzzzqqqq");
     await input.press("Enter");
+    await expect(page.locator(".raro-miss")).toContainText("não está na lista");
+    await expect(group).toHaveCount(0);
+
+    // Submitting a wrong-but-similar prefix shows "Você quis dizer" chips inside 320px
+    await input.fill(prefix);
+    await input.press("Enter");
+    await expect(page.locator(".raro-miss")).toContainText("Você quis dizer:");
+    await expect(group).toBeVisible();
+    const buttons = group.getByRole("button");
+    expect(await buttons.count()).toBeGreaterThan(0);
+    expect(await buttons.count()).toBeLessThanOrEqual(4);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+    // Clicking a suggestion chip submits that answer and finishes the round
+    const chosen = (await buttons.first().locator(".raro-option-name").textContent())!;
+    await buttons.first().click();
     await expect(page.locator(".round-result")).toBeVisible();
     await expect(page.locator(".rr-rows dd").first()).toHaveText(chosen);
-    await nextRound(page, false);
-
-    // Escape closes the list and keeps the text; a tap answers with what was tapped
-    options = await typeStart();
-    await input.press("Escape");
-    await expect(list).toHaveCount(0);
-    await expect(input).not.toHaveValue("");
-    await input.press("End");
-    await input.press("Backspace");
-    await expect(list).toBeVisible();
-    const tapped = (await settled()).at(-1)!;
-    await options.filter({ has: page.locator(".raro-option-name", { hasText: tapped }) }).last().click();
-    await expect(page.locator(".round-result")).toBeVisible();
-    await expect(page.locator(".rr-rows dd").first()).toHaveText(tapped);
   });
 });

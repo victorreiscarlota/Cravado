@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { GameShell, type GameImpl, type RoundProps } from "@/components/GameShell";
 import { useAfter } from "@/components/hooks";
 import { chime, plop, sink } from "@/lib/audio";
@@ -111,25 +111,12 @@ function RaroRound({ target, difficulty, day, isLast, onSubmit, onNext }: RoundP
   const { set, failed, retry } = useRaroSet(day, target.category);
   const [phase, setPhase] = useState<Phase>("ask");
   const [text, setText] = useState("");
-  /** The last answer we didn't recognise, and how many there were (to replay the shake). */
-  const [miss, setMiss] = useState<{ text: string; n: number } | null>(null);
+  /** The last answer we didn't recognise, how many there were (to replay the shake), and close matches. */
+  const [miss, setMiss] = useState<{ text: string; n: number; suggestions: Suggestion[] } | null>(null);
   const [hit, setHit] = useState<RaroMatch | null>(null);
   const [gave, setGave] = useState<Gave | null>(null);
-  /** Suggestions show while typing; Escape, an answer or leaving the box hides them. */
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
-  // Typing stays quick in big sets: suggestions catch up a moment later
-  const typed = useDeferredValue(text);
-  const options = useMemo(() => (set && open ? suggest(set, typed) : []), [set, open, typed]);
-  const listOpen = options.length > 0;
-  const optionId = (i: number) => `${id}-option-${i}`;
-
-  // Keep the highlighted suggestion in view when the list scrolls (very large text)
-  useEffect(() => {
-    if (active >= 0) document.getElementById(`${id}-option-${active}`)?.scrollIntoView({ block: "nearest" });
-  }, [active, id]);
 
   function finishEmpty(how: Gave) {
     if (phase !== "ask") return;
@@ -145,18 +132,18 @@ function RaroRound({ target, difficulty, day, isLast, onSubmit, onNext }: RoundP
   function answer(raw: string) {
     const typed = raw.trim();
     if (!typed || phase !== "ask" || !set) return;
-    setOpen(false);
-    setActive(-1);
     const found = findAnswer(set, typed);
     if (!found) {
-      // Not in the set: it never counts. Say so, keep the text to fix, and let them try again.
-      setMiss((m) => ({ text: typed, n: (m?.n ?? 0) + 1 }));
+      // Not in the set: it never counts. Say so, offer close matches if any, and let them try again.
+      const suggestions = suggest(set, typed);
+      setMiss((m) => ({ text: typed, n: (m?.n ?? 0) + 1, suggestions }));
       buzz(20);
       plop(0, 0.08);
       reportMiss(target.category, typed);
       input.current?.select();
       return;
     }
+    setMiss(null);
     reportHit(target.category, found.id);
     // The weight goes in with a plop and is let down to its depth (longer and lower the
     // rarer); the verdict sounds when it stops
@@ -170,29 +157,10 @@ function RaroRound({ target, difficulty, day, isLast, onSubmit, onNext }: RoundP
     setPhase("result");
   }
 
-  /** A suggestion is an answer from the set: choosing one answers with it. */
+  /** Choosing a "Você quis dizer" suggestion submits it as the round's answer. */
   function choose(option: Suggestion) {
     setText(option.name);
     answer(option.name);
-  }
-
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      if (!set) return;
-      e.preventDefault();
-      if (!open) setOpen(true);
-      const n = options.length;
-      const down = e.key === "ArrowDown";
-      if (n) setActive((a) => (down ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
-    } else if (e.key === "Enter" && listOpen && active >= 0) {
-      // The highlighted suggestion, rather than the text as typed
-      e.preventDefault();
-      choose(options[active]);
-    } else if (e.key === "Escape" && listOpen) {
-      e.preventDefault();
-      setOpen(false);
-      setActive(-1);
-    }
   }
 
   if (phase === "result") {
@@ -236,11 +204,6 @@ function RaroRound({ target, difficulty, day, isLast, onSubmit, onNext }: RoundP
           id={`${id}-input`}
           className="raro-input"
           type="text"
-          role="combobox"
-          aria-expanded={listOpen}
-          aria-controls={listOpen ? `${id}-options` : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={listOpen && active >= 0 ? optionId(active) : undefined}
           autoFocus
           autoComplete="off"
           autoCorrect="off"
@@ -252,58 +215,41 @@ function RaroRound({ target, difficulty, day, isLast, onSubmit, onNext }: RoundP
           aria-invalid={miss ? true : undefined}
           aria-describedby="raro-note"
           value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onKeyDown={onKeyDown}
-          onBlur={() => {
-            setOpen(false);
-            setActive(-1);
-          }}
+          onChange={(e) => setText(e.target.value)}
         />
-        {listOpen && (
-          <ul id={`${id}-options`} className="raro-options" role="listbox" aria-label="Sugestões">
-            {options.map((o, i) => (
-              <li
-                key={o.index}
-                id={optionId(i)}
-                className="raro-option"
-                role="option"
-                aria-selected={i === active}
-                // Keeps the focus (and the phone's keyboard) in the box. Hovering only shows,
-                // it doesn't highlight: a list opening under a resting mouse mustn't change
-                // what Enter answers
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => choose(o)}
-              >
-                <span className="raro-option-name">{o.name}</span>
-                {o.alias && <span className="raro-option-alias">{o.alias}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
-      {/* The suggestions open over the note; the note's ends would show beside them, so it steps out */}
-      <p id="raro-note" className="raro-note small" aria-live="polite" data-covered={listOpen || undefined}>
+      <div id="raro-note" className="raro-note small" aria-live="polite">
         {miss ? (
-          <span key={miss.n} className="raro-miss">
-            “{miss.text}” não está na lista. Tente outra resposta
-          </span>
-        ) : failed ? (
           <>
+            <p key={miss.n} className="raro-miss">
+              {miss.suggestions.length
+                ? `“${miss.text}” não está na lista. Você quis dizer:`
+                : `“${miss.text}” não está na lista. Tente outra resposta`}
+            </p>
+            {miss.suggestions.length > 0 && (
+              <div className="raro-suggestions" role="group" aria-label="Você quis dizer">
+                {miss.suggestions.map((o) => (
+                  <button key={o.index} type="button" className="raro-suggestion" onClick={() => choose(o)}>
+                    <span className="raro-option-name">{o.name}</span>
+                    {o.alias && <span className="raro-option-alias">({o.alias})</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : failed ? (
+          <p>
             Não deu para carregar as respostas.{" "}
             <button type="button" className="link-button" onClick={retry}>
               Tentar de novo
             </button>
-          </>
+          </p>
         ) : set ? (
-          "Escolha uma sugestão ou escreva a sua. Acentos e pequenos erros de digitação não contam"
+          <p>Acentos e pequenos erros de digitação não contam</p>
         ) : (
-          "Carregando as respostas…"
+          <p>Carregando as respostas…</p>
         )}
-      </p>
+      </div>
       <div className="actions">
         <button type="button" className="btn btn-ghost" onClick={() => finishEmpty("skipped")}>
           Pular
