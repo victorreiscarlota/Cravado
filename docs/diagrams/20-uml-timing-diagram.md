@@ -65,6 +65,7 @@ flowchart LR
 | RankingSync transient retry | retry timer | `30 s` | `components/RankingSync.tsx` |
 | Ranking post-midnight grace | `GRACE_MS` | `1 h` (`3,600,000 ms`) | `app/api/ranking/submit/route.ts` |
 | `after()` Wikidata budget | `BUDGET_MS` | `45 s` (`45,000 ms`) | `lib/raro/source.ts` |
+| Cold-start Wikidata fetch budget | `COLD_FETCH_MS` | `12 s` (`12,000 ms`) | `lib/raro/source.ts` |
 | Wikidata lock TTL | `lockKey` EX | `5 min` (`300 s`) | `lib/raro/source.ts` |
 | Wikidata failure backoff | `RETRY_MS` | `1 h` (`3,600,000 ms`) | `lib/raro/source.ts` |
 | Raro pin / daily hit / HLL TTL | `PIN_TTL`, `OLD_VERSION_TTL`, HLL EX | `3 days` (`259,200 s`) | `lib/raro/source.ts`, `app/api/players/route.ts` |

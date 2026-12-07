@@ -284,7 +284,7 @@ export function findAnswer(set: RaroSet, text: string): RaroMatch | null {
   return { ...set.entries[[...found][0]], corrected: true };
 }
 
-// ---------- Suggestions ----------
+// ---------- Suggestions ("Você quis dizer…") ----------
 
 export interface Suggestion {
   index: number;
@@ -293,66 +293,137 @@ export interface Suggestion {
   alias?: string;
 }
 
-/** Typed letters before suggestions show. */
-export const SUGGEST_FROM = 2;
+/** Minimum squeezed letters before close-match suggestions are offered after a missed submit. */
+export const SUGGEST_FROM = 3;
 
-/** How well a spelling fits what was typed: 0 starts with it, 1 a word starts with it, 2 contains it, 3 a typo away. */
-function fit(form: string, flat: string, typed: string, squeezedTyped: string, typos: boolean): number {
-  if (form.startsWith(typed) || flat.startsWith(squeezedTyped)) return 0;
-  if (` ${form}`.includes(` ${typed}`)) return 1;
-  // Two letters are inside half the names: only from the third do they narrow anything
-  if (squeezedTyped.length >= 3 && flat.includes(squeezedTyped)) return 2;
-  if (!typos) return 9;
-  // From the start of any word, about as many letters as were typed, a letter or two off
-  // (a dropped or doubled letter changes the length too: "bielorusia" is "Bielorrússia")
-  const n = squeezedTyped.length;
-  const allowed = n >= 8 ? 2 : 1;
-  let at = 0;
-  for (const word of form.split(" ")) {
-    const tail = squeeze(form.slice(at));
-    at += word.length + 1;
-    if (tail.length < n - allowed) break;
-    for (let len = n - allowed; len <= Math.min(tail.length, n + allowed); len++) {
-      if (editDistance(squeezedTyped, tail.slice(0, len)) <= allowed) return 3;
+/** Maximum edit distance allowed for two strings of lengths `a` and `b` to count as similar. */
+const maxEdits = (a: number, b: number) => Math.min(3, Math.max(1, Math.floor(Math.min(a, b) * 0.35)));
+
+/**
+ * How closely a spelling matches a missed answer: lower `[tier, dist]` is closer, or null
+ * when unrelated. Used only *after* a player submits an unrecognised answer ("Você quis dizer"),
+ * so it stays strict enough to never suggest random entries for unrelated guesses.
+ */
+function similarity(
+  form: string,
+  flat: string,
+  typed: string,
+  squeezed: string,
+  typedWords: string[],
+): [tier: number, dist: number] | null {
+  const words = form.split(" ").filter(Boolean);
+  const sigTyped = typedWords.filter((w) => w.length >= 3 && !STOP.has(w));
+  const checkWords = sigTyped.length ? sigTyped : typedWords;
+
+  // Tier 0: every significant word the player typed appears as a whole word in the spelling
+  // (catches ambiguous partial names like "Coreia", "Guiné", "Atlético", or exact aliases like "EUA")
+  if (checkWords.length && checkWords.every((w) => words.includes(w))) return [0, 0];
+
+  // Tier 1: strong prefix of the whole spelling or of a word in it (e.g. "bielor", "bru", "bosnia")
+  if (flat.startsWith(squeezed) && (squeezed.length >= 4 || squeezed.length / flat.length >= 0.5)) {
+    return [1, Math.max(0, flat.length - squeezed.length)];
+  }
+  for (const w of words) {
+    if (w.startsWith(typed) && (typed.length >= 4 || typed.length / w.length >= 0.5)) {
+      return [1, Math.max(0, w.length - typed.length)];
     }
   }
-  return 9;
+
+  // Tier 2: close overall spelling (typos, dropped/doubled letters, tied close answers)
+  const fullAllowed = maxEdits(squeezed.length, flat.length);
+  if (Math.abs(flat.length - squeezed.length) <= fullAllowed) {
+    const d = editDistance(squeezed, flat);
+    if (d <= fullAllowed) return [2, d];
+  }
+
+  // Tier 2 (multi-word): every significant typed word is a typo/prefix of a distinct word in the spelling
+  if (sigTyped.length >= 2) {
+    let total = 0;
+    let allHit = true;
+    for (const tw of sigTyped) {
+      let best = Infinity;
+      for (const w of words) {
+        if (w === tw) {
+          best = 0;
+          break;
+        }
+        if (tw.length >= 4 && w.startsWith(tw)) {
+          best = Math.min(best, 1);
+          continue;
+        }
+        const allowed = maxEdits(tw.length, w.length);
+        if (Math.abs(w.length - tw.length) <= allowed) {
+          const d = editDistance(tw, w);
+          if (d <= allowed) best = Math.min(best, d);
+        }
+      }
+      if (best === Infinity) {
+        allHit = false;
+        break;
+      }
+      total += best;
+    }
+    if (allHit) return [2, total];
+  }
+
+  // Tier 3: single-word typo against a significant word inside a multi-word answer
+  if (typedWords.length === 1 && squeezed.length >= 4) {
+    let best = Infinity;
+    for (const w of words) {
+      if (w.length < 4 || STOP.has(w)) continue;
+      const allowed = maxEdits(squeezed.length, w.length);
+      if (Math.abs(w.length - squeezed.length) <= allowed) {
+        const d = editDistance(squeezed, w);
+        if (d <= allowed && d < best) best = d;
+      }
+    }
+    if (best < Infinity) return [3, best];
+  }
+
+  return null;
 }
 
 /**
- * Answers from the set that fit what's typed, the best fits first: names and other names
- * that start with it, then a word that does, then (from three letters) any that contain it,
- * then (from four) a letter or two off. Among equal fits, names before other names, then
- * the shorter first: never by rarity, which would give the points away.
+ * Close answers to offer after a missed submission ("Você quis dizer…"): whole-word matches,
+ * strong prefixes, and close typos. Ordered by closeness, canonical name before alias, then
+ * shorter/alphabetical—never by rarity, which would give the points away.
  */
-export function suggest(set: RaroSet, text: string, limit = 6): Suggestion[] {
-  const typed = normalize(text);
-  const squeezed = squeeze(typed);
-  if (squeezed.length < SUGGEST_FROM) return [];
-  const rank = (typos: boolean) => {
-    const found: { index: number; tier: number; via: number }[] = [];
-    for (let i = 0; i < set.forms.length; i++) {
-      let tier = 9;
-      let via = 0;
-      set.forms[i].forEach((form, k) => {
-        if (!form) return;
-        const t = fit(form, set.flat[i][k], typed, squeezed, typos);
-        if (t < tier) {
-          tier = t;
-          via = k;
+export function suggest(set: RaroSet, text: string, limit = 4): Suggestion[] {
+  const { words: allReadings } = readings(text);
+  // Prefer the most specific reading (e.g. without leading article/prefix) alongside the raw one
+  const candidates = allReadings
+    .map((w) => ({ typed: w.join(" "), squeezed: squeeze(w.join(" ")), words: w }))
+    .filter((c) => c.squeezed.length >= SUGGEST_FROM);
+  if (!candidates.length) return [];
+
+  const found: { index: number; tier: number; dist: number; via: number }[] = [];
+  for (let i = 0; i < set.forms.length; i++) {
+    let bestTier = 9;
+    let bestDist = Infinity;
+    let bestVia = 0;
+    set.forms[i].forEach((form, k) => {
+      if (!form) return;
+      const flat = set.flat[i][k];
+      for (const c of candidates) {
+        const sim = similarity(form, flat, c.typed, c.squeezed, c.words);
+        if (!sim) continue;
+        const [t, d] = sim;
+        if (t < bestTier || (t === bestTier && d < bestDist)) {
+          bestTier = t;
+          bestDist = d;
+          bestVia = k;
         }
-      });
-      if (tier < 9) found.push({ index: i, tier, via });
-    }
-    return found;
-  };
-  let found = rank(false);
-  if (found.length < limit && squeezed.length >= 4) found = rank(true);
+      }
+    });
+    if (bestTier < 9) found.push({ index: i, tier: bestTier, dist: bestDist, via: bestVia });
+  }
+
   const name = (i: number) => set.entries[i].name;
   return found
     .sort(
       (a, b) =>
         a.tier - b.tier ||
+        a.dist - b.dist ||
         Number(a.via > 0) - Number(b.via > 0) ||
         name(a.index).length - name(b.index).length ||
         name(a.index).localeCompare(name(b.index), "pt-BR"),

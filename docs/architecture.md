@@ -279,7 +279,7 @@ sequenceDiagram
 ### Answer Matching & Non-Spoiling Suggestions (`lib/rules/raro.ts`)
 
 - **Matching pipeline** (`findAnswer`): exact normalized/squeezed spelling (accents, case, hyphens, spaces stripped; articles, Roman/ordinal numbers, `LEADS` prefixes like `"rio de"`, `"clube do"`, and trailing `"s"` stripped) → unambiguous whole-word subset match (`byWords`, disabled on legacy sets, rejects generic words matching `> max(5, 2%)` entries) → unique Damerau-Levenshtein typo tolerance (`1` edit for `>= 5` chars, `2` edits for `>= 9` chars).
-- **Suggestions** (`suggest`, from 2 letters): ranks prefix → word-prefix → substring (`>= 3` chars) → typo (`>= 4` chars), breaking ties by canonical name before alias, shorter length, and `pt-BR` alphabetical order—**never by rarity**, so suggestions never leak point values.
+- **Post-submit suggestions** (`suggest`, after an unrecognized submit, `>= 3` letters): offers up to 4 close answers ("Você quis dizer") for ambiguous whole-word matches, strong prefixes, and close typos—never while typing (preventing fishing) and never ordered by rarity, so points aren't leaked.
 - **Feedback loops**: recognized hits fire `POST /api/raro/hit` (validated against today's `daySet`); unrecognized inputs fire `POST /api/raro/miss` into `raro:miss:{q}` for periodic review via `node scripts/raro-misses.mjs`.
 
 ---

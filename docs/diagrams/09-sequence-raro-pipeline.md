@@ -64,32 +64,33 @@ sequenceDiagram
 
 ---
 
-## 2. Client Matching, Non-Spoiling Suggestions & Anonymous Hit / Miss Telemetry
+## 2. Client Matching, Post-Submit "Você quis dizer" Suggestions & Hit / Miss Telemetry
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor Player as Player
-  participant RaroUI as games/raro.tsx (useDeferredValue)
-  participant Engine as lib/rules/raro.ts (buildSet, suggest, findAnswer)
+  participant RaroUI as games/raro.tsx
+  participant Engine as lib/rules/raro.ts (buildSet, findAnswer, suggest)
   participant HitAPI as POST /api/raro/hit
   participant MissAPI as POST /api/raro/miss
   participant Redis as Upstash Redis
 
-  Player->>RaroUI: Types "tiran" (>= 2 letters)
-  RaroUI->>Engine: suggest(set, "tiran", limit=6)
-  Note over Engine: Ranks prefix -> word prefix -> substring -> typo<br/>Ties broken by canonical name, length, pt-BR alpha (NEVER rarity)
-  Engine-->>RaroUI: Up to 6 Suggestion items (opens listbox, hides hint)
-
-  Player->>RaroUI: Submits text
+  Player->>RaroUI: Types answer (no live autocomplete dropdown) and presses Enter
   RaroUI->>Engine: findAnswer(set, text)
   Note over Engine: 1. Exact squeezed spelling (strips articles/numbers/LEADS)<br/>2. Whole-word unambiguous match (non-legacy)<br/>3. Unique Damerau-Levenshtein typo (1 edit >=5, 2 edits >=9)
 
   alt Unrecognized answer (null)
-    RaroUI->>RaroUI: Shake input, show miss note (round continues)
+    RaroUI->>Engine: suggest(set, text, limit=4)
+    Note over Engine: Strict post-submit similarity (>=3 chars): whole-word, strong prefix,<br/>or close edit distance (NEVER ordered by rarity)
+    Engine-->>RaroUI: Close Suggestion[] chips (or [] if unrelated)
+    RaroUI->>RaroUI: Shake input + show "Você quis dizer" chips (if any)
     RaroUI->>MissAPI: POST { category, text } (keepalive)
     MissAPI->>MissAPI: IP-hash RL 40/1m + confirm not in today's daySet
     MissAPI->>Redis: ZINCRBY raro:miss:{category} 1 normalizedText (2% trim top 1000)
+    opt Player clicks a "Você quis dizer" chip
+      Player->>RaroUI: choose(option) -> submits option.name
+    end
   else Recognized answer (RaroMatch)
     RaroUI->>RaroUI: Animate Sounding ocean depth chart (0..11,000m) + chime()
     RaroUI->>HitAPI: POST { category, id } (keepalive)
