@@ -22,7 +22,7 @@ Daily perception mini-games in Brazilian Portuguese. Ten games, each with an eas
 
 ## Architecture, Diagrams & Decisions (MADR 4.0)
 
-Full system architecture documentation lives in [`docs/architecture.md`](docs/architecture.md), supported by **12 dedicated architectural diagrams** in [`docs/diagrams/`](docs/diagrams/README.md) and **12 [MADR 4.0](https://adr.github.io/madr/) Architectural Decision Records** in [`docs/decisions/`](docs/decisions/README.md).
+Full system architecture documentation lives in [`docs/architecture.md`](docs/architecture.md), supported by **20 dedicated architectural & UML 2.5 diagram documents** in [`docs/diagrams/`](docs/diagrams/README.md) and **12 [MADR 4.0](https://adr.github.io/madr/) Architectural Decision Records** in [`docs/decisions/`](docs/decisions/README.md).
 
 ```mermaid
 flowchart LR
@@ -39,11 +39,12 @@ flowchart LR
   Next -->|"Weekly SPARQL refresh"| Wikidata
 ```
 
-### Architectural Diagrams ([`docs/diagrams/`](docs/diagrams/README.md))
+### Architectural & UML 2.5 Diagrams ([`docs/diagrams/`](docs/diagrams/README.md))
 
-- **C4 Model**: [01 System Context](docs/diagrams/01-c4-system-context.md) · [02 Containers](docs/diagrams/02-c4-containers.md) · [03 Frontend Components](docs/diagrams/03-c4-components-frontend.md) · [04 Backend Components](docs/diagrams/04-c4-components-backend.md)
-- **Structure, Data & Security**: [05 Deployment & Infrastructure](docs/diagrams/05-deployment-infrastructure.md) · [06 Domain Class Model](docs/diagrams/06-domain-class-model.md) · [07 Data & ER Storage](docs/diagrams/07-data-er-storage.md) · [11 Security & Trust Boundaries](docs/diagrams/11-security-trust-boundaries.md)
-- **Runtime Flows & Delivery**: [08 Gameplay, Sync & Ranking Sequences](docs/diagrams/08-sequence-gameplay-and-sync.md) · [09 Raro Wikidata Pipeline Sequences](docs/diagrams/09-sequence-raro-pipeline.md) · [10 State Machines](docs/diagrams/10-state-machines.md) · [12 CI/CD & Release Pipeline](docs/diagrams/12-cicd-release-pipeline.md)
+- **C4 & Infrastructure**: [01 System Context](docs/diagrams/01-c4-system-context.md) · [02 Containers](docs/diagrams/02-c4-containers.md) · [03 Frontend Components](docs/diagrams/03-c4-components-frontend.md) · [04 Backend Components](docs/diagrams/04-c4-components-backend.md) · [05 Deployment](docs/diagrams/05-deployment-infrastructure.md) · [11 Security](docs/diagrams/11-security-trust-boundaries.md) · [12 CI/CD](docs/diagrams/12-cicd-release-pipeline.md)
+- **UML Structural & Data**: [06 Class](docs/diagrams/06-domain-class-model.md) · [07 ER & Storage](docs/diagrams/07-data-er-storage.md) · [13 Package](docs/diagrams/13-uml-package-diagram.md) · [14 Object](docs/diagrams/14-uml-object-diagram.md) · [15 Composite Structure](docs/diagrams/15-uml-composite-structure.md)
+- **UML Behavioral**: [16 Use Case](docs/diagrams/16-uml-use-case-diagram.md) · [17 Activity](docs/diagrams/17-uml-activity-diagrams.md) · [10 State Machines](docs/diagrams/10-state-machines.md)
+- **UML Interaction (all 4)**: [08 Gameplay & Ranking Sequences](docs/diagrams/08-sequence-gameplay-and-sync.md) · [09 Raro Pipeline Sequences](docs/diagrams/09-sequence-raro-pipeline.md) · [18 Communication](docs/diagrams/18-uml-communication-diagram.md) · [19 Interaction Overview](docs/diagrams/19-uml-interaction-overview.md) · [20 Timing](docs/diagrams/20-uml-timing-diagram.md)
 
 ### Architectural Decision Records ([`docs/decisions/`](docs/decisions/README.md) · [`adr-template.md`](docs/decisions/adr-template.md))
 

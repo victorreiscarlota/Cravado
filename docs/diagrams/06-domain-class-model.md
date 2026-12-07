@@ -136,6 +136,75 @@ classDiagram
   GameImpl ..> AudioEngine : synthesizes feedback
 ```
 
+## Concrete Game Rules Hierarchy (All 10 Games)
+
+```mermaid
+classDiagram
+  direction TB
+
+  class Rules~T, A, C~ {
+    <<interface>>
+    +makeTarget(rng, difficulty, index, day?) T
+    +load?(target, day, context) Promise~C~
+    +score(target, answer, difficulty, context?) number
+    +parse(raw) A | null
+  }
+
+  class TomRules {
+    +target: freq (Hz)
+    +metric: cents (grace 10c)
+  }
+  class CorRules {
+    +target: HSL color
+    +metric: CIEDE2000 deltaE (grace 1)
+  }
+  class AnguloRules {
+    +target: deg (0..360)
+    +metric: angleDiff (grace 1 deg)
+  }
+  class QuantosRules {
+    +target: dots & count n
+    +metric: ln(answer/target) (grace 0.03)
+  }
+  class RitmoRules {
+    +target: bpm, grid, hits[]
+    +metric: mean ms error (grace 15ms)
+  }
+  class TempoRules {
+    +target: ms duration
+    +metric: pct error (grace 2 pct)
+  }
+  class CentroRules {
+    +target: arc cx, cy, r
+    +metric: pct of radius (grace 1.5u)
+  }
+  class MedidaRules {
+    +target: len, showDeg, answerDeg
+    +metric: log pct error
+  }
+  class ChegadaRules {
+    +target: visibleMs, hiddenMs, rev
+    +metric: pct of hiddenMs (grace 3 pct)
+  }
+  class RaroRules {
+    +target: CategoryId
+    +load(): Promise~RaroSet~
+    +suggest(set, text, limit) Suggestion[]
+    +findAnswer(set, text) RaroMatch | null
+  }
+
+  Rules <|.. TomRules
+  Rules <|.. CorRules
+  Rules <|.. AnguloRules
+  Rules <|.. QuantosRules
+  Rules <|.. RitmoRules
+  Rules <|.. TempoRules
+  Rules <|.. CentroRules
+  Rules <|.. MedidaRules
+  Rules <|.. ChegadaRules
+  Rules <|.. RaroRules
+```
+
 ## Key Dependency Rules
 
 1. **`lib/rules/*` has zero React, DOM, or server imports**, allowing identical execution in client game components and `/api/ranking/submit`.
