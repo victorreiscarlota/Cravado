@@ -15,8 +15,8 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
-import { MedalIcon } from "@/components/Medals";
-import type { Achievement, AchievementId } from "@/lib/achievements";
+import { BadgeChip, MedalIcon } from "@/components/Medals";
+import { MAX_SHOWCASE_BADGES, showcaseBadges, type Achievement, type AchievementId } from "@/lib/achievements";
 import { GAMES, type GameSlug } from "@/lib/games";
 import {
   AVATAR_STYLES,
@@ -104,7 +104,19 @@ export function ProfileEditor({
 
   const set = <K extends keyof ProfileInfo>(key: K, value: ProfileInfo[K]) => setInfo((i) => ({ ...i, [key]: value }));
   const earned = medals.filter((m) => m.earned);
-  const badge = earned.find((m) => m.id === info.badge) ?? null;
+  const selectedBadges = showcaseBadges(medals, info.badges);
+
+  function toggleBadge(id: AchievementId) {
+    setInfo((cur) => {
+      const has = cur.badges.includes(id);
+      const next = has
+        ? cur.badges.filter((b) => b !== id)
+        : cur.badges.length < MAX_SHOWCASE_BADGES
+          ? [...cur.badges, id]
+          : cur.badges;
+      return { ...cur, badges: next, badge: next[0] ?? null };
+    });
+  }
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -255,10 +267,11 @@ export function ProfileEditor({
             </button>
             <div className="editor-preview-name">
               <strong>{cleanName(name) || "Seu nome"}</strong>
-              {badge && (
-                <span className="badge-chip">
-                  <MedalIcon id={badge.id} size={14} />
-                  {badge.title}
+              {selectedBadges.length > 0 && (
+                <span className="editor-preview-badges">
+                  {selectedBadges.map((b) => (
+                    <BadgeChip key={b.id} badge={b} size={13} />
+                  ))}
                 </span>
               )}
             </div>
@@ -439,35 +452,36 @@ export function ProfileEditor({
                 </fieldset>
 
                 <fieldset className="editor-field">
-                  <legend className="editor-label">Conquista ao lado do nome</legend>
+                  <legend className="editor-label">
+                    Coleção de insígnias ({info.badges.length}/{MAX_SHOWCASE_BADGES})
+                  </legend>
                   {earned.length ? (
-                    <div className="chip-options">
-                      <label className="chip-option">
-                        <input
-                          type="radio"
-                          name={`${id}-badge`}
-                          checked={!badge}
-                          onChange={() => set("badge", null)}
-                          className="sr-only"
-                        />
-                        <span>Nenhuma</span>
-                      </label>
-                      {earned.map((m) => (
-                        <label key={m.id} className="chip-option">
-                          <input
-                            type="radio"
-                            name={`${id}-badge`}
-                            checked={badge?.id === m.id}
-                            onChange={() => set("badge", m.id as AchievementId)}
-                            className="sr-only"
-                          />
-                          <span>
-                            <MedalIcon id={m.id} size={16} />
-                            {m.title}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                    <>
+                      <p className="small muted editor-hint">
+                        Escolha até {MAX_SHOWCASE_BADGES} conquistas para exibir no perfil e no ranking (ou deixe vazio para mostrar suas mais raras automaticamente).
+                      </p>
+                      <div className="chip-options">
+                        {earned.map((m) => {
+                          const checked = info.badges.includes(m.id);
+                          const maxed = !checked && info.badges.length >= MAX_SHOWCASE_BADGES;
+                          return (
+                            <label key={m.id} className="chip-option" data-rarity={m.rarity}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={maxed}
+                                onChange={() => toggleBadge(m.id)}
+                                className="sr-only"
+                              />
+                              <span>
+                                <MedalIcon id={m.id} size={16} />
+                                {m.title}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </>
                   ) : (
                     <p className="small muted editor-hint">Termine um desafio para ganhar a primeira</p>
                   )}

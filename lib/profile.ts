@@ -5,7 +5,7 @@
 // field, so it lives in `unsafeMetadata.perfil`, next to the stats copy.
 // Plain data and pure functions, safe on server and client.
 
-import type { AchievementId } from "./achievements";
+import { isAchievementId, MAX_SHOWCASE_BADGES, type AchievementId } from "./achievements";
 import { GAMES, type GameSlug } from "./games";
 
 export const NAME_MAX = 40;
@@ -65,8 +65,10 @@ export interface ProfileInfo {
   tint: TintId;
   avatar: AvatarStyle;
   favorite: GameSlug | null;
-  /** The earned achievement shown next to the name. */
+  /** The primary earned achievement shown next to the name (kept in sync with `badges[0]`). */
   badge: AchievementId | null;
+  /** Up to MAX_SHOWCASE_BADGES earned achievements pinned to the player's badge collection. */
+  badges: AchievementId[];
 }
 
 export const DEFAULT_PROFILE: ProfileInfo = {
@@ -77,6 +79,7 @@ export const DEFAULT_PROFILE: ProfileInfo = {
   avatar: "iniciais",
   favorite: null,
   badge: null,
+  badges: [],
 };
 
 const oneOf = <T extends string>(list: readonly { id: T }[], v: unknown): v is T =>
@@ -98,6 +101,12 @@ export const cleanCity = (city: string) => city.replace(/\s+/g, " ").trim().slic
 /** Reads the profile from a Clerk user's metadata, tolerating anything malformed. */
 export function readProfile(metadata: Record<string, unknown> | undefined | null): ProfileInfo {
   const raw = (metadata?.perfil ?? {}) as Record<string, unknown>;
+  const legacyBadge = isAchievementId(raw.badge) ? raw.badge : null;
+  const rawBadges = Array.isArray(raw.badges)
+    ? [...new Set(raw.badges.filter(isAchievementId))].slice(0, MAX_SHOWCASE_BADGES)
+    : legacyBadge
+      ? [legacyBadge]
+      : [];
   return {
     bio: typeof raw.bio === "string" ? cleanBio(raw.bio) : DEFAULT_PROFILE.bio,
     city: typeof raw.city === "string" ? cleanCity(raw.city) : DEFAULT_PROFILE.city,
@@ -105,8 +114,8 @@ export function readProfile(metadata: Record<string, unknown> | undefined | null
     tint: oneOf(TINTS, raw.tint) ? raw.tint : DEFAULT_PROFILE.tint,
     avatar: oneOf(AVATAR_STYLES, raw.avatar) ? raw.avatar : DEFAULT_PROFILE.avatar,
     favorite: isGame(raw.favorite) ? raw.favorite : null,
-    // Checked against the achievement list where it is shown; an unknown id just shows nothing.
-    badge: typeof raw.badge === "string" ? (raw.badge as AchievementId) : null,
+    badge: rawBadges[0] ?? null,
+    badges: rawBadges,
   };
 }
 

@@ -1,0 +1,38 @@
+{
+  "connector": "local",
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Edge versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 iOS versions",
+    "last 2 ChromeAndroid versions"
+  ],
+  "hints": {
+    "compat-api/css": [
+      "warning",
+      {
+        "ignore": [
+          "-webkit-font-smoothing",
+          "-webkit-tap-highlight-color",
+          "-webkit-touch-callout",
+          "::-webkit-details-marker",
+          "::-webkit-slider-thumb",
+          "::-moz-range-thumb",
+          "view-transition-name",
+          "::view-transition",
+          "::view-transition-group",
+          "::view-transition-old",
+          "::view-transition-new",
+          "interpolate-size",
+          "::details-content",
+          "text-wrap",
+          "overscroll-behavior",
+          "color-mix",
+          "linear",
+          "container-type"
+        ]
+      }
+    ]
+  }
+}
