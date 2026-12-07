@@ -57,4 +57,10 @@ test.describe("ranking API", () => {
   test("does not answer other methods", async ({ request }) => {
     expect((await request.get("/api/ranking/submit")).status()).toBe(405);
   });
+
+  test("player search answers short queries cleanly", async ({ request }) => {
+    const res = await request.get("/api/players/search?q=a");
+    expect(res.status()).toBe(200);
+    expect(await res.json()).toEqual({ players: [] });
+  });
 });

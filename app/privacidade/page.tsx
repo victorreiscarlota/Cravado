@@ -41,9 +41,10 @@ export default function Privacidade() {
           Com conta, o resultado de cada desafio diário que você termina vai para o nosso banco de dados, guardado
           pela Upstash, para montar o ranking: o total do dia em cada jogo e as médias de todos os dias. As respostas
           de cada rodada são enviadas só para o servidor conferir a pontuação, e não ficam guardadas. No ranking você
-          aparece com um nome neutro, como &quot;Jogador 4821&quot;, sem foto. O nome e a foto do seu perfil só aparecem se
-          você escolher &quot;Mostrar meu nome&quot; no perfil ou na página do ranking, e dá para voltar a ficar anônimo
-          quando quiser: a troca vale na hora. Nunca mostramos seu e-mail.
+          aparece com um nome neutro, como &quot;Jogador 4821&quot;, sem foto. O nome, a foto, as conquistas e as
+          estatísticas do seu perfil só ficam visíveis para outros jogadores (no ranking, na busca de jogadores e no link
+          do seu perfil) se você escolher &quot;Mostrar meu nome&quot; no perfil ou na página do ranking, e dá para voltar
+          a ficar anônimo quando quiser: a troca vale na hora. Nunca mostramos seu e-mail.
         </p>
 
         <h2>Quantas pessoas jogaram hoje</h2>

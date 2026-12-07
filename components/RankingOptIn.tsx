@@ -53,11 +53,11 @@ export function RankingOptIn({ initial, alias: knownAlias }: { initial?: boolean
   return (
     <div className="optin" data-on={on || undefined}>
       <div className="optin-text">
-        <p className="optin-title">{on ? "Você aparece com seu nome" : `Você aparece como ${alias ?? "jogador anônimo"}`}</p>
+        <p className="optin-title">{on ? "Perfil público ativado" : `Você aparece como ${alias ?? "jogador anônimo"}`}</p>
         <p className="small muted">
           {on
-            ? "Com o nome e a foto do seu perfil. Dá para voltar a ficar anônimo quando quiser."
-            : "Seus desafios diários já estão no ranking. Mostre o nome e a foto do seu perfil, se quiser."}
+            ? "Seu nome, foto, conquistas e estatísticas aparecem no ranking e no link do seu perfil. Dá para voltar a ficar anônimo quando quiser."
+            : "Seus desafios diários já estão no ranking. Mostre seu nome, foto e perfil público com suas conquistas, se quiser."}
         </p>
       </div>
       <button type="button" className={on ? "btn btn-ghost" : "btn"} onClick={toggle} disabled={busy}>
