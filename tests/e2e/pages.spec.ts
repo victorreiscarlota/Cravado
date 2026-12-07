@@ -29,4 +29,16 @@ test.describe("every page", () => {
     }
     expect(await (await request.get("/sitemap.xml")).text()).toContain("/ranking");
   });
+
+  test("narrow phones at 300% text have no horizontal overflow on home and profile", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const route of ["/", "/perfil"]) {
+      await page.goto(route);
+      await settle(page);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "300%";
+      });
+      expect(await overflow(page), `${route} wider than 320px at 300% text`).toBeLessThanOrEqual(0);
+    }
+  });
 });
