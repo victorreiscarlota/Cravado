@@ -6,10 +6,13 @@ import { auth, createClerkClient } from "@clerk/nextjs/server";
 import { SignInPrompt } from "@/components/Account";
 import { Avatar } from "@/components/Avatar";
 import { GameGlyph } from "@/components/GameGlyph";
+import { BadgeChip } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
 import { PageTransition } from "@/components/PageTransition";
 import { RankingOptIn } from "@/components/RankingOptIn";
+import { achievements, showcaseBadges, type Achievement } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
+import { profileView, readCloud } from "@/lib/cloud";
 import { DIFFICULTIES, type Difficulty } from "@/lib/config";
 import { dateKey, formatLongDate } from "@/lib/daily";
 import { fmt1 } from "@/lib/format";
@@ -71,13 +74,14 @@ interface Player {
   name: string;
   image: string | null;
   glyph: GameSlug | null;
+  badges: Pick<Achievement, "id" | "title" | "rarity">[];
 }
 
 /**
- * Names and pictures for the players who chose to show them, from their profiles. Kept for a
- * few minutes, so a busy board doesn't ask Clerk on every visit.
+ * Names, pictures and prestige badges for the players who chose to show them, from their
+ * profiles. Kept for a few minutes, so a busy board doesn't ask Clerk on every visit.
  */
-async function lookupPlayers(ids: string[]): Promise<Record<string, Player>> {
+async function lookupPlayers(ids: string[], today: string): Promise<Record<string, Player>> {
   "use cache";
   cacheLife("minutes");
   const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
@@ -85,8 +89,11 @@ async function lookupPlayers(ids: string[]): Promise<Record<string, Player>> {
   return Object.fromEntries(
     data.map((u) => {
       const profile = readProfile(u.unsafeMetadata);
+      const cloud = readCloud(u.unsafeMetadata);
+      const medals = cloud ? achievements(cloud, profileView(cloud, today)) : [];
+      const badges = showcaseBadges(medals, profile.badges, 3).map(({ id, title, rarity }) => ({ id, title, rarity }));
       const name = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.username || "Jogador";
-      return [u.id, { name, image: u.hasImage ? u.imageUrl : null, glyph: profile.avatar === "jogo" ? profile.favorite : null }];
+      return [u.id, { name, image: u.hasImage ? u.imageUrl : null, glyph: profile.avatar === "jogo" ? profile.favorite : null, badges }];
     }),
   );
 }
@@ -115,7 +122,7 @@ async function RankingBoard({ searchParams }: { searchParams: PageProps<"/rankin
   // Only the players who chose to show their name are looked up; the rest show as anonName
   const named = [...rows, ...(me ? [me] : [])].filter((r) => r.named).map((r) => r.userId);
   const ids = [...new Set(named)];
-  const players = ids.length ? await lookupPlayers(ids.sort()) : {};
+  const players = ids.length ? await lookupPlayers(ids.sort(), today) : {};
   const meShown = me && rows.some((r) => r.userId === me.userId);
 
   const caption =
@@ -173,8 +180,17 @@ function Row({ entry, player, isMe }: { entry: Entry; player?: Player; isMe: boo
       <span className="board-rank num">{entry.rank}</span>
       <Avatar src={player?.image} name={name} glyph={player?.glyph} className="board-avatar" />
       <span className="board-name">
-        {name}
-        {isMe && <span className="small muted"> · você</span>}
+        <span className="board-name-text">
+          {name}
+          {isMe && <span className="small muted"> · você</span>}
+        </span>
+        {player && player.badges.length > 0 && (
+          <span className="board-badges" aria-label="Insígnias">
+            {player.badges.map((b) => (
+              <BadgeChip key={b.id} badge={b} size={13} compact />
+            ))}
+          </span>
+        )}
       </span>
       <span className="board-score num">{fmt1(entry.score / 10)}</span>
     </li>

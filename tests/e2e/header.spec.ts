@@ -1,4 +1,4 @@
-import { expect, GAMES, settle, test } from "./fixtures";
+import { expect, GAMES, overflow, settle, test } from "./fixtures";
 
 test.describe("header", () => {
   test("the games are reachable: as a row of names on wide screens, a menu otherwise", async ({ page }) => {
@@ -65,5 +65,52 @@ test.describe("header", () => {
     await page.goto("/sobre");
     expect(await page.locator(".preloader").evaluate((el) => getComputedStyle(el).display)).toBe("none");
     await ctx.close();
+  });
+
+  test("unlocking rare achievements shows header notification icon, toast, and badge collection on /perfil", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    await settle(page);
+
+    // Simulate finishing a perfect 50/50 hard daily run after baseline is established
+    await page.evaluate(() => {
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+      localStorage.setItem("cravado:ach:seen", JSON.stringify([]));
+      localStorage.setItem(
+        "cravado:v2",
+        JSON.stringify({
+          daily: { tom: { dificil: { [today]: { rounds: [10, 10, 10, 10, 10], done: true } } } },
+          practice: {},
+          prefs: { difficulty: "dificil", lastGame: "tom" },
+        }),
+      );
+      window.dispatchEvent(new StorageEvent("storage", { key: "cravado:v2" }));
+    });
+
+    const bell = page.locator(".ach-bell");
+    await expect(bell).toBeVisible();
+    await expect(bell).toHaveAttribute("data-rarity", "lendario");
+    await expect(page.locator(".ach-toast")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+    // Header stays on one line even with the notification icon on a 320px phone
+    const header = (await page.locator(".header-row").boundingBox())!;
+    expect(header.height).toBeLessThanOrEqual(80);
+
+    await bell.click();
+    const popover = page.locator(".ach-popover");
+    await expect(popover).toBeVisible();
+    const box = (await popover.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320.5);
+
+    // Visiting /perfil clears the bell and shows the badge collection & 24 medals cleanly
+    await popover.getByRole("link", { name: /Ver coleção no perfil/i }).click();
+    await expect(page).toHaveURL(/\/perfil$/);
+    await expect(page.locator(".badge-rack .badge-card").first()).toBeVisible();
+    await expect(page.locator(".profile-badges .badge-chip").first()).toBeVisible();
+    await expect(page.locator(".medals .medal")).toHaveCount(24);
+    await expect(bell).toHaveCount(0);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
 });

@@ -2,16 +2,17 @@
 
 import { useUser } from "@clerk/nextjs";
 import { CalendarDays, MapPin, Pencil } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { SignInPrompt } from "@/components/Account";
+import { clearUnseenAchievements } from "@/components/AchievementNotifier";
 import { RankingOptIn } from "@/components/RankingOptIn";
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
-import { MedalIcon, Medals } from "@/components/Medals";
+import { BadgeChip, BadgeCollection, Medals } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
 import { ProfileEditor, type ClerkUser } from "@/components/ProfileEditor";
-import { achievements, type Achievement } from "@/lib/achievements";
+import { achievements, prestigeBadges, showcaseBadges, type Achievement } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
 import { useToday } from "@/lib/clock";
 import { mergeStats, profileView, readCloud, type CloudStats, type ComboKey, type ProfileView } from "@/lib/cloud";
@@ -46,12 +47,16 @@ function useData(cloud: CloudStats | null): Data | null {
 
 /** The stats page. Signed in, it combines this device with the account; signed out, it shows this device. */
 export function Profile() {
+  useEffect(() => {
+    clearUnseenAchievements();
+  }, []);
   return AUTH_ENABLED ? <AccountProfile /> : <LocalProfile />;
 }
 
 function LocalProfile() {
   const data = useData(null);
-  return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero />} />;
+  const badges = data ? showcaseBadges(data.medals, []) : [];
+  return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero badges={badges} />} />;
 }
 
 function AccountProfile() {
@@ -60,12 +65,13 @@ function AccountProfile() {
   const data = useData(user ? readCloud(user.unsafeMetadata) : null);
 
   if (!user) {
-    return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero />} signIn={isLoaded} />;
+    const badges = data ? showcaseBadges(data.medals, []) : [];
+    return <ProfileLayout data={data} info={DEFAULT_PROFILE} hero={<DeviceHero badges={badges} />} signIn={isLoaded} />;
   }
 
   const info = readProfile(user.unsafeMetadata);
   const name = displayName(user);
-  const badge = data?.medals.find((m) => m.id === info.badge && m.earned) ?? null;
+  const badges = data ? showcaseBadges(data.medals, info.badges) : [];
   return (
     <>
       <ProfileLayout
@@ -84,7 +90,7 @@ function AccountProfile() {
               />
             }
             name={name}
-            badge={badge}
+            badges={badges}
             meta={<ProfileMeta info={info} since={user.createdAt} />}
             action={
               <button type="button" className="icon-button profile-edit" onClick={() => setEditing(true)}>
@@ -100,8 +106,8 @@ function AccountProfile() {
   );
 }
 
-function DeviceHero() {
-  return <ProfileHero info={DEFAULT_PROFILE} name="Suas estatísticas" meta="Resultados salvos neste aparelho" />;
+function DeviceHero({ badges }: { badges: Achievement[] }) {
+  return <ProfileHero info={DEFAULT_PROFILE} name="Suas estatísticas" badges={badges} meta="Resultados salvos neste aparelho" />;
 }
 
 /** City, favourite game and how long they have had the account, on one quiet line. */
@@ -131,12 +137,12 @@ function ProfileMeta({ info, since }: { info: ProfileInfo; since?: Date | null }
   );
 }
 
-/** Cover, photo, name with the featured medal, bio and the meta line. */
+/** Cover, photo, name with the badge collection, bio and the meta line. */
 function ProfileHero({
   info,
   avatar,
   name,
-  badge,
+  badges = [],
   meta,
   action,
 }: {
@@ -144,7 +150,7 @@ function ProfileHero({
   /** Left out on the signed-out page, where there is no one to picture yet. */
   avatar?: ReactNode;
   name: string;
-  badge?: Achievement | null;
+  badges?: Achievement[];
   meta: ReactNode;
   action?: ReactNode;
 }) {
@@ -162,11 +168,12 @@ function ProfileHero({
       <div className="profile-text">
         <div className="profile-name-row">
           <h1 className="display">{name}</h1>
-          {badge && (
-            <span className="badge-chip">
-              <MedalIcon id={badge.id} size={16} />
-              {badge.title}
-            </span>
+          {badges.length > 0 && (
+            <div className="profile-badges" aria-label="Insígnias em destaque">
+              {badges.map((b) => (
+                <BadgeChip key={b.id} badge={b} size={15} />
+              ))}
+            </div>
           )}
         </div>
         {info.bio && <p className="profile-bio">{info.bio}</p>}
@@ -221,14 +228,22 @@ function ProfileLayout({
 
 function MedalSection({ medals }: { medals: Achievement[] }) {
   const earned = medals.filter((m) => m.earned).length;
+  const rareCollection = prestigeBadges(medals);
   return (
-    <section className="profile-section">
-      <h2>Conquistas</h2>
-      <p className="small muted">
-        <span className="num">{earned}</span> de <span className="num">{medals.length}</span>
-      </p>
-      <Medals medals={medals} />
-    </section>
+    <>
+      <section className="profile-section">
+        <h2>Coleção de insígnias</h2>
+        <p className="small muted">Medalhas raras, épicas e lendárias desbloqueadas por grandes marcas</p>
+        <BadgeCollection badges={rareCollection} />
+      </section>
+      <section className="profile-section">
+        <h2>Conquistas</h2>
+        <p className="small muted">
+          <span className="num">{earned}</span> de <span className="num">{medals.length}</span>
+        </p>
+        <Medals medals={medals} />
+      </section>
+    </>
   );
 }
 

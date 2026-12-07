@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import { ptBR } from "@clerk/localizations";
 import { CloudSync } from "@/components/Account";
+import { AchievementWatcher } from "@/components/AchievementNotifier";
 import { Footer, Header } from "@/components/Header";
 import { Preloader } from "@/components/Preloader";
 import { RankingSync } from "@/components/RankingSync";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <Footer />
       <CloudSync />
       <RankingSync />
+      <AchievementWatcher />
     </>
   );
 

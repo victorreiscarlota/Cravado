@@ -1,4 +1,5 @@
 import { AccountButton } from "@/components/Account";
+import { AchievementBell } from "@/components/AchievementNotifier";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { NavLink } from "@/components/NavLink";
 import { SiteNav } from "@/components/SiteNav";
@@ -22,6 +23,7 @@ export function Header() {
           <Wordmark />
         </NavLink>
         <SiteNav />
+        <AchievementBell />
         <SoundToggle />
         <ThemePicker />
         <AccountButton />
