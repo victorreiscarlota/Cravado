@@ -1487,6 +1487,7 @@ kbd {
 
 .today {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding: 24px;
   background: var(--card);
@@ -1501,7 +1502,7 @@ kbd {
 
 .today-number.num {
   font-family: var(--font-sans), sans-serif;
-  font-size: 3rem;
+  font-size: min(3rem, 22vw);
   line-height: 1;
 }
 
@@ -1512,8 +1513,9 @@ kbd {
 
 .today-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
 }
 
 .today-players {
@@ -1538,12 +1540,13 @@ kbd {
 
 .today-stats dd {
   margin: 4px 0 0;
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 14vw);
   line-height: 1.75rem;
 }
 
 .board {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -3016,7 +3019,7 @@ kbd {
 
 @media (max-width: 47.5em) {
   .game-card.is-featured {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .is-featured .card-preview {
@@ -3031,7 +3034,7 @@ kbd {
   }
 
   .how {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 }
@@ -3067,7 +3070,7 @@ kbd {
   /* Phones: every game gets a whole card, its picture across the top, the way the featured
      one does; a stack of pictures is easier to scan and tap than a list of small rows */
   .card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -3085,7 +3088,8 @@ kbd {
   }
 
   .card-name {
-    font-size: 1.75rem;
+    font-size: min(1.75rem, 14vw);
+    overflow-wrap: break-word;
   }
 
   .card-short {
@@ -3098,7 +3102,8 @@ kbd {
   }
 
   .is-featured .card-name {
-    font-size: 2rem;
+    font-size: min(2rem, 14vw);
+    overflow-wrap: break-word;
   }
 
   .is-featured .card-short {
@@ -3998,11 +4003,13 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
   margin: -8px -12px -12px;
   padding: 12px;
   border-radius: var(--r-control);
   color: var(--ink-2);
-  font-size: 0.9375rem;
+  /* Capped by the screen so "Estatísticas" and its arrow stay inside the card at 300% text */
+  font-size: min(0.9375rem, 10vw);
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -4029,6 +4036,7 @@ kbd {
 
 .profile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   animation: phase-in 400ms var(--ease) both;
 }
@@ -4036,6 +4044,7 @@ kbd {
 /* Header: the cover, the photo overlapping its lower edge, then name, bio and meta */
 .profile-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .profile-banner {
@@ -4091,7 +4100,7 @@ kbd {
 
 .profile-text h1 {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-size: clamp(min(2rem, 12vw), 6vw, 2.75rem);
   overflow-wrap: anywhere;
 }
 
@@ -5192,11 +5201,14 @@ html:has(.editor[open]) {
   display: grid;
   gap: 2px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .medal-title {
+  font-size: min(1rem, 11vw);
   font-weight: 500;
   line-height: 1.25rem;
+  overflow-wrap: anywhere;
 }
 
 .medal:not(.is-earned) .medal-title {
@@ -5207,6 +5219,7 @@ html:has(.editor[open]) {
   color: var(--muted);
   font-size: 0.8125rem;
   line-height: 1.125rem;
+  overflow-wrap: break-word;
 }
 
 .medal-progress {
@@ -5500,8 +5513,9 @@ html:has(.editor[open]) {
     height: min(88svh, 760px);
   }
 
+  /* Two columns on phones at normal text; drops to one as the text grows */
   .medals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
   }
 
   .medal {
@@ -6478,6 +6492,7 @@ html.theme-switching::view-transition-new(root) {
   z-index: 100;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: var(--paper);
   animation: pl-out 450ms var(--ease) 1450ms forwards;
 }
@@ -6496,7 +6511,7 @@ html.theme-switching::view-transition-new(root) {
 .pl-mark {
   display: grid;
   gap: 0.18em;
-  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  font-size: clamp(min(2.5rem, 15vw), 12vw, 4.5rem);
   animation: pl-lift 450ms var(--ease) 1450ms forwards;
 }
 
