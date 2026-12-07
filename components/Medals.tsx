@@ -1,62 +1,146 @@
 import {
+  Activity,
+  Anchor,
   Award,
+  BadgeCheck,
+  Bolt,
+  Calendar,
   CalendarCheck,
+  CalendarDays,
+  CalendarHeart,
   CalendarRange,
+  CheckCircle2,
+  Clock,
   Compass,
   Crosshair,
   Crown,
+  Diamond,
+  Dumbbell,
+  Eye,
+  Feather,
   Flame,
+  Focus,
   Footprints,
+  Gauge,
   Gem,
+  Globe,
+  Grid2x2,
+  Hammer,
+  Heart,
+  Hexagon,
   Infinity as InfinityIcon,
+  Layers,
+  Map as MapIcon,
   Medal,
+  Milestone,
   Mountain,
+  Orbit,
+  Radar,
+  Rocket,
   Scale,
   Shapes,
   Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkle,
   Sparkles,
   Sprout,
   Star,
   Sun,
   Sunrise,
+  Sunset,
   Swords,
   Target,
+  Timer,
+  TrendingUp,
   Trophy,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 import type { CSSProperties } from "react";
-import { RARITY_META, type Achievement, type AchievementId, type AchievementRarity } from "@/lib/achievements";
+import { GameGlyph } from "@/components/GameGlyph";
+import {
+  achievementGame,
+  RARITY_META,
+  type Achievement,
+  type AchievementId,
+  type AchievementRarity,
+  type GlobalAchievementId,
+} from "@/lib/achievements";
 
-const ICONS: Record<AchievementId, LucideIcon> = {
+const GLOBAL_ICONS: Record<GlobalAchievementId, LucideIcon> = {
+  // Volume
   primeiro: Footprints,
+  cinco: Sparkle,
   dez: Sprout,
+  "vinte-cinco": TrendingUp,
   cinquenta: Award,
   cem: Trophy,
   duzentos: InfinityIcon,
+  quinhentos: Rocket,
+  mil: Orbit,
+  "especialista-25": Focus,
+  "devoto-100": Heart,
+  // Streaks
+  seq2: Clock,
   seq3: Flame,
+  seq5: Calendar,
   seq7: CalendarCheck,
+  seq14: CalendarDays,
   seq30: CalendarRange,
+  seq60: Timer,
   seq100: Crown,
+  seq180: CalendarHeart,
+  seq365: Globe,
+  // Variety & exploration
+  curioso: Eye,
   ecletico: Shapes,
   "dez-de-dez": Compass,
+  "facil-todos": MapIcon,
+  "dupla-face": Layers,
+  "todos-modos": Grid2x2,
+  "polivalente-5": Hexagon,
+  "polivalente-10": Milestone,
+  "veterano-todos": Diamond,
+  "primeiro-dificil": Dumbbell,
+  // Hard mode
+  "dificil-3": Hammer,
   "sem-rodinhas": Mountain,
   "casca-grossa": Shield,
-  "dia-cheio": Sun,
-  maratona: Sunrise,
+  "dificil-10": ShieldAlert,
+  "dificil-50": ShieldCheck,
+  "dificil-150": Anchor,
+  "dificil-40": Gauge,
+  "dificil-44": Activity,
+  "precisao-bruta": Zap,
+  // Precision & scores
+  "boa-marca": CheckCircle2,
   afiado: Crosshair,
   cirurgico: Gem,
-  "precisao-bruta": Zap,
+  "quase-la": Radar,
   "quase-perfeito": Sparkles,
   perfeicao: Star,
+  "perfeicao-dificil": Bolt,
   cravou: Target,
-  constante: Scale,
+  "multi-40": Feather,
+  "todos-40": BadgeCheck,
+  "todos-45": Medal,
   "mestre-dificil": Swords,
-  lenda: Medal,
+  // Consistency & daily grind
+  "tarde-cheia": Sunset,
+  "oito-no-dia": Sun,
+  "dia-cheio": Sun,
+  maratona: Sunrise,
+  constante: Scale,
+  "regular-dificil": ShieldCheck,
+  lenda: Crown,
+  "deus-do-dificil": Trophy,
 };
 
 export function MedalIcon({ id, size = 20 }: { id: AchievementId; size?: number }) {
-  const Icon = ICONS[id];
+  const game = achievementGame(id);
+  if (game) return <GameGlyph slug={game} size={size} />;
+  const Icon = GLOBAL_ICONS[id as GlobalAchievementId] ?? Medal;
   return <Icon size={size} strokeWidth={1.5} aria-hidden />;
 }
 
@@ -120,7 +204,7 @@ export function BadgeCollection({
               key={b.id}
               className="badge-card"
               data-rarity={b.rarity}
-              style={{ "--i": i } as CSSProperties}
+              style={{ "--i": Math.min(i, 12) } as CSSProperties}
               title={b.goalText}
             >
               <span className="badge-card-emblem">
@@ -149,7 +233,7 @@ export function Medals({ medals }: { medals: Achievement[] }) {
           key={m.id}
           className={`medal ${m.earned ? "is-earned" : ""}`}
           data-rarity={m.rarity}
-          style={{ "--i": i } as CSSProperties}
+          style={{ "--i": Math.min(i, 12) } as CSSProperties}
         >
           <span className="medal-icon">
             <MedalIcon id={m.id} />
