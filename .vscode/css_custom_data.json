@@ -1,0 +1,39 @@
+{
+  "version": 1.1,
+  "properties": [
+    {
+      "name": "interpolate-size",
+      "description": "Allows animations and transitions between length values and intrinsic sizing keywords such as auto.",
+      "values": [
+        { "name": "numeric-only" },
+        { "name": "allow-keywords" }
+      ]
+    },
+    {
+      "name": "view-transition-name",
+      "description": "Names an element for the CSS View Transitions API."
+    }
+  ],
+  "pseudoElements": [
+    {
+      "name": "::details-content",
+      "description": "Represents the expandable content of a <details> element."
+    },
+    {
+      "name": "::view-transition",
+      "description": "Root pseudo-element of the View Transitions overlay."
+    },
+    {
+      "name": "::view-transition-group",
+      "description": "Container for a single view transition snapshot pair."
+    },
+    {
+      "name": "::view-transition-old",
+      "description": "Static snapshot of the outgoing view."
+    },
+    {
+      "name": "::view-transition-new",
+      "description": "Live representation of the incoming view."
+    }
+  ]
+}

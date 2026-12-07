@@ -2047,9 +2047,9 @@ kbd {
   border-radius: var(--r-inner);
   background: var(--paper);
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: grab;
   transition:
     border-color var(--t-fast) var(--ease),
@@ -2179,6 +2179,7 @@ kbd {
 
 .color-slider input::-webkit-slider-thumb {
   -webkit-appearance: none;
+  appearance: none;
   width: 32px;
   height: 32px;
   border: 4px solid #fff;
@@ -2336,6 +2337,7 @@ kbd {
 
 .plain-range::-webkit-slider-thumb {
   -webkit-appearance: none;
+  appearance: none;
   width: 24px;
   height: 24px;
   border: 4px solid var(--card);
@@ -3622,10 +3624,10 @@ kbd {
   border: 2px solid var(--great);
   border-radius: 50%;
   pointer-events: none;
-  animation: ring-out 900ms var(--ease) 200ms both;
+  animation: ace-ring-out 900ms var(--ease) 200ms both;
 }
 
-@keyframes ring-out {
+@keyframes ace-ring-out {
   from { transform: scale(0.5); opacity: 0.9; }
   to { transform: scale(2); opacity: 0; }
 }
@@ -3760,6 +3762,7 @@ kbd {
   touch-action: none;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
+  user-select: none;
 }
 
 .hold-button.is-holding {
@@ -5962,9 +5965,9 @@ html.theme-switching::view-transition-new(root) {
   aspect-ratio: 1;
   margin: 0 auto;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .plane-small {
