@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ACHIEVEMENT_IDS,
+  achievementGame,
   achievements,
   MAX_SHOWCASE_BADGES,
   prestigeBadges,
@@ -25,13 +26,20 @@ function makeStats(overrides: Partial<CloudStats> = {}): CloudStats {
 }
 
 describe("achievements & rarities", () => {
-  it("defines 24 achievements spanning all four rarity tiers", () => {
+  it("defines exactly 100 unique achievements spanning all four rarity tiers and all 10 games", () => {
     const stats = makeStats();
     const list = achievements(stats, profileView(stats, TODAY));
-    expect(list).toHaveLength(24);
-    expect(ACHIEVEMENT_IDS).toHaveLength(24);
+    expect(list).toHaveLength(100);
+    expect(ACHIEVEMENT_IDS).toHaveLength(100);
+    expect(new Set(ACHIEVEMENT_IDS).size).toBe(100);
     const byRarity = new Set(list.map((a) => a.rarity));
     expect([...byRarity].sort()).toEqual(["comum", "epico", "lendario", "raro"]);
+    expect(list.filter((a) => Boolean(a.game))).toHaveLength(40);
+    for (const g of GAMES) {
+      expect(list.filter((a) => a.game === g.slug)).toHaveLength(4);
+      expect(achievementGame(`${g.slug}-d48`)).toBe(g.slug);
+    }
+    expect(achievementGame("perfeicao")).toBeNull();
     expect(list.every((a) => !a.earned)).toBe(true);
   });
 
@@ -60,6 +68,7 @@ describe("achievements & rarities", () => {
       "maratona",
       "precisao-bruta",
       "constante",
+      "regular-dificil",
       "duzentos",
       "seq100",
       "mestre-dificil",
@@ -67,6 +76,12 @@ describe("achievements & rarities", () => {
       "perfeicao",
       "lenda",
       "cravou",
+      "todos-modos",
+      "polivalente-10",
+      "veterano-todos",
+      "tom-5",
+      "tom-44",
+      "tom-d45",
     ] satisfies AchievementId[]) {
       expect(earnedIds.has(id), `expected ${id} to be earned`).toBe(true);
     }
@@ -102,14 +117,16 @@ describe("achievements & rarities", () => {
     });
     const list = achievements(stats, profileView(stats, TODAY));
     const rare = prestigeBadges(list);
-    // Must exclude "comum" (primeiro, afiado) and include rare/epic/legendary (quase-perfeito, precisao-bruta, cirurgico, cravou)
+    // Must exclude "comum" (primeiro, afiado) and include rare/epic/legendary
     expect(rare.every((b) => b.rarity !== "comum")).toBe(true);
-    expect(rare[0].id).toBe("quase-perfeito");
+    expect(rare[0].rarity).toBe("lendario");
+    expect(rare.some((b) => b.id === "quase-perfeito")).toBe(true);
+    expect(rare.some((b) => b.id === "tom-d48")).toBe(true);
 
     // Auto showcase picks top rare/epic/legendary badges up to MAX_SHOWCASE_BADGES
     const auto = showcaseBadges(list, []);
     expect(auto.length).toBeLessThanOrEqual(MAX_SHOWCASE_BADGES);
-    expect(auto[0].id).toBe("quase-perfeito");
+    expect(auto[0].rarity).toBe("lendario");
 
     // Explicit pinned list respects order, skips unearned/dupes, caps at MAX_SHOWCASE_BADGES
     const pinned = showcaseBadges(list, ["cravou", "perfeicao", "primeiro", "cravou", "cirurgico", "precisao-bruta", "quase-perfeito"]);

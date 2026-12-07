@@ -7475,14 +7475,65 @@ html.theme-switching::view-transition-new(root) {
 }
 
 .badge-chip[data-rarity] {
+  position: relative;
+  overflow: hidden;
   max-width: 100%;
   white-space: normal;
   background: color-mix(in srgb, var(--rc) 14%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 32%, transparent);
+  transition:
+    transform 220ms var(--spring),
+    box-shadow 220ms var(--ease),
+    background 220ms var(--ease);
+}
+
+.badge-chip[data-rarity]::after,
+.badge-card::after,
+.medal.is-earned::after {
+  content: "";
+  position: absolute;
+  inset: -20% -35%;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    color-mix(in srgb, white 48%, transparent) 50%,
+    transparent 66%
+  );
+  transform: translateX(-125%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 520ms var(--ease), opacity 200ms var(--ease);
+}
+
+.badge-chip[data-rarity]:hover,
+.badge-chip[data-rarity]:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rc) 56%, transparent),
+    0 6px 16px -4px color-mix(in srgb, var(--rc) 42%, transparent);
+}
+
+.badge-chip[data-rarity]:hover::after,
+.badge-chip[data-rarity]:focus-visible::after,
+.badge-card:hover::after,
+.medal.is-earned:hover::after {
+  opacity: 0.7;
+  transform: translateX(125%);
+}
+
+.badge-chip[data-rarity="lendario"]:hover::after,
+.badge-card[data-rarity="lendario"]:hover::after,
+.medal.is-earned[data-rarity="lendario"]:hover::after {
+  opacity: 0.95;
 }
 
 .badge-chip[data-rarity] svg {
   color: var(--rc-text);
+  transition: transform 240ms var(--spring);
+}
+
+.badge-chip[data-rarity]:hover svg {
+  transform: scale(1.16) rotate(-10deg);
 }
 
 .badge-chip[data-rarity="lendario"] {
@@ -7494,11 +7545,42 @@ html.theme-switching::view-transition-new(root) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 48%, transparent);
 }
 
+.badge-chip[data-rarity="lendario"]:hover {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 72%, transparent),
+    0 8px 20px -4px color-mix(in srgb, var(--rc) 56%, transparent);
+}
+
+.badge-chip[data-rarity="lendario"]:hover svg,
+.badge-card[data-rarity="lendario"]:hover .badge-card-emblem svg,
+.medal.is-earned[data-rarity="lendario"]:hover .medal-icon svg {
+  animation: badge-wiggle 480ms var(--ease);
+}
+
+@keyframes badge-wiggle {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.22) rotate(-14deg);
+  }
+  65% {
+    transform: scale(1.18) rotate(10deg);
+  }
+  100% {
+    transform: scale(1.14) rotate(-6deg);
+  }
+}
+
 .badge-chip.is-compact {
   min-height: 22px;
   padding: 0 6px;
   border-radius: 999px;
   animation: none;
+}
+
+.badge-chip.is-compact:hover {
+  transform: translateY(-1px) scale(1.12);
 }
 
 .board-name {
@@ -7552,6 +7634,8 @@ html.theme-switching::view-transition-new(root) {
 }
 
 .badge-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -7561,7 +7645,19 @@ html.theme-switching::view-transition-new(root) {
   background: color-mix(in srgb, var(--rc) 8%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 30%, transparent);
   animation: phase-in 400ms var(--ease) backwards;
-  animation-delay: calc(var(--i) * 35ms);
+  animation-delay: calc(var(--i) * 30ms);
+  transition:
+    transform 240ms var(--spring),
+    box-shadow 240ms var(--ease),
+    background 240ms var(--ease);
+}
+
+.badge-card:hover {
+  transform: translateY(-3px) scale(1.015);
+  background: color-mix(in srgb, var(--rc) 13%, var(--card));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rc) 54%, transparent),
+    0 10px 24px -8px color-mix(in srgb, var(--rc) 38%, transparent);
 }
 
 .badge-card[data-rarity="lendario"] {
@@ -7571,6 +7667,12 @@ html.theme-switching::view-transition-new(root) {
     color-mix(in srgb, var(--rc) 6%, var(--card))
   );
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 45%, transparent);
+}
+
+.badge-card[data-rarity="lendario"]:hover {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, transparent),
+    0 12px 28px -8px color-mix(in srgb, var(--rc) 52%, transparent);
 }
 
 .badge-card-emblem {
@@ -7583,6 +7685,18 @@ html.theme-switching::view-transition-new(root) {
   background: color-mix(in srgb, var(--rc) 18%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 36%, transparent);
   color: var(--rc-text);
+  transition:
+    transform 260ms var(--spring),
+    box-shadow 240ms var(--ease),
+    background 240ms var(--ease);
+}
+
+.badge-card:hover .badge-card-emblem {
+  transform: scale(1.12) rotate(-8deg);
+  background: color-mix(in srgb, var(--rc) 24%, var(--card));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 62%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--rc) 16%, transparent);
 }
 
 .badge-card-info {
@@ -7606,7 +7720,33 @@ html.theme-switching::view-transition-new(root) {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* Medal rarity overrides */
+/* Medal rarity overrides & hover animations */
+.medal {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms var(--spring),
+    box-shadow 220ms var(--ease),
+    background 220ms var(--ease),
+    opacity 180ms var(--ease);
+}
+
+.medal .medal-icon {
+  transition:
+    transform 260ms var(--spring),
+    box-shadow 220ms var(--ease),
+    background 220ms var(--ease);
+}
+
+.medal:not(.is-earned):hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.medal:not(.is-earned):hover .medal-icon {
+  transform: scale(1.06);
+}
+
 .medal-head {
   display: flex;
   flex-wrap: wrap;
@@ -7618,6 +7758,21 @@ html.theme-switching::view-transition-new(root) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 30%, transparent);
 }
 
+.medal.is-earned[data-rarity]:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rc) 52%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--rc) 36%, transparent);
+}
+
+.medal.is-earned[data-rarity]:hover .medal-icon {
+  transform: scale(1.12) rotate(-8deg);
+  background: color-mix(in srgb, var(--rc) 24%, var(--card));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 60%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--rc) 14%, transparent);
+}
+
 .medal.is-earned[data-rarity="lendario"] {
   background: linear-gradient(
     135deg,
@@ -7627,10 +7782,101 @@ html.theme-switching::view-transition-new(root) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 44%, transparent);
 }
 
+.medal.is-earned[data-rarity="lendario"]:hover {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 68%, transparent),
+    0 10px 26px -8px color-mix(in srgb, var(--rc) 50%, transparent);
+}
+
 .medal.is-earned[data-rarity] .medal-icon {
   background: color-mix(in srgb, var(--rc) 18%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 36%, transparent);
   color: var(--rc-text);
+}
+
+/* Filter bar for browsing 100 achievements */
+.medal-browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.medal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.medal-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform 180ms var(--spring);
+}
+
+.medal-filter:hover {
+  border-color: var(--line-2);
+  background: var(--raised);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.medal-filter[aria-pressed="true"] {
+  border-color: var(--pf, var(--accent));
+  background: color-mix(in srgb, var(--pf, var(--accent)) 14%, var(--card));
+  color: var(--ink);
+}
+
+.medal-filter[data-rarity][aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--rc) 55%, transparent);
+  background: color-mix(in srgb, var(--rc) 16%, var(--card));
+  color: var(--rc-text);
+}
+
+.medal-filter-count {
+  font-size: 0.75rem;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-chip[data-rarity],
+  .badge-chip[data-rarity] svg,
+  .badge-chip[data-rarity]::after,
+  .badge-card,
+  .badge-card::after,
+  .badge-card-emblem,
+  .medal,
+  .medal.is-earned::after,
+  .medal .medal-icon,
+  .medal-filter {
+    transition: none;
+    animation: none;
+  }
+
+  .badge-chip[data-rarity]:hover,
+  .badge-chip[data-rarity]:hover svg,
+  .badge-card:hover,
+  .badge-card:hover .badge-card-emblem,
+  .medal:hover,
+  .medal:hover .medal-icon,
+  .medal-filter:hover {
+    transform: none;
+    animation: none;
+  }
 }
 
 .chip-option[data-rarity]:has(input:checked) > span {
