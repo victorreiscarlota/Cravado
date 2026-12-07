@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { fmt0 } from "@/lib/format";
-import type { RaroList, RaroMatch } from "@/lib/rules/raro";
+import type { RaroMatch, RaroSet } from "@/lib/rules/raro";
 
 // Raro's sounding chart. Rarity is depth: the answer is a lead weight on a marked line,
 // let down through the five ocean zones, drawn the way a nautical chart draws a sounding.
@@ -12,7 +12,7 @@ import type { RaroList, RaroMatch } from "@/lib/rules/raro";
 export const MAX_METERS = 11000;
 /** How long the weight takes to reach its depth, in milliseconds: longer the deeper. */
 export const sinkMs = (share: number) => Math.round(500 + 1900 * share);
-/** Depth for a share of the list (0 most common, 1 rarest), squared so only the rarest reach the trenches. */
+/** Depth for a share of the set (0 most common, 1 rarest), squared so only the rarest reach the trenches. */
 export const metersFor = (f: number) => Math.round((MAX_METERS * f * f) / 10) * 10;
 
 export const ZONES = [
@@ -57,11 +57,11 @@ const TICKS = Array.from({ length: Math.floor((FLOOR - SURFACE) / 8) }, (_, k) =
 
 /**
  * The result: the weight is let down to the answer's depth while the metres count, then
- * the answer is written beside it like a sounding. A miss stays on the surface.
+ * the answer is written beside it like a sounding. A miss stays on the surface. The most
+ * common and the rarest answers mark the surface and the floor (when the set is known).
  */
-export function Sounding({ list, hit, none = "Ficou na superfície" }: { list: RaroList; hit: RaroMatch | null; none?: string }) {
-  const last = Math.max(1, list.entries.length - 1);
-  const meters = hit ? metersFor(hit.rank / last) : 0;
+export function Sounding({ set, hit, none = "Ficou na superfície" }: { set: RaroSet | null; hit: RaroMatch | null; none?: string }) {
+  const meters = hit ? metersFor(hit.depth) : 0;
   const target = shareOfMeters(meters);
   const stage = useRef<HTMLDivElement>(null);
   const lead = useRef<SVGGElement>(null);
@@ -76,7 +76,12 @@ export function Sounding({ list, hit, none = "Ficou na superfície" }: { list: R
       const y = yAt(share);
       lead.current?.setAttribute("transform", `translate(${LINE_X} ${y.toFixed(2)})`);
       paid.current?.setAttribute("height", Math.max(0, y - SURFACE + 8).toFixed(2));
-      if (tag.current) tag.current.style.transform = `translateY(${((y / H) * el.clientHeight).toFixed(1)}px) translateY(-50%)`;
+      if (tag.current) {
+        // Beside the weight, but never past the chart's edge: deep answers sit on the floor
+        const half = tag.current.offsetHeight / 2;
+        const mid = Math.min(Math.max((y / H) * el.clientHeight, half + 4), el.clientHeight - half - 4);
+        tag.current.style.transform = `translateY(${mid.toFixed(1)}px) translateY(-50%)`;
+      }
       if (readout.current) readout.current.textContent = metres(metersAtShare(share));
     };
     const settle = () => {
@@ -103,8 +108,11 @@ export function Sounding({ list, hit, none = "Ficou na superfície" }: { list: R
     return () => cancelAnimationFrame(raf);
   }, [hit, target, meters]);
 
-  const showTop = hit?.rank !== 0;
-  const showFloor = hit?.rank !== last;
+  // Not where the answer itself is written
+  const common = set?.entries[0];
+  const rarest = set?.entries.at(-1);
+  const showTop = common && (!hit || hit.depth > 0);
+  const showFloor = rarest && (!hit || hit.depth < 1);
   return (
     <figure className="sounding" data-miss={hit ? undefined : ""}>
       <div className="sounding-stage" ref={stage}>
@@ -155,12 +163,12 @@ export function Sounding({ list, hit, none = "Ficou na superfície" }: { list: R
           ))}
           {showTop && (
             <span className="sounding-ref" style={{ top: pct(SURFACE) }}>
-              {list.entries[0].name}
+              {common.name}
             </span>
           )}
           {showFloor && (
             <span className="sounding-ref sounding-ref-floor" style={{ top: pct(FLOOR) }}>
-              <span className="num">{metres(MAX_METERS)}</span> {list.entries[last].name}
+              <span className="num">{metres(MAX_METERS)}</span> {rarest.name}
             </span>
           )}
         </div>

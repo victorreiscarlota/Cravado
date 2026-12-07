@@ -7,12 +7,26 @@
 
 import type { Difficulty } from "@/lib/config";
 import type { Rng } from "@/lib/daily";
+import type { RaroSet } from "./raro";
 
-export interface Rules<T, A> {
-  /** Builds round `index` from the seeded generator. Must only use `rng` for randomness. */
-  makeTarget: (rng: Rng, difficulty: Difficulty, index: number) => T;
-  /** The round's score, 0 to 10. */
-  score: (target: T, answer: A, difficulty: Difficulty) => number;
+/**
+ * What scoring needs beyond the seed, fetched before the rounds are scored. Only Raro uses
+ * it: a question's answers are the set pinned for that day (lib/raro/source.ts on the server).
+ */
+export interface ScoreContext {
+  raroSet: (category: string, day: string) => Promise<RaroSet>;
+}
+
+export interface Rules<T, A, C = undefined> {
+  /**
+   * Builds round `index` from the seeded generator. Must only use `rng` for randomness.
+   * `day` is the daily challenge's date; practice rounds have none.
+   */
+  makeTarget: (rng: Rng, difficulty: Difficulty, index: number, day?: string) => T;
+  /** Fetches what `score` needs for a round of `day`, when a game needs more than the target. */
+  load?: (target: T, day: string, context: ScoreContext) => Promise<C>;
+  /** The round's score, 0 to 10. `context` is what `load` fetched, for the games that have it. */
+  score: (target: T, answer: A, difficulty: Difficulty, context?: C) => number;
   /** Checks an answer that came from outside; null when it isn't one this game could produce. */
   parse: (raw: unknown, difficulty: Difficulty) => A | null;
 }

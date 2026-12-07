@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUNDS } from "@/lib/config";
 import { dailyRng } from "@/lib/daily";
+import { bundledData } from "@/lib/raro/bundled";
 import { RULES, scoreDaily } from "@/lib/rules";
-import { answerFor } from "../support/answers";
+import { answerFor, RARO_CONTEXT } from "../support/answers";
 
 // Sign-in, the rate limiter and the database are stand-ins; the scoring is the real one.
 const mocks = vi.hoisted(() => ({
@@ -10,7 +11,9 @@ const mocks = vi.hoisted(() => ({
   limit: vi.fn(),
   redis: vi.fn(),
   recordDaily: vi.fn(),
+  daySet: vi.fn(),
 }));
+vi.mock("@/lib/raro/source", () => ({ daySet: mocks.daySet }));
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
 vi.mock("@upstash/ratelimit", () => ({
   Ratelimit: class {
@@ -36,12 +39,13 @@ beforeEach(() => {
   mocks.limit.mockResolvedValue({ success: true });
   mocks.redis.mockReturnValue({});
   mocks.recordDaily.mockImplementation(async (_db, _u, _s, _d, _day, total: number) => ({ added: true, total }));
+  mocks.daySet.mockImplementation(async (_day: string, q: string) => bundledData(q));
 });
 afterEach(() => vi.useRealTimers());
 
 const answersFor = (day: string, step = 1) => {
   const rng = dailyRng("medida", "facil", day);
-  return Array.from({ length: ROUNDS }, (_, i) => answerFor("medida", RULES.medida.makeTarget(rng, "facil", i), step));
+  return Array.from({ length: ROUNDS }, (_, i) => answerFor("medida", RULES.medida.makeTarget(rng, "facil", i, day), step));
 };
 const send = (body: unknown) =>
   POST(new Request("http://x/api/ranking/submit", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }));
@@ -51,7 +55,7 @@ describe("POST /api/ranking/submit", () => {
     const answers = answersFor("2026-12-03");
     const res = await send({ slug: "medida", difficulty: "facil", day: "2026-12-03", answers });
     expect(res.status).toBe(200);
-    const expected = scoreDaily("medida", "facil", "2026-12-03", answers)!.total;
+    const expected = (await scoreDaily("medida", "facil", "2026-12-03", answers))!.total;
     expect(mocks.recordDaily).toHaveBeenCalledWith({}, "user_1", "medida", "facil", "2026-12-03", expected);
     expect(await res.json()).toEqual({ added: true, total: expected });
   });
@@ -60,7 +64,7 @@ describe("POST /api/ranking/submit", () => {
     const answers = answersFor("2026-12-03", 4); // well off
     await send({ slug: "medida", difficulty: "facil", day: "2026-12-03", answers, total: 500, scores: [10, 10, 10, 10, 10] });
     const recorded = mocks.recordDaily.mock.calls[0][5];
-    expect(recorded).toBe(scoreDaily("medida", "facil", "2026-12-03", answers)!.total);
+    expect(recorded).toBe((await scoreDaily("medida", "facil", "2026-12-03", answers))!.total);
     expect(recorded).toBeLessThan(500);
   });
 
@@ -120,5 +124,27 @@ describe("POST /api/ranking/submit", () => {
     vi.setSystemTime(new Date("2026-12-04T04:30:00Z")); // 01:30
     const late = await send({ slug: "medida", difficulty: "facil", day: "2026-12-03", answers: answersFor("2026-12-03") });
     expect(late.status).toBe(410);
+  });
+
+  it("scores Raro against the answers pinned for that day", async () => {
+    vi.setSystemTime(new Date("2026-12-08T15:00:00Z"));
+    const rng = dailyRng("raro", "facil", "2026-12-08");
+    const targets = Array.from({ length: ROUNDS }, (_, i) => RULES.raro.makeTarget(rng, "facil", i, "2026-12-08"));
+    const answers = targets.map((t, i) => answerFor("raro", t, i));
+    const res = await send({ slug: "raro", difficulty: "facil", day: "2026-12-08", answers });
+    expect(res.status).toBe(200);
+    for (const t of targets) expect(mocks.daySet).toHaveBeenCalledWith("2026-12-08", (t as { category: string }).category);
+    const expected = (await scoreDaily("raro", "facil", "2026-12-08", answers, RARO_CONTEXT))!.total;
+    expect(mocks.recordDaily).toHaveBeenCalledWith({}, "user_1", "raro", "facil", "2026-12-08", expected);
+  });
+
+  it("is unavailable, to be sent again later, when Raro's answers can't be loaded", async () => {
+    vi.setSystemTime(new Date("2026-12-08T15:00:00Z"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.daySet.mockRejectedValue(new Error("database down"));
+    const answers = Array.from({ length: ROUNDS }, () => ({ text: "Brasil" }));
+    const res = await send({ slug: "raro", difficulty: "facil", day: "2026-12-08", answers });
+    expect(res.status).toBe(503);
+    expect(mocks.recordDaily).not.toHaveBeenCalled();
   });
 });

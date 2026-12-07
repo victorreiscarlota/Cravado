@@ -8,7 +8,10 @@ import { ANGULO_GRACE, type AnguloTarget } from "@/lib/rules/angulo";
 import { CHEGADA_GRACE, type ChegadaTarget } from "@/lib/rules/chegada";
 import { medidaGrace, type MedidaTarget } from "@/lib/rules/medida";
 import { QUANTOS_GRACE, type QuantosTarget } from "@/lib/rules/quantos";
-import { getList, type RaroTarget } from "@/lib/rules/raro";
+import { bundledSet, legacyData } from "@/lib/raro/bundled";
+import { SCHEDULE_FROM } from "@/lib/raro/schedule";
+import type { ScoreContext } from "@/lib/rules";
+import { buildSet, type RaroTarget } from "@/lib/rules/raro";
 import { RITMO_GRACE, targetTimes, type RitmoTarget } from "@/lib/rules/ritmo";
 import { TEMPO_GRACE, type TempoTarget } from "@/lib/rules/tempo";
 import { TOM_GRACE, type TomTarget } from "@/lib/rules/tom";
@@ -58,8 +61,9 @@ export function answerFor(slug: GameSlug, target: unknown, step: number): unknow
       return { delta: step * 0.08 * Math.max(t.hiddenMs, 1000) };
     }
     case "raro": {
-      // The rarest answer, then ones further and further towards the common end
-      const { entries } = getList((target as RaroTarget).category);
+      // The rarest answer, then ones further and further towards the common end (of the
+      // bundled answers: tests score against those, see RARO_CONTEXT)
+      const { entries } = bundledSet((target as RaroTarget).category);
       const last = entries.length - 1;
       return { text: entries[Math.max(0, last - Math.round((step * last) / 6))].name };
     }
@@ -109,8 +113,16 @@ export function answerInsideMargin(slug: GameSlug, target: unknown): unknown {
     }
     case "raro": {
       // The rarest answer typed in capitals with no accents: spelling never costs points
-      const { entries } = getList((target as RaroTarget).category);
+      const { entries } = bundledSet((target as RaroTarget).category);
       return { text: entries.at(-1)!.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase() };
     }
   }
 }
+
+/**
+ * Raro's answers in tests: the bundled ones, as the server uses where there is no database.
+ * Days before the schedule read them as they were read then.
+ */
+export const RARO_CONTEXT: ScoreContext = {
+  raroSet: async (category, day) => (day < SCHEDULE_FROM && legacyData(category) ? buildSet(legacyData(category)!) : bundledSet(category)),
+};

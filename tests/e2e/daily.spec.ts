@@ -7,7 +7,7 @@ import { sum } from "@/lib/format";
 import type { GameSlug } from "@/lib/games";
 import { scoreDaily } from "@/lib/rules";
 import { expect, test } from "./fixtures";
-import { nextRound, playCentro, playChegada, playMedida, playRaro, readPoints } from "./play";
+import { nextRound, playCentro, playChegada, playMedida, playRaro, raroSet, readPoints } from "./play";
 
 type Saved = { rounds: number[]; answers?: unknown[]; done: boolean };
 
@@ -40,8 +40,11 @@ for (const [slug, play] of plays) {
     expect(saved.rounds).toEqual(shown);
     expect(saved.answers).toHaveLength(ROUNDS);
 
-    // JSON round trip, as the answers travel to the server
-    const server = scoreDaily(slug, "facil", day, JSON.parse(JSON.stringify(saved.answers)));
+    // JSON round trip, as the answers travel to the server; Raro's answers for the day are
+    // the ones the server pinned, read from it as the ranking would
+    const server = await scoreDaily(slug, "facil", day, JSON.parse(JSON.stringify(saved.answers)), {
+      raroSet: (category, d) => raroSet(page.request, category, d),
+    });
     expect(server, "the server refused answers the game produced").not.toBeNull();
     expect(server!.scores).toEqual(saved.rounds);
     expect(server!.total).toBe(Math.round(sum(saved.rounds) * 10));

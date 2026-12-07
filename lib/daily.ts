@@ -20,6 +20,11 @@ function keyToUTC(key: string): number {
   return Date.UTC(y, m - 1, d);
 }
 
+/** Whole days from one date key to another (negative when `to` comes first). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((keyToUTC(to) - keyToUTC(from)) / DAY);
+}
+
 export function addDays(key: string, days: number): string {
   return new Date(keyToUTC(key) + days * DAY).toISOString().slice(0, 10);
 }
@@ -50,7 +55,8 @@ export function formatLongDate(key: string): string {
 
 export type Rng = () => number;
 
-function hash32(str: string): number {
+/** A well-mixed 32-bit hash of a string: the seed for everything drawn from the date. */
+export function hash32(str: string): number {
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) {
     h = Math.imul(h ^ str.charCodeAt(i), 3432918353);

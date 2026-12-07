@@ -1,7 +1,8 @@
 // Plays rounds of the drawing and timing games through the real interface, answering
 // from what is drawn on screen: exactly, or off by a chosen amount.
-import { expect, type Page } from "@playwright/test";
-import { CATEGORIES, getList, type CategoryId } from "@/lib/rules/raro";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { dateKey } from "@/lib/daily";
+import { buildSet, CATEGORIES, type CategoryId, type RaroSet, type RaroSetData } from "@/lib/rules/raro";
 import { svgToScreen } from "./fixtures";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -125,14 +126,28 @@ export async function playChegada(page: Page, late: number) {
   }, late);
 }
 
+/**
+ * Raro's answers for a question, from the server the page is on: the same set the page
+ * loaded (a day's set is pinned, so asking again gets the same one).
+ */
+export async function raroSet(request: APIRequestContext, category: CategoryId, day = dateKey()): Promise<RaroSet> {
+  const res = await request.get(`/api/raro/set?d=${day}&c=${encodeURIComponent(category)}`);
+  expect(res.ok(), `the answers to ${category} didn't load`).toBe(true);
+  return buildSet((await res.json()) as RaroSetData);
+}
+
 /** Raro: reads the question, then types its rarest answer, its most common, or one in between. */
 export async function playRaro(page: Page, pick: "rarest" | "common" | number) {
   const prompt = (await page.locator(".raro-prompt").textContent())!.trim();
   const id = (Object.keys(CATEGORIES) as CategoryId[]).find((c) => CATEGORIES[c].prompt === prompt);
   expect(id, `unknown question "${prompt}"`).toBeDefined();
-  const { entries } = getList(id!);
+  const { entries } = await raroSet(page.request, id!);
   const entry =
     pick === "rarest" ? entries.at(-1)! : pick === "common" ? entries[0] : entries[Math.round(pick * (entries.length - 1))];
-  await page.locator(".raro-input").fill(entry.name);
-  await button(page, "Responder").click();
+  const input = page.locator(".raro-input");
+  await input.fill(entry.name);
+  // The answer button enables once the page has its answers too
+  await expect(button(page, "Responder")).toBeEnabled();
+  // Enter answers with the text as typed (no suggestion is highlighted), like the button
+  await input.press("Enter");
 }
