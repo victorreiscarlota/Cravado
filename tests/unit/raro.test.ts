@@ -228,12 +228,14 @@ describe("part of a name", () => {
   });
 });
 
-describe("suggestions", () => {
+describe("suggestions (post-submit 'Você quis dizer')", () => {
   const set = setOf([
     ["Brasil", 1],
     ["Argentina", 2],
     ["Estados Unidos", 3, "EUA", "Estados Unidos da América"],
     ["Bolívia", 4],
+    ["Chade", 5.5],
+    ["Chile", 5.6],
     ["Bósnia e Herzegovina", 6],
     ["Botsuana", 7],
     ["Bielorrússia", 7.5],
@@ -241,47 +243,54 @@ describe("suggestions", () => {
     ["Burundi", 8.5],
     ["Butão", 9],
     ["Brunei", 10],
+    ["Coreia do Norte", 4.5],
     ["Coreia do Sul", 5],
   ]);
   const names = (text: string, limit?: number) => suggest(set, text, limit).map((s) => s.name);
 
-  it("wait for two letters", () => {
+  it("refuses 1- or 2-letter inputs so players can't fish for rare answers", () => {
     expect(names("")).toEqual([]);
     expect(names("b")).toEqual([]);
-    expect(names("bo").length).toBeGreaterThan(0);
+    expect(names("br")).toEqual([]);
+    expect(names("bo")).toEqual([]);
   });
 
-  it("show at most six, the ones that start with the letters first, shortest first, never by rarity", () => {
-    expect(names("b")).toEqual([]);
-    expect(names("br")).toEqual(["Brasil", "Brunei"]);
-    // Brunei is the rarest and Brasil the most common: the shorter name comes first all the same
-    expect(names("bu")).toEqual(["Butão", "Burundi", "Burkina Faso"]);
-    expect(suggest(set, "b r u").map((s) => s.name)).toEqual(["Brunei"]);
-    expect(names("o", 6)).toEqual([]);
-    expect(names("bo")).toEqual(["Bolívia", "Botsuana", "Bósnia e Herzegovina"]);
+  it("returns nothing for unrelated guesses", () => {
+    expect(names("banana")).toEqual([]);
+    expect(names("zzzzzz")).toEqual([]);
+    expect(names("rasi")).toEqual([]);
   });
 
-  it("match accents and capitals loosely, then words inside a name, then letters anywhere", () => {
-    expect(names("BOSNIA")).toEqual(["Bósnia e Herzegovina"]);
+  it("suggests ambiguous whole-word matches and strong prefixes, never ordered by rarity", () => {
+    expect(names("coreia")).toEqual(["Coreia do Sul", "Coreia do Norte"]);
     expect(names("sul")).toEqual(["Coreia do Sul"]);
-    expect(names("herz")).toEqual(["Bósnia e Herzegovina"]);
-    expect(names("rasi")).toEqual(["Brasil"]);
+    expect(names("estados")).toEqual(["Estados Unidos"]);
+    expect(names("BOSNIA")).toEqual(["Bósnia e Herzegovina"]);
+    expect(names("bielor")).toEqual(["Bielorrússia"]);
+    expect(names("b r u")).toEqual(["Brunei"]);
+    expect(names("bra")).toEqual(["Brasil"]);
   });
 
-  it("find answers by their other names, and say which matched", () => {
+  it("finds answers by their other names, and says which matched", () => {
     expect(suggest(set, "eua")).toEqual([{ index: 2, name: "Estados Unidos", alias: "EUA" }]);
     expect(suggest(set, "estados")).toEqual([{ index: 2, name: "Estados Unidos" }]);
   });
 
-  it("forgive a letter or two off", () => {
-    expect(names("argemtina")).toEqual(["Argentina"]);
+  it("forgive larger typos, multi-word typos, and tied close answers", () => {
+    expect(names("argemtinaa")).toEqual(["Argentina"]);
     expect(names("bielorusia")).toEqual(["Bielorrússia"]);
+    expect(names("chale")).toEqual(["Chade", "Chile"]);
+    expect(names("bosnea")).toEqual(["Bósnia e Herzegovina"]);
+    expect(names("corea sul")).toEqual(["Coreia do Sul"]);
   });
 
-  it("always name an answer the set reads back as itself", () => {
+  it("always names an answer the set reads back as itself, capped at four", () => {
     const set = bundledSet("pais");
-    for (const text of ["gu", "ilhas", "rep", "sao"]) {
-      for (const s of suggest(set, text)) expect(findAnswer(set, s.name)?.index).toBe(s.index);
+    for (const text of ["guine", "ilhas", "republica", "coreia"]) {
+      const out = suggest(set, text);
+      expect(out.length).toBeGreaterThan(0);
+      expect(out.length).toBeLessThanOrEqual(4);
+      for (const s of out) expect(findAnswer(set, s.name)?.index).toBe(s.index);
     }
   });
 });

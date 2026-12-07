@@ -7066,59 +7066,70 @@ html.theme-switching::view-transition-new(root) {
   border-color: var(--g);
 }
 
-/* The box and its suggestions: a list that opens under it, over the note and the buttons,
-   drawn like the site's other popovers. Sizes in rem, so it grows with the text. */
+/* The answer field and post-submit "Você quis dizer" suggestion chips. */
 .raro-field {
   position: relative;
   width: 100%;
   max-width: 28rem;
 }
 
-.raro-options {
-  position: absolute;
-  top: calc(100% + 0.375rem);
-  right: 0;
-  left: 0;
-  z-index: 10;
+.raro-note {
   display: grid;
-  gap: 0.125rem;
-  max-height: min(20rem, 55vh);
+  justify-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 32rem;
+  min-height: 1.5rem;
   margin: 0;
-  padding: 0.25rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-  background: var(--card);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-inner);
-  box-shadow: var(--shadow-float);
-  text-align: left;
+  color: var(--ink-2);
+  text-align: center;
 }
 
-.raro-option {
+.raro-note p {
+  margin: 0;
+}
+
+.raro-suggestions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.raro-suggestion {
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.5em;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: calc(var(--r-inner) - 0.25rem);
+  justify-content: center;
+  gap: 0 0.35em;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.875rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
   color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.375rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.35;
   cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 
-.raro-option[aria-selected="true"] {
-  background: var(--raised);
-  box-shadow: inset 0.1875rem 0 0 var(--g);
+@media (hover: hover) {
+  .raro-suggestion:hover {
+    background: var(--raised);
+    border-color: var(--g);
+  }
 }
 
-@media (hover: hover) {
-  .raro-option:hover {
-    background: var(--raised);
-  }
+.raro-suggestion:active {
+  background: var(--raised);
+  border-color: var(--g);
 }
 
 .raro-option-name {
@@ -7130,17 +7141,6 @@ html.theme-switching::view-transition-new(root) {
   color: var(--muted);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
-}
-
-.raro-note {
-  min-height: 1.5rem;
-  margin: 0;
-  color: var(--ink-2);
-  text-align: center;
-}
-
-.raro-note[data-covered] {
-  visibility: hidden;
 }
 
 .raro-miss {

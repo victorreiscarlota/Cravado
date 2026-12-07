@@ -18,7 +18,7 @@ Daily perception mini-games in Brazilian Portuguese. Ten games, each with an eas
 | **Centro** (`/centro`) | See an arc, mark the center of its circle. Scored by the miss relative to the radius. |
 | **Medida** (`/medida`) | See a line, draw one as long (on hard, in another direction). Scored by % error. |
 | **Chegada** (`/chegada`) | A ball rolls behind a cover. Tap when it reaches the line. Scored relative to the time it was hidden. |
-| **Raro** (`/raro`) | Name something for a prompt (a Brazilian club, a moon, an opera…). The rarer the answer, the more it's worth (1 to 10); only real answers count, and suggestions show as you type. |
+| **Raro** (`/raro`) | Name something for a prompt (a Brazilian club, a moon, an opera…). The rarer the answer, the more it's worth (1 to 10); only real answers count, and close misses offer "Você quis dizer" suggestions after submit. |
 
 ## Architecture, Diagrams & Decisions (MADR 4.0)
 
