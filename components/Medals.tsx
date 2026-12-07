@@ -91,7 +91,13 @@ export function BadgeChip({
 }
 
 /** Visual collection of earned rare, epic and legendary badges on the profile. */
-export function BadgeCollection({ badges }: { badges: Achievement[] }) {
+export function BadgeCollection({
+  badges,
+  emptyText = "Conquiste medalhas raras, épicas ou lendárias com pontuações altas e sequências para montar sua coleção de insígnias.",
+}: {
+  badges: Achievement[];
+  emptyText?: string;
+}) {
   const counts = {
     lendario: badges.filter((b) => b.rarity === "lendario").length,
     epico: badges.filter((b) => b.rarity === "epico").length,
@@ -128,9 +134,7 @@ export function BadgeCollection({ badges }: { badges: Achievement[] }) {
           ))}
         </ul>
       ) : (
-        <p className="small muted badge-collection-empty">
-          Conquiste medalhas raras, épicas ou lendárias com pontuações altas e sequências para montar sua coleção de insígnias.
-        </p>
+        <p className="small muted badge-collection-empty">{emptyText}</p>
       )}
     </div>
   );

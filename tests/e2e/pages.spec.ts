@@ -32,7 +32,7 @@ test.describe("every page", () => {
 
   test("narrow phones at 300% text have no horizontal overflow on home and profile", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const route of ["/", "/perfil"]) {
+    for (const route of ["/", "/perfil", "/perfil/invalid-id"]) {
       await page.goto(route);
       await settle(page);
       await page.evaluate(() => {
@@ -40,5 +40,14 @@ test.describe("every page", () => {
       });
       expect(await overflow(page), `${route} wider than 320px at 300% text`).toBeLessThanOrEqual(0);
     }
+  });
+
+  test("public profile route handles unknown or unavailable profiles cleanly", async ({ page }) => {
+    const res = await page.goto("/perfil/user_1234567890abcdef");
+    expect(res?.status()).toBe(200);
+    await settle(page);
+    await expect(page.locator(".profile-back")).toHaveAttribute("href", "/ranking");
+    await expect(page.locator(".profile-unavailable")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
 });

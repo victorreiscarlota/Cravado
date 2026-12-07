@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AccountButton } from "@/components/Account";
 import { AchievementBell } from "@/components/AchievementNotifier";
 import { FeedbackButton } from "@/components/FeedbackButton";
@@ -22,7 +23,9 @@ export function Header() {
         <NavLink href="/" className="home-link" aria-label="Cravado, página inicial">
           <Wordmark />
         </NavLink>
-        <SiteNav />
+        <Suspense fallback={<div className="site-nav" aria-hidden />}>
+          <SiteNav />
+        </Suspense>
         <AchievementBell />
         <SoundToggle />
         <ThemePicker />

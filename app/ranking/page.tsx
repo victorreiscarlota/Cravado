@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChevronRight } from "lucide-react";
 import { Suspense, type CSSProperties } from "react";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
@@ -9,6 +10,7 @@ import { GameGlyph } from "@/components/GameGlyph";
 import { BadgeChip } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
 import { PageTransition } from "@/components/PageTransition";
+import { PlayerSearch } from "@/components/PlayerSearch";
 import { RankingOptIn } from "@/components/RankingOptIn";
 import { achievements, showcaseBadges, type Achievement } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
@@ -18,6 +20,7 @@ import { dateKey, formatLongDate } from "@/lib/daily";
 import { fmt1 } from "@/lib/format";
 import { GAMES, type GameSlug } from "@/lib/games";
 import { readProfile } from "@/lib/profile";
+import { publicDisplayName } from "@/lib/public-profile";
 import { anonName, avgKey, dayKey, MIN_ALL_DAYS, MIN_GAME_DAYS, readBoard, redis, type Board, type Entry, type Scope } from "@/lib/ranking";
 
 export const metadata: Metadata = {
@@ -92,7 +95,7 @@ async function lookupPlayers(ids: string[], today: string): Promise<Record<strin
       const cloud = readCloud(u.unsafeMetadata);
       const medals = cloud ? achievements(cloud, profileView(cloud, today)) : [];
       const badges = showcaseBadges(medals, profile.badges, 3).map(({ id, title, rarity }) => ({ id, title, rarity }));
-      const name = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.username || "Jogador";
+      const name = publicDisplayName(u);
       return [u.id, { name, image: u.hasImage ? u.imageUrl : null, glyph: profile.avatar === "jogo" ? profile.favorite : null, badges }];
     }),
   );
@@ -134,6 +137,7 @@ async function RankingBoard({ searchParams }: { searchParams: PageProps<"/rankin
 
   return (
     <>
+      <PlayerSearch />
       {filters}
       <p className="small muted ranking-caption">{caption}</p>
       {rows.length ? (
@@ -175,8 +179,9 @@ function Row({ entry, player, isMe }: { entry: Entry; player?: Player; isMe: boo
   // A player who hasn't chosen to show their name never gets their profile's, even if it's at hand
   if (!entry.named) player = undefined;
   const name = player?.name ?? anonName(entry.userId);
-  return (
-    <li className="board-row" data-me={isMe || undefined} data-top={entry.rank <= 3 || undefined}>
+  const profileHref = isMe ? "/perfil" : entry.named && player ? `/perfil/${entry.userId}` : null;
+  const content = (
+    <>
       <span className="board-rank num">{entry.rank}</span>
       <Avatar src={player?.image} name={name} glyph={player?.glyph} className="board-avatar" />
       <span className="board-name">
@@ -192,7 +197,26 @@ function Row({ entry, player, isMe }: { entry: Entry; player?: Player; isMe: boo
           </span>
         )}
       </span>
-      <span className="board-score num">{fmt1(entry.score / 10)}</span>
+      <span className="board-score num">
+        {fmt1(entry.score / 10)}
+        {profileHref && <ChevronRight size={15} strokeWidth={1.5} className="board-chevron" aria-hidden />}
+      </span>
+    </>
+  );
+
+  return (
+    <li
+      className={`board-row ${profileHref ? "is-link" : ""}`}
+      data-me={isMe || undefined}
+      data-top={entry.rank <= 3 || undefined}
+    >
+      {profileHref ? (
+        <NavLink href={profileHref} className="board-link" aria-label={`Ver perfil de ${name}`}>
+          {content}
+        </NavLink>
+      ) : (
+        content
+      )}
     </li>
   );
 }
