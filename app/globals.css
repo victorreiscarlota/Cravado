@@ -3992,8 +3992,8 @@ kbd {
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .account-signin {
@@ -6940,8 +6940,10 @@ html.theme-switching::view-transition-new(root) {
   }
 
   .account-slot {
-    width: 32px;
-    height: 32px;
+    width: auto;
+    height: auto;
+    min-width: 32px;
+    min-height: 36px;
   }
 }
 
@@ -6970,8 +6972,10 @@ html.theme-switching::view-transition-new(root) {
   }
 
   .account-slot {
-    width: 32px;
-    height: 32px;
+    width: auto;
+    height: auto;
+    min-width: 32px;
+    min-height: 36px;
   }
 }
 
@@ -9354,39 +9358,41 @@ html:has(.photo-lightbox[open]) {
   position: relative;
 }
 
+/* Borderless circular avatar trigger: clean photo with quiet hover/open halo, no box frame */
 .account-trigger {
   display: inline-grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid var(--line-2);
+  border: 0;
   border-radius: 50%;
-  background: var(--card);
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
   transition:
-    border-color var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease);
+    box-shadow var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease);
 }
 
-.account-trigger:active {
-  transform: scale(0.96);
+.account-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .account-trigger[data-open="true"] {
-  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--raised);
 }
 
 .account-trigger-avatar {
-  width: 100%;
-  height: 100%;
+  width: 32px;
+  height: 32px;
   font-size: 0.75rem;
 }
 
 @media (hover: hover) {
   .account-trigger:hover {
-    border-color: var(--ink-2);
+    box-shadow: 0 0 0 3px var(--raised);
   }
 }
 
@@ -9397,7 +9403,7 @@ html:has(.photo-lightbox[open]) {
   z-index: 40;
   display: grid;
   gap: 12px;
-  width: min(20rem, calc(100vw - 24px));
+  width: min(21rem, calc(100vw - 24px));
   max-height: calc(100dvh - var(--header-h) - 24px);
   padding: 16px;
   overflow-y: auto;
@@ -9406,6 +9412,11 @@ html:has(.photo-lightbox[open]) {
   background: var(--card);
   box-shadow: var(--shadow-float);
   animation: ach-popover-in 160ms var(--ease) both;
+}
+
+.account-pop-head {
+  display: grid;
+  gap: 12px;
 }
 
 .account-pop-id {
@@ -9418,7 +9429,6 @@ html:has(.photo-lightbox[open]) {
 .account-pop-avatar {
   width: 40px;
   height: 40px;
-  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 0.875rem;
 }
 
@@ -9433,7 +9443,7 @@ html:has(.photo-lightbox[open]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -9448,10 +9458,10 @@ html:has(.photo-lightbox[open]) {
 .account-pop-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   color: var(--ink-2);
-  font-weight: 500;
+  font-weight: 400;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9472,53 +9482,135 @@ html:has(.photo-lightbox[open]) {
   white-space: nowrap;
 }
 
-.account-daily-block {
+/* Quiet inline stat line (no heavy nested boxes) */
+.account-pop-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.account-pop-metrics > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-pop-metrics dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.account-pop-metrics dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+/* The single Cravado moment inside the dropdown: today's 10-game drafting ruler + next action */
+.account-daily-card {
+  position: relative;
   display: grid;
   gap: 8px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: var(--r-inner);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.account-daily-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--g, var(--accent));
+}
+
+.account-daily-card.is-complete::before {
+  background: var(--great);
 }
 
 .account-daily-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+.account-daily-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.account-shuffle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  margin: -4px -8px -4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .account-shuffle-link:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
 .account-mini-ruler {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .account-mini-slot {
   position: relative;
   display: grid;
   place-items: center;
-  height: 32px;
+  height: 28px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
+  border-radius: 4px;
+  background: transparent;
   color: var(--muted);
   text-decoration: none;
   transition:
     background-color var(--t-fast) var(--ease),
-    border-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease);
 }
 
 .account-mini-slot::after {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
   height: 2px;
-  background: transparent;
+  border-radius: 1px;
+  background: var(--line);
   transition: background-color var(--t-fast) var(--ease);
 }
 
 .account-mini-slot.is-done {
-  border-color: color-mix(in srgb, var(--g) 32%, var(--line));
-  background: color-mix(in srgb, var(--g) 10%, var(--card));
   color: var(--g);
 }
 
@@ -9528,157 +9620,43 @@ html:has(.photo-lightbox[open]) {
 
 @media (hover: hover) {
   .account-mini-slot:hover {
-    border-color: var(--line-2);
     background: var(--raised);
     color: var(--g);
   }
-
-  .account-mini-slot.is-done:hover {
-    border-color: color-mix(in srgb, var(--g) 48%, var(--line));
-    background: color-mix(in srgb, var(--g) 15%, var(--card));
-  }
 }
 
-.account-next-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  min-width: 0;
-}
-
-.account-next-row .account-next {
-  flex: 1 1 11rem;
-}
-
-.account-shuffle-btn {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  align-content: center;
-  gap: 2px;
-  min-width: 60px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-inner);
-  background: var(--paper);
-  color: var(--ink-2);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1rem;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast) var(--ease),
-    border-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .account-shuffle-btn:hover {
-    border-color: var(--line-2);
-    background: var(--raised);
-    color: var(--ink);
-  }
-}
-
-.account-pop-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-inner);
-  background: var(--line);
-}
-
-.account-pop-stats > div {
-  display: grid;
-  gap: 2px;
-  padding: 8px 4px;
-  background: var(--paper);
-  text-align: center;
-}
-
-.account-pop-stats dt {
-  color: var(--muted);
-  font-size: 0.6875rem;
-  line-height: 1rem;
-  white-space: nowrap;
-}
-
-.account-pop-stats dd {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.125rem;
-  white-space: nowrap;
-}
-
-.account-next {
-  position: relative;
+.account-next-line {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 12px;
-  overflow: hidden;
-  border-radius: var(--r-inner);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: inherit;
+  gap: 8px;
+  margin: 4px -4px -4px;
+  padding: 8px 4px 4px;
+  border-top: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.account-next::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--g, var(--accent));
-}
-
-.account-next.is-complete::before {
-  background: var(--great);
+  transition: color var(--t-fast) var(--ease);
 }
 
 .account-next-glyph {
-  display: grid;
+  display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--g, var(--ink));
 }
 
-.account-next.is-complete .account-next-glyph {
+.account-next-line.is-complete .account-next-glyph {
   color: var(--great-text);
 }
 
-.account-next-body {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+.account-next-copy {
   flex: 1;
-}
-
-.account-next-eyebrow {
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
-.account-next-title {
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--ink);
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .account-next-arrow {
@@ -9690,34 +9668,24 @@ html:has(.photo-lightbox[open]) {
 }
 
 @media (hover: hover) {
-  .account-next:hover {
-    background: var(--raised);
-  }
-
-  .account-next:hover .account-next-arrow {
+  .account-next-line:hover .account-next-arrow {
     color: var(--ink);
     transform: translateX(2px);
   }
 }
 
-.account-pop-nav,
-.account-pop-foot {
+.account-pop-nav {
   display: grid;
-  gap: 2px;
-}
-
-.account-pop-foot {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  gap: 4px;
 }
 
 .account-nav-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 36px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
@@ -9762,9 +9730,48 @@ html:has(.photo-lightbox[open]) {
   .account-nav-row:hover .account-nav-icon {
     color: var(--ink);
   }
+}
 
-  .account-nav-row.is-danger:hover,
-  .account-nav-row.is-danger:hover .account-nav-icon {
+.account-pop-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.account-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .account-foot-btn:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .account-foot-btn:hover .account-nav-icon {
+    color: var(--ink);
+  }
+
+  .account-foot-btn.is-danger:hover,
+  .account-foot-btn.is-danger:hover .account-nav-icon {
     color: var(--bad-text);
   }
 }
@@ -9772,6 +9779,40 @@ html:has(.photo-lightbox[open]) {
 @media (prefers-reduced-motion: reduce) {
   .account-popover {
     animation: none;
+  }
+}
+
+@media (max-width: 30em) {
+  .account-slot {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .account-trigger {
+    width: 32px;
+    height: 32px;
+  }
+
+  .account-trigger-avatar {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 23em) {
+  .account-slot {
+    min-width: 32px;
+    min-height: 36px;
+  }
+
+  .account-trigger {
+    width: 28px;
+    height: 28px;
+  }
+
+  .account-trigger-avatar {
+    width: 26px;
+    height: 26px;
   }
 }
 
@@ -9785,9 +9826,9 @@ html:has(.photo-lightbox[open]) {
   }
 }
 
-@media (max-width: 24em) {
-  .account-pop-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 22em) {
+  .account-mini-ruler {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

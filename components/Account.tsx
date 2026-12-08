@@ -184,67 +184,73 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
 
       {open && (
         <div className="account-popover" role="dialog" aria-label="Menu da conta">
-          <div className="account-pop-id">
-            <Avatar src={avatarSrc} name={name} glyph={avatarGlyph} className="account-pop-avatar" />
-            <div className="account-pop-who">
-              <div className="account-pop-name-row">
-                <span className="account-pop-name">{name}</span>
-                {social.myCatedra && (
-                  <span onClick={close}>
-                    <CatedraTag catedra={social.myCatedra} compact />
-                  </span>
+          <div className="account-pop-head">
+            <div className="account-pop-id">
+              <Avatar src={avatarSrc} name={name} glyph={avatarGlyph} className="account-pop-avatar" />
+              <div className="account-pop-who">
+                <div className="account-pop-name-row">
+                  <span className="account-pop-name">{name}</span>
+                  {social.myCatedra && (
+                    <span onClick={close}>
+                      <CatedraTag catedra={social.myCatedra} compact />
+                    </span>
+                  )}
+                </div>
+                {telemetry?.bestGame ? (
+                  <p className="account-pop-title small" data-game={telemetry.bestGame.game.slug}>
+                    <span className="account-pop-title-glyph" aria-hidden>
+                      <GameGlyph slug={telemetry.bestGame.game.slug} size={14} />
+                    </span>
+                    <span>{telemetry.bestGame.title}</span>
+                    <span className="muted">· {telemetry.bestGame.game.name}</span>
+                  </p>
+                ) : (
+                  <p className="account-pop-sub small muted">{info.bio || "Caderno de precisão"}</p>
                 )}
               </div>
-              {telemetry?.bestGame ? (
-                <p className="account-pop-title small" data-game={telemetry.bestGame.game.slug}>
-                  <span className="account-pop-title-glyph" aria-hidden>
-                    <GameGlyph slug={telemetry.bestGame.game.slug} size={14} />
-                  </span>
-                  <span>{telemetry.bestGame.title}</span>
-                  <span className="muted">· {telemetry.bestGame.game.name}</span>
-                </p>
-              ) : (
-                <p className="account-pop-sub small muted">{info.bio || "Caderno de precisão"}</p>
-              )}
-              {telemetry?.bestGame && info.bio && (
-                <p className="account-pop-sub small muted">{info.bio}</p>
-              )}
             </div>
+
+            {telemetry && (
+              <dl className="account-pop-metrics small" aria-label="Resumo rápido">
+                <div>
+                  <dt>Média</dt>
+                  <dd className="num">{telemetry.view.plays > 0 ? fmt1(telemetry.view.average) : "—"}</dd>
+                </div>
+                <div>
+                  <dt>Sequência</dt>
+                  <dd className="num">{`${fmt0(telemetry.view.streak)} d`}</dd>
+                </div>
+                <div>
+                  <dt>Conquistas</dt>
+                  <dd className="num">{`${fmt0(telemetry.earned)}/${fmt0(telemetry.medals.length)}`}</dd>
+                </div>
+              </dl>
+            )}
           </div>
 
-          <dl className="account-pop-stats" aria-label="Resumo rápido">
-            <div>
-              <dt>Hoje</dt>
-              <dd className="num">
-                {telemetry ? `${telemetry.playedToday}/${GAMES.length}` : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>Sequência</dt>
-              <dd className="num">{telemetry ? `${fmt0(telemetry.view.streak)} d` : "—"}</dd>
-            </div>
-            <div>
-              <dt>Média</dt>
-              <dd className="num">
-                {telemetry && telemetry.view.plays > 0 ? fmt1(telemetry.view.average) : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>Conquistas</dt>
-              <dd className="num">
-                {telemetry ? `${fmt0(telemetry.earned)}/${fmt0(telemetry.medals.length)}` : "—"}
-              </dd>
-            </div>
-          </dl>
-
           {telemetry && (
-            <div className="account-daily-block">
+            <section
+              className={`account-daily-card ${telemetry.nextGame ? "" : "is-complete"}`}
+              data-game={telemetry.nextGame?.slug}
+              aria-label="Desafios de hoje"
+            >
               <div className="account-daily-head">
-                <span className="small muted">Régua de hoje</span>
-                <span className="small num muted">
-                  {telemetry.playedToday}/{GAMES.length}
+                <span className="account-daily-label">
+                  Hoje <span className="num muted">{telemetry.playedToday}/{GAMES.length}</span>
                 </span>
+                {telemetry.unplayedToday.length > 1 && (
+                  <button
+                    type="button"
+                    className="account-shuffle-link small"
+                    onClick={shuffleChallenge}
+                    title="Sortear um desafio pendente de hoje"
+                  >
+                    <Shuffle size={14} strokeWidth={1.5} aria-hidden />
+                    Sortear
+                  </button>
+                )}
               </div>
+
               <div className="account-mini-ruler" role="group" aria-label="Os 10 desafios de hoje">
                 {GAMES.map((g) => {
                   const score = telemetry.view.todayByGame[g.slug];
@@ -265,57 +271,38 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
                       }
                       onClick={close}
                     >
-                      <GameGlyph slug={g.slug} size={16} />
+                      <GameGlyph slug={g.slug} size={14} />
                     </NavLink>
                   );
                 })}
               </div>
-            </div>
-          )}
 
-          {telemetry &&
-            (telemetry.nextGame ? (
-              <div className="account-next-row">
+              {telemetry.nextGame ? (
                 <NavLink
                   href={`/${telemetry.nextGame.slug}`}
-                  className="account-next"
+                  className="account-next-line"
                   data-game={telemetry.nextGame.slug}
                   onClick={close}
                 >
                   <span className="account-next-glyph" aria-hidden>
-                    <GameGlyph slug={telemetry.nextGame.slug} size={18} />
+                    <GameGlyph slug={telemetry.nextGame.slug} size={16} />
                   </span>
-                  <span className="account-next-body">
-                    <span className="account-next-eyebrow muted">Próximo desafio</span>
-                    <span className="account-next-title">{telemetry.nextGame.name}</span>
+                  <span className="account-next-copy">
+                    <span className="muted">Próximo:</span> {telemetry.nextGame.name}
                   </span>
                   <ArrowRight size={16} strokeWidth={1.5} className="account-next-arrow" aria-hidden />
                 </NavLink>
-                {telemetry.unplayedToday.length > 1 && (
-                  <button
-                    type="button"
-                    className="account-shuffle-btn"
-                    onClick={shuffleChallenge}
-                    title="Sortear um desafio pendente de hoje"
-                    aria-label="Sortear desafio"
-                  >
-                    <Shuffle size={16} strokeWidth={1.5} aria-hidden />
-                    <span>Sortear</span>
-                  </button>
-                )}
-              </div>
-            ) : (
-              <NavLink href="/ranking" className="account-next is-complete" onClick={close}>
-                <span className="account-next-glyph" aria-hidden>
-                  <CheckCircle2 size={16} strokeWidth={1.5} />
-                </span>
-                <span className="account-next-body">
-                  <span className="account-next-title">Todos os 10 desafios de hoje completos</span>
-                  <span className="account-next-eyebrow muted">Ver posição no ranking</span>
-                </span>
-                <ArrowRight size={16} strokeWidth={1.5} className="account-next-arrow" aria-hidden />
-              </NavLink>
-            ))}
+              ) : (
+                <NavLink href="/ranking" className="account-next-line is-complete" onClick={close}>
+                  <span className="account-next-glyph" aria-hidden>
+                    <CheckCircle2 size={16} strokeWidth={1.5} />
+                  </span>
+                  <span className="account-next-copy">Dia completo · Ver ranking</span>
+                  <ArrowRight size={16} strokeWidth={1.5} className="account-next-arrow" aria-hidden />
+                </NavLink>
+              )}
+            </section>
+          )}
 
           <nav className="account-pop-nav" aria-label="Atalhos da conta">
             <NavLink href="/perfil" className="account-nav-row" onClick={close}>
@@ -357,25 +344,25 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
           <div className="account-pop-foot">
             <button
               type="button"
-              className="account-nav-row"
+              className="account-foot-btn"
               onClick={() => {
                 close();
                 openUserProfile();
               }}
             >
               <Settings size={16} strokeWidth={1.5} className="account-nav-icon" aria-hidden />
-              <span className="account-nav-label">Gerenciar conta</span>
+              <span>Conta</span>
             </button>
             <button
               type="button"
-              className="account-nav-row is-danger"
+              className="account-foot-btn is-danger"
               onClick={() => {
                 close();
                 void signOut({ redirectUrl: "/" });
               }}
             >
               <LogOut size={16} strokeWidth={1.5} className="account-nav-icon" aria-hidden />
-              <span className="account-nav-label">Sair</span>
+              <span>Sair</span>
             </button>
           </div>
         </div>
