@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Search, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Search, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { notifySocialChanged, SOCIAL_EVENT } from "@/components/AchievementNotifier";
 import { Avatar } from "@/components/Avatar";
@@ -216,336 +216,340 @@ export function FriendsSection({ currentUserId }: { currentUserId: string }) {
         </p>
       )}
 
-      {requests.length > 0 && (
-        <div className="friends-requests">
-          <p className="friends-subhead small muted">
-            Pedidos pendentes <span className="num">{fmt0(requests.length)}</span>
-          </p>
-          <ul className="friends-req-list">
-            {requests.map((req) => {
-              const busy = busyKey === `accept:${req.userId}` || busyKey === `decline:${req.userId}`;
-              return (
-                <li key={req.userId} className="friends-req-item">
-                  <NavLink href={`/perfil/${req.userId}`} className="friends-req-who">
-                    <Avatar src={req.image} name={req.name} glyph={req.glyph} className="friend-avatar" />
-                    <span className="friends-req-text">
-                      <span className="friend-name">{req.name}</span>
-                      <span className="small muted">Quer ser seu colega</span>
-                    </span>
-                  </NavLink>
-                  <span className="friends-req-actions">
-                    <button
-                      type="button"
-                      className="friends-btn is-accept"
-                      disabled={busy}
-                      onClick={() => void postFriend("accept", req.userId)}
-                    >
-                      <Check size={16} strokeWidth={1.5} aria-hidden />
-                      Aceitar
-                    </button>
-                    <button
-                      type="button"
-                      className="friends-btn"
-                      disabled={busy}
-                      onClick={() => void postFriend("decline", req.userId)}
-                      aria-label={`Recusar pedido de ${req.name}`}
-                    >
-                      <X size={16} strokeWidth={1.5} aria-hidden />
-                      Recusar
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
-      <div className="friends-search">
-        <label className="sr-only" htmlFor={searchId}>
-          Adicionar colega pelo nome
-        </label>
-        <div className="friends-search-field">
-          <Search size={16} strokeWidth={1.5} className="friends-search-icon" aria-hidden />
-          <input
-            id={searchId}
-            type="search"
-            className="friends-search-input"
-            value={query}
-            placeholder="Adicionar colega pelo nome"
-            maxLength={40}
-            autoComplete="off"
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOptInPromptId(null);
-            }}
-          />
-          {query && (
-            <button
-              type="button"
-              className="friends-search-clear"
-              aria-label="Limpar busca"
-              onClick={() => {
-                setQuery("");
+      <div className="friends-sheet">
+        <div className="friends-search">
+          <label className="sr-only" htmlFor={searchId}>
+            Adicionar colega pelo nome
+          </label>
+          <div className="friends-search-field">
+            <Search size={16} strokeWidth={1.5} className="friends-search-icon" aria-hidden />
+            <input
+              id={searchId}
+              type="search"
+              className="friends-search-input"
+              value={query}
+              placeholder="Adicionar colega pelo nome"
+              maxLength={40}
+              autoComplete="off"
+              onChange={(e) => {
+                setQuery(e.target.value);
                 setOptInPromptId(null);
               }}
-            >
-              <X size={16} strokeWidth={1.5} aria-hidden />
-            </button>
-          )}
-        </div>
+            />
+            {query && (
+              <button
+                type="button"
+                className="friends-search-clear"
+                aria-label="Limpar busca"
+                onClick={() => {
+                  setQuery("");
+                  setOptInPromptId(null);
+                }}
+              >
+                <X size={16} strokeWidth={1.5} aria-hidden />
+              </button>
+            )}
+          </div>
 
-        {searchActive && (
-          <div className="friends-search-panel" role="region" aria-label="Jogadores encontrados">
-            {searchLoading ? (
-              <p className="small muted friends-search-msg">Buscando…</p>
-            ) : searchState.error ? (
-              <p className="small muted friends-search-msg">{searchState.error}</p>
-            ) : searchState.players.length === 0 ? (
-              <p className="small muted friends-search-msg">Nenhum jogador público encontrado</p>
-            ) : (
-              <ul className="friends-search-list">
-                {searchState.players.map((p) => {
-                  const isFriend = friendIdSet.has(p.id);
-                  const isIncoming = requestIdSet.has(p.id);
-                  const isSent = sentIds.has(p.id);
-                  const needsConfirm = optInPromptId === p.id;
-                  const busy = busyKey === `request:${p.id}` || busyKey === `accept:${p.id}`;
+          {searchActive && (
+            <div className="friends-search-panel" role="region" aria-label="Jogadores encontrados">
+              {searchLoading ? (
+                <p className="small muted friends-search-msg">Buscando…</p>
+              ) : searchState.error ? (
+                <p className="small muted friends-search-msg">{searchState.error}</p>
+              ) : searchState.players.length === 0 ? (
+                <p className="small muted friends-search-msg">Nenhum jogador público encontrado</p>
+              ) : (
+                <ul className="friends-search-list">
+                  {searchState.players.map((p) => {
+                    const isFriend = friendIdSet.has(p.id);
+                    const isIncoming = requestIdSet.has(p.id);
+                    const isSent = sentIds.has(p.id);
+                    const needsConfirm = optInPromptId === p.id;
+                    const busy = busyKey === `request:${p.id}` || busyKey === `accept:${p.id}`;
 
-                  return (
-                    <li key={p.id} className="friends-search-row">
-                      <NavLink href={`/perfil/${p.id}`} className="friends-search-who">
-                        <Avatar src={p.image} name={p.name} glyph={p.glyph} className="friend-avatar" />
-                        <span className="friends-search-info">
-                          <span className="friend-name-row">
-                            <span className="friend-name">{p.name}</span>
-                            {p.badges.length > 0 && (
-                              <span className="board-badges" aria-label="Insígnias">
-                                {p.badges.slice(0, 3).map((b) => (
-                                  <BadgeChip key={b.id} badge={b} size={12} compact />
-                                ))}
-                              </span>
-                            )}
+                    return (
+                      <li key={p.id} className="friends-search-row">
+                        <NavLink href={`/perfil/${p.id}`} className="friends-search-who">
+                          <Avatar src={p.image} name={p.name} glyph={p.glyph} className="friend-avatar" />
+                          <span className="friends-search-info">
+                            <span className="friend-name-row">
+                              <span className="friend-name">{p.name}</span>
+                              {p.badges.length > 0 && (
+                                <span className="board-badges" aria-label="Insígnias">
+                                  {p.badges.slice(0, 3).map((b) => (
+                                    <BadgeChip key={b.id} badge={b} size={12} compact />
+                                  ))}
+                                </span>
+                              )}
+                            </span>
+                            <span className="small muted friends-search-meta">
+                              {p.plays > 0
+                                ? `${plural(p.plays, "desafio", "desafios")} · média ${fmt1(p.average)}`
+                                : `${fmt0(p.earnedCount)} ${p.earnedCount === 1 ? "conquista" : "conquistas"}`}
+                            </span>
                           </span>
-                          <span className="small muted friends-search-meta">
-                            {p.plays > 0
-                              ? `${plural(p.plays, "desafio", "desafios")} · média ${fmt1(p.average)}`
-                              : `${fmt0(p.earnedCount)} ${p.earnedCount === 1 ? "conquista" : "conquistas"}`}
-                          </span>
-                        </span>
-                      </NavLink>
+                        </NavLink>
 
-                      <div className="friends-search-action">
-                        {isFriend ? (
-                          <span className="friends-status small muted">
-                            <UserCheck size={16} strokeWidth={1.5} aria-hidden />
-                            Colega
-                          </span>
-                        ) : isIncoming ? (
-                          <button
-                            type="button"
-                            className="friends-btn is-accept"
-                            disabled={busy}
-                            onClick={() => void postFriend("accept", p.id)}
-                          >
-                            <Check size={16} strokeWidth={1.5} aria-hidden />
-                            Aceitar
-                          </button>
-                        ) : isSent ? (
-                          <span className="friends-status small muted">
-                            <Check size={16} strokeWidth={1.5} aria-hidden />
-                            Enviado
-                          </span>
-                        ) : needsConfirm ? (
-                          <span className="friends-confirm-inline small">
-                            <span className="muted">Mostrar seu nome?</span>
+                        <div className="friends-search-action">
+                          {isFriend ? (
+                            <span className="friends-status small muted">
+                              <UserCheck size={16} strokeWidth={1.5} aria-hidden />
+                              Colega
+                            </span>
+                          ) : isIncoming ? (
                             <button
                               type="button"
                               className="friends-btn is-accept"
                               disabled={busy}
-                              onClick={() => void postFriend("request", p.id, true)}
+                              onClick={() => void postFriend("accept", p.id)}
                             >
-                              Confirmar
+                              <Check size={16} strokeWidth={1.5} aria-hidden />
+                              Aceitar
                             </button>
+                          ) : isSent ? (
+                            <span className="friends-status small muted">
+                              <Check size={16} strokeWidth={1.5} aria-hidden />
+                              Enviado
+                            </span>
+                          ) : needsConfirm ? (
+                            <span className="friends-confirm-inline small">
+                              <span className="muted">Mostrar seu nome?</span>
+                              <button
+                                type="button"
+                                className="friends-btn is-accept"
+                                disabled={busy}
+                                onClick={() => void postFriend("request", p.id, true)}
+                              >
+                                Confirmar
+                              </button>
+                              <button
+                                type="button"
+                                className="link-button small"
+                                disabled={busy}
+                                onClick={() => setOptInPromptId(null)}
+                              >
+                                Cancelar
+                              </button>
+                            </span>
+                          ) : (
                             <button
                               type="button"
-                              className="link-button small"
+                              className="friends-btn"
                               disabled={busy}
-                              onClick={() => setOptInPromptId(null)}
+                              onClick={() => {
+                                if (!optedIn) setOptInPromptId(p.id);
+                                else void postFriend("request", p.id);
+                              }}
                             >
-                              Cancelar
+                              <UserPlus size={16} strokeWidth={1.5} aria-hidden />
+                              Adicionar
                             </button>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="friends-btn"
-                            disabled={busy}
-                            onClick={() => {
-                              if (!optedIn) setOptInPromptId(p.id);
-                              else void postFriend("request", p.id);
-                            }}
-                          >
-                            <UserPlus size={16} strokeWidth={1.5} aria-hidden />
-                            Adicionar
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-
-      {!loaded ? (
-        <p className="small muted friends-loading">Carregando colegas</p>
-      ) : friends.length === 0 ? (
-        <div className="friends-empty">
-          <div className="friends-empty-stage" aria-hidden>
-            <svg
-              className="friends-empty-scale"
-              viewBox="0 0 320 56"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {/* Baseline & 0..50 calibration ticks */}
-              <line x1="16" y1="42" x2="304" y2="42" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-              {Array.from({ length: 25 }, (_, i) => {
-                const x = 16 + i * 12;
-                const major = i % 6 === 0;
-                return (
-                  <line
-                    key={i}
-                    x1={x}
-                    y1={major ? 34 : 38}
-                    x2={x}
-                    y2="42"
-                    stroke="currentColor"
-                    strokeOpacity={major ? 0.34 : 0.16}
-                    strokeWidth="1"
-                  />
-                );
-              })}
-
-              {/* Your calibration mark */}
-              <line x1="238" y1="18" x2="238" y2="42" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.25" />
-              <circle cx="238" cy="14" r="4" fill="currentColor" />
-
-              {/* Open dashed slot waiting for a colleague's mark */}
-              <line
-                x1="182"
-                y1="20"
-                x2="182"
-                y2="42"
-                stroke="var(--pf, var(--accent))"
-                strokeOpacity="0.55"
-                strokeWidth="1.25"
-                strokeDasharray="2 2.5"
-              />
-              <circle
-                cx="182"
-                cy="14"
-                r="4.5"
-                fill="var(--paper)"
-                stroke="var(--pf, var(--accent))"
-                strokeWidth="1.5"
-                strokeDasharray="2.5 2"
-              />
-
-              {/* Subtle connecting delta span between the two marks */}
-              <line
-                x1="187"
-                y1="14"
-                x2="233"
-                y2="14"
-                stroke="currentColor"
-                strokeOpacity="0.2"
-                strokeWidth="1"
-                strokeDasharray="2 3"
-              />
-            </svg>
-            <div className="friends-empty-legend small muted">
-              <span className="friends-empty-key">
-                <i className="is-self" /> Você
-              </span>
-              <span className="friends-empty-key">
-                <i className="is-slot" /> Colega
-              </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
-          </div>
-          <div className="friends-empty-body">
-            <div className="friends-empty-copy">
-              <p className="friends-empty-title">Nenhum colega ainda</p>
-              <p className="small muted">
-                Busque pelo nome acima ou adicione alguém a partir do ranking
-              </p>
-            </div>
-            <NavLink href="/ranking" className="friends-empty-link small">
-              Abrir ranking
-              <ArrowRight size={15} strokeWidth={1.5} aria-hidden />
-            </NavLink>
-          </div>
+          )}
         </div>
-      ) : (
-        <ul className="friends-grid">
-          {friends.map((friend) => {
-            const confirming = confirmRemoveId === friend.id;
-            const busy = busyKey === `remove:${friend.id}`;
-            return (
-              <li key={friend.id} className="friend-card">
-                <NavLink href={`/perfil/${friend.id}`} className="friend-card-link">
-                  <Avatar src={friend.image} name={friend.name} glyph={friend.glyph} className="friend-avatar" />
-                  <span className="friend-card-body">
-                    <span className="friend-name">{friend.name}</span>
-                    {friend.badges.length > 0 && (
-                      <span className="friend-badges" aria-label="Insígnias em destaque">
-                        {friend.badges.slice(0, 3).map((b) => (
-                          <BadgeChip key={b.id} badge={b} size={12} compact />
-                        ))}
+
+        {requests.length > 0 && (
+          <div className="friends-requests">
+            <p className="friends-subhead small muted">
+              Pedidos pendentes <span className="num">{fmt0(requests.length)}</span>
+            </p>
+            <ul className="friends-req-list">
+              {requests.map((req) => {
+                const busy = busyKey === `accept:${req.userId}` || busyKey === `decline:${req.userId}`;
+                return (
+                  <li key={req.userId} className="friends-req-item">
+                    <NavLink href={`/perfil/${req.userId}`} className="friends-req-who">
+                      <Avatar src={req.image} name={req.name} glyph={req.glyph} className="friend-avatar" />
+                      <span className="friends-req-text">
+                        <span className="friend-name">{req.name}</span>
+                        <span className="small muted">Quer ser seu colega</span>
                       </span>
-                    )}
-                  </span>
-                </NavLink>
-                <div className="friend-card-actions">
-                  {confirming ? (
-                    <span className="friends-confirm-inline small">
+                    </NavLink>
+                    <span className="friends-req-actions">
                       <button
                         type="button"
-                        className="friends-btn is-danger"
+                        className="friends-btn is-accept"
                         disabled={busy}
-                        onClick={() => void postFriend("remove", friend.id)}
+                        onClick={() => void postFriend("accept", req.userId)}
                       >
-                        <UserMinus size={16} strokeWidth={1.5} aria-hidden />
-                        Remover
+                        <Check size={15} strokeWidth={1.5} aria-hidden />
+                        Aceitar
                       </button>
                       <button
                         type="button"
-                        className="link-button small"
+                        className="friends-btn"
                         disabled={busy}
-                        onClick={() => setConfirmRemoveId(null)}
+                        onClick={() => void postFriend("decline", req.userId)}
+                        aria-label={`Recusar pedido de ${req.name}`}
                       >
-                        Manter
+                        <X size={15} strokeWidth={1.5} aria-hidden />
+                        Recusar
                       </button>
                     </span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="friend-remove-trigger small"
-                      onClick={() => setConfirmRemoveId(friend.id)}
-                      aria-label={`Remover ${friend.name} dos colegas`}
-                    >
-                      Remover
-                    </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        {!loaded ? (
+          <p className="small muted friends-loading">Carregando colegas</p>
+        ) : friends.length === 0 ? (
+          <div className="friends-empty">
+            <div className="friends-empty-stage" aria-hidden>
+              <svg
+                className="friends-empty-scale"
+                viewBox="0 0 320 56"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {/* Baseline & 0..50 calibration ticks */}
+                <line x1="16" y1="42" x2="304" y2="42" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+                {Array.from({ length: 25 }, (_, i) => {
+                  const x = 16 + i * 12;
+                  const major = i % 6 === 0;
+                  return (
+                    <line
+                      key={i}
+                      x1={x}
+                      y1={major ? 34 : 38}
+                      x2={x}
+                      y2="42"
+                      stroke="currentColor"
+                      strokeOpacity={major ? 0.34 : 0.16}
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+
+                {/* Your calibration mark */}
+                <line x1="238" y1="18" x2="238" y2="42" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.25" />
+                <circle cx="238" cy="14" r="4" fill="currentColor" />
+
+                {/* Open dashed slot waiting for a colleague's mark */}
+                <line
+                  x1="182"
+                  y1="20"
+                  x2="182"
+                  y2="42"
+                  stroke="var(--pf, var(--accent))"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.25"
+                  strokeDasharray="2 2.5"
+                />
+                <circle
+                  cx="182"
+                  cy="14"
+                  r="4.5"
+                  fill="var(--paper)"
+                  stroke="var(--pf, var(--accent))"
+                  strokeWidth="1.5"
+                  strokeDasharray="2.5 2"
+                />
+
+                {/* Subtle connecting delta span between the two marks */}
+                <line
+                  x1="187"
+                  y1="14"
+                  x2="233"
+                  y2="14"
+                  stroke="currentColor"
+                  strokeOpacity="0.2"
+                  strokeWidth="1"
+                  strokeDasharray="2 3"
+                />
+              </svg>
+              <div className="friends-empty-legend small muted">
+                <span className="friends-empty-key">
+                  <i className="is-self" /> Você
+                </span>
+                <span className="friends-empty-key">
+                  <i className="is-slot" /> Colega
+                </span>
+              </div>
+            </div>
+            <div className="friends-empty-body">
+              <div className="friends-empty-copy">
+                <p className="friends-empty-title">Nenhum colega ainda</p>
+                <p className="small muted">
+                  Busque pelo nome acima ou adicione alguém a partir do ranking
+                </p>
+              </div>
+              <NavLink href="/ranking" className="friends-empty-link small">
+                Abrir ranking
+                <ArrowRight size={15} strokeWidth={1.5} aria-hidden />
+              </NavLink>
+            </div>
+          </div>
+        ) : (
+          <ul className="friends-grid">
+            {friends.map((friend) => {
+              const confirming = confirmRemoveId === friend.id;
+              const busy = busyKey === `remove:${friend.id}`;
+              return (
+                <li key={friend.id} className="friend-card">
+                  <NavLink href={`/perfil/${friend.id}`} className="friend-card-link">
+                    <Avatar src={friend.image} name={friend.name} glyph={friend.glyph} className="friend-avatar" />
+                    <span className="friend-identity">
+                      <span className="friend-name">{friend.name}</span>
+                      {friend.badges.length > 0 && (
+                        <span className="friend-badges" aria-label="Insígnias em destaque">
+                          {friend.badges.slice(0, 3).map((b) => (
+                            <BadgeChip key={b.id} badge={b} size={12} compact />
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                    <ChevronRight size={15} strokeWidth={1.5} className="friend-chevron" aria-hidden />
+                  </NavLink>
+                  <div className="friend-card-actions">
+                    {confirming ? (
+                      <span className="friends-confirm-inline small">
+                        <button
+                          type="button"
+                          className="friends-btn is-danger"
+                          disabled={busy}
+                          onClick={() => void postFriend("remove", friend.id)}
+                        >
+                          <UserMinus size={15} strokeWidth={1.5} aria-hidden />
+                          Remover
+                        </button>
+                        <button
+                          type="button"
+                          className="link-button small"
+                          disabled={busy}
+                          onClick={() => setConfirmRemoveId(null)}
+                        >
+                          Manter
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="friend-remove-trigger"
+                        onClick={() => setConfirmRemoveId(friend.id)}
+                        aria-label={`Remover ${friend.name} dos colegas`}
+                        title="Remover colega"
+                      >
+                        <UserMinus size={15} strokeWidth={1.5} aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
