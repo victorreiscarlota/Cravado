@@ -6890,25 +6890,27 @@ html.theme-switching::view-transition-new(root) {
 
   .theme-button,
   .sound-toggle,
-  .account-signin {
+  .account-signin,
+  .ach-bell {
     justify-content: center;
-    min-width: 38px;
-    min-height: 40px;
-    padding: 0 6px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
   }
 
-  /* Five things share the header on a phone: a bit less of everything keeps one line */
+  /* Six things share the header on a phone: a bit less of everything keeps one line */
   .header-row {
     column-gap: 4px;
   }
 
   .wordmark {
     /* Never wider than the screen, however big the text */
-    font-size: min(1.375rem, 14vw);
+    font-size: min(1.25rem, 13vw);
   }
 
   .nav-toggle {
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 0 8px;
   }
 }
 
@@ -7874,7 +7876,7 @@ html.theme-switching::view-transition-new(root) {
   cursor: not-allowed;
 }
 
-/* Header achievement notification icon & popover */
+/* Header notification bell & popover (unslopped: quiet idle chrome, calibrated unread signal) */
 .ach-bell-wrap {
   position: relative;
   display: inline-flex;
@@ -7883,10 +7885,15 @@ html.theme-switching::view-transition-new(root) {
 
 .ach-bell {
   position: relative;
-  color: var(--rc-text);
-  border-color: color-mix(in srgb, var(--rc) 45%, var(--line));
-  background: var(--card);
-  animation: phase-in 260ms var(--ease) both;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.ach-bell[data-unread="true"] {
+  color: var(--rc-text, var(--ink));
+  border-color: var(--line-2);
 }
 
 .ach-bell-count {
@@ -7895,14 +7902,14 @@ html.theme-switching::view-transition-new(root) {
   right: -4px;
   display: grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 16px;
+  height: 16px;
   padding: 0 4px;
-  border-radius: 999px;
-  background: var(--rc);
+  border-radius: 4px;
+  background: var(--rc, var(--accent));
   color: var(--paper);
   font-size: 0.6875rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   box-shadow: 0 0 0 2px var(--paper);
 }
@@ -7914,12 +7921,20 @@ html.theme-switching::view-transition-new(root) {
   z-index: 40;
   display: grid;
   gap: 12px;
-  width: min(20rem, calc(100vw - 24px));
+  width: min(21rem, calc(100vw - 24px));
   padding: 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-panel);
   background: var(--card);
   box-shadow: var(--shadow-float);
+  animation: ach-popover-in 160ms var(--ease) both;
+}
+
+@keyframes ach-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .ach-popover-head {
@@ -7927,23 +7942,68 @@ html.theme-switching::view-transition-new(root) {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.ach-popover-title {
+  font-size: 0.9375rem;
   font-weight: 500;
+  color: var(--ink);
+}
+
+.ach-popover-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 20px 12px;
+  border-radius: var(--r-inner);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: center;
+}
+
+.ach-popover-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+}
+
+.ach-popover-empty-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ach-popover-empty p:last-child {
+  margin: 0;
+  max-width: 24ch;
+}
+
+.ach-popover-body {
+  display: grid;
+  gap: 16px;
+  max-height: min(20rem, 52vh);
+  overflow-y: auto;
 }
 
 .ach-popover-list {
   display: grid;
   gap: 8px;
-  max-height: min(18rem, 50vh);
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
 .ach-popover-item {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 12px;
   overflow: hidden;
@@ -7957,7 +8017,11 @@ html.theme-switching::view-transition-new(root) {
   position: absolute;
   inset: 0 auto 0 0;
   width: 2px;
-  background: var(--rc);
+  background: var(--rc, var(--accent));
+}
+
+.ach-popover-item.is-social {
+  justify-content: space-between;
 }
 
 .ach-popover-icon {
@@ -7978,6 +8042,13 @@ html.theme-switching::view-transition-new(root) {
   min-width: 0;
 }
 
+.ach-popover-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .ach-popover-row {
   display: flex;
   flex-wrap: wrap;
@@ -7985,10 +8056,18 @@ html.theme-switching::view-transition-new(root) {
   gap: 8px;
 }
 
+.ach-popover-footer {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 .ach-popover-foot {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 36px;
   padding: 8px 12px;
   border-radius: var(--r-control);
   background: var(--raised);
@@ -7996,6 +8075,26 @@ html.theme-switching::view-transition-new(root) {
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.ach-popover-foot.is-secondary {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .ach-popover-foot:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+
+  .ach-popover-foot.is-secondary:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
 }
 
 /* Floating unlock toast */
@@ -8014,14 +8113,14 @@ html.theme-switching::view-transition-new(root) {
   border-radius: var(--r-panel);
   background: var(--card);
   box-shadow: var(--shadow-float);
-  animation: ach-toast-in 240ms var(--ease) both;
+  animation: ach-toast-in 200ms var(--ease) both;
 }
 
 .ach-toast::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 3px;
+  width: 2px;
   background: var(--rc);
 }
 
@@ -8064,7 +8163,7 @@ html.theme-switching::view-transition-new(root) {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--ink-2);
   font-size: 0.75rem;
   font-weight: 500;
@@ -8072,6 +8171,7 @@ html.theme-switching::view-transition-new(root) {
 
 .ach-toast-title {
   font-size: 0.9375rem;
+  font-weight: 500;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -8084,27 +8184,39 @@ html.theme-switching::view-transition-new(root) {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
 }
 
-.ach-toast-close:hover {
-  background: var(--raised);
-  color: var(--ink);
+@media (hover: hover) {
+  .ach-toast-close:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-popover,
+  .ach-toast {
+    animation: none;
+  }
 }
 
 @media (max-width: 35em) {
   .ach-bell {
     justify-content: center;
-    min-width: 38px;
-    min-height: 40px;
-    padding: 0 6px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
   }
 
   .ach-popover {
@@ -8608,57 +8720,38 @@ html:has(.photo-lightbox[open]) {
 
 /* Unified notification bell social inbox sections */
 
-.inbox-section + .inbox-section {
-  border-top: 1px solid var(--line);
+.inbox-section {
+  display: grid;
+  gap: 8px;
+}
+
+.inbox-section-label {
+  margin: 0;
+  font-weight: 500;
 }
 
 .inbox-error {
   margin: 0;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-control);
   background: var(--raised);
   color: var(--bad);
-}
-
-.inbox-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-}
-
-.inbox-item + .inbox-item {
-  border-top: 1px solid var(--line);
 }
 
 .inbox-item-who {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
+  flex: 1;
   color: inherit;
   text-decoration: none;
 }
 
 .inbox-avatar {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   font-size: 0.75rem;
-}
-
-.inbox-item-text {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-
-.inbox-item-text strong {
-  font-size: 0.875rem;
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .inbox-item-actions {
@@ -8671,11 +8764,11 @@ html:has(.photo-lightbox[open]) {
 .inbox-btn {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--ink-2);
   cursor: pointer;
