@@ -7,11 +7,14 @@ import { CopyProfileLink } from "@/components/CopyProfileLink";
 import { NavLink } from "@/components/NavLink";
 import { PageTransition } from "@/components/PageTransition";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { ProfileSocialActions } from "@/components/ProfileSocialActions";
 import { ProfileHero, ProfileLayout, ProfileMeta } from "@/components/ProfileView";
 import { AUTH_ENABLED } from "@/lib/auth";
+import { getCatedra, getPlayerCatedras, getUserCatedraSlug } from "@/lib/catedras";
 import { dateKey } from "@/lib/daily";
 import { fetchPublicProfile, isValidUserId } from "@/lib/public-profile";
 import { isOptedIn, redis } from "@/lib/ranking";
+import { getFriendRelation } from "@/lib/social";
 
 export const metadata: Metadata = {
   title: "Perfil de jogador",
@@ -84,10 +87,23 @@ async function PublicProfileContent({ params }: { params: PageProps<"/perfil/[id
     return <ProfileUnavailable />;
   }
 
-  const profile = await fetchPublicProfile(id, dateKey());
+  const [profile, targetCatedras, socialCtx] = await Promise.all([
+    fetchPublicProfile(id, dateKey()),
+    getPlayerCatedras(db, [id]),
+    viewerId && !isOwn
+      ? Promise.all([
+          getFriendRelation(db, viewerId, id),
+          isOptedIn(db, viewerId),
+          getUserCatedraSlug(db, viewerId).then((slug) => (slug ? getCatedra(db, slug) : null)),
+        ])
+      : Promise.resolve(null),
+  ]);
   if (!profile) {
     return <ProfileUnavailable />;
   }
+
+  const targetCatedra = targetCatedras[id] ?? null;
+  const [relation, viewerOptedIn, viewerCat] = socialCtx ?? [null, false, null];
 
   return (
     <ProfileLayout
@@ -116,11 +132,26 @@ async function PublicProfileContent({ params }: { params: PageProps<"/perfil/[id
             />
           }
           name={profile.name}
+          catedra={targetCatedra}
           badges={profile.badges}
           meta={<ProfileMeta info={profile.info} since={profile.since} />}
           action={
             <>
               <CopyProfileLink userId={profile.id} />
+              {viewerId && !isOwn && relation && (
+                <ProfileSocialActions
+                  targetId={profile.id}
+                  targetName={profile.name}
+                  initialRelation={relation}
+                  viewerOptedIn={viewerOptedIn}
+                  viewerCatedra={
+                    viewerCat
+                      ? { slug: viewerCat.slug, tag: viewerCat.tag, isOwner: viewerCat.ownerId === viewerId }
+                      : null
+                  }
+                  targetCatedraSlug={targetCatedra?.slug ?? null}
+                />
+              )}
               {isOwn && (
                 <NavLink href="/perfil" className="icon-button profile-edit">
                   <Pencil size={16} strokeWidth={1.5} aria-hidden />

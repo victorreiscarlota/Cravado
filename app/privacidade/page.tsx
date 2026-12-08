@@ -15,7 +15,7 @@ export default function Privacidade() {
     <PageTransition>
       <article className="wrap narrow prose">
         <h1 className="display">Política de privacidade</h1>
-        <p className="muted">Última atualização: 2 de dezembro de 2026.</p>
+        <p className="muted">Última atualização: 8 de dezembro de 2026.</p>
 
         <h2>O que guardamos</h2>
         <p>
@@ -45,6 +45,15 @@ export default function Privacidade() {
           estatísticas do seu perfil só ficam visíveis para outros jogadores (no ranking, na busca de jogadores e no link
           do seu perfil) se você escolher &quot;Mostrar meu nome&quot; no perfil ou na página do ranking, e dá para voltar
           a ficar anônimo quando quiser: a troca vale na hora. Nunca mostramos seu e-mail.
+        </p>
+
+        <h2>Cátedras e colegas</h2>
+        <p>
+          Se você criar ou entrar em uma cátedra, ou adicionar colegas, guardamos na Upstash os vínculos de amizade,
+          os convites pendentes, os dados públicos da cátedra (nome, sigla, selo, lema e lista de membros) e as
+          pontuações diárias do grupo. Só jogadores com nome público ativo (&quot;Mostrar meu nome&quot;) podem ser
+          adicionados como colegas ou convidados para cátedras. Você pode sair de uma cátedra ou remover um colega
+          quando quiser, e o vínculo é apagado na hora.
         </p>
 
         <h2>Quantas pessoas jogaram hoje</h2>

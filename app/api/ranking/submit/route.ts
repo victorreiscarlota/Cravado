@@ -4,6 +4,7 @@ import { AUTH_ENABLED } from "@/lib/auth";
 import { DIFFICULTIES, type Difficulty } from "@/lib/config";
 import { dateKey } from "@/lib/daily";
 import { GAMES, type GameSlug } from "@/lib/games";
+import { recordCatedraDaily } from "@/lib/catedras";
 import { recordDaily, redis } from "@/lib/ranking";
 import { daySet } from "@/lib/raro/source";
 import { scoreDaily } from "@/lib/rules";
@@ -63,5 +64,12 @@ export async function POST(request: Request) {
   if (!scored) return fail("invalid", 400);
 
   const { added, total } = await recordDaily(db, userId, slug as GameSlug, difficulty as Difficulty, day, scored.total);
+  if (added) {
+    try {
+      await recordCatedraDaily(db, userId, slug as GameSlug, difficulty as Difficulty, day, total);
+    } catch (e) {
+      console.error("Ranking: couldn't update Cátedra board", slug, day, e);
+    }
+  }
   return Response.json({ added, total });
 }

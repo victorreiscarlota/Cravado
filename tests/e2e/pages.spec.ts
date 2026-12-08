@@ -30,9 +30,9 @@ test.describe("every page", () => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain("/ranking");
   });
 
-  test("narrow phones at 300% text have no horizontal overflow on home and profile", async ({ page }) => {
+  test("narrow phones at 300% text have no horizontal overflow on home, profile, and catedras", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const route of ["/", "/perfil", "/perfil/invalid-id"]) {
+    for (const route of ["/", "/perfil", "/perfil/invalid-id", "/catedras", "/catedra/entrar"]) {
       await page.goto(route);
       await settle(page);
       await page.evaluate(() => {
@@ -49,5 +49,15 @@ test.describe("every page", () => {
     await expect(page.locator(".profile-back")).toHaveAttribute("href", "/ranking");
     await expect(page.locator(".profile-unavailable")).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test("catedra routes handle unknown slugs and invalid invite codes cleanly", async ({ page }) => {
+    for (const route of ["/catedra/nao-existe-aqui", "/catedra/entrar?c=INVALID"]) {
+      const res = await page.goto(route);
+      expect(res?.status()).toBe(200);
+      await settle(page);
+      await expect(page.locator(".profile-unavailable")).toBeVisible();
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    }
   });
 });
