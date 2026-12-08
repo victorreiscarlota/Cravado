@@ -879,7 +879,7 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 8px 12px;
   min-height: var(--header-h);
   padding-block: 8px;
 }
@@ -947,7 +947,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   height: 2.5rem;
-  padding: 0 10px 4px;
+  padding: 0 8px 4px;
   border-radius: var(--r-control);
   color: var(--muted);
   font-size: 0.9375rem;
@@ -3992,8 +3992,8 @@ kbd {
   display: inline-grid;
   flex-shrink: 0;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
+  width: 36px;
+  height: 36px;
 }
 
 .account-signin {
@@ -6425,8 +6425,8 @@ html.theme-switching::view-transition-new(root) {
 
 .sound-toggle {
   justify-content: center;
-  min-width: 40px;
-  padding: 0 8px;
+  min-width: 36px;
+  padding: 0;
 }
 
 .sound-icon {
@@ -7895,6 +7895,9 @@ html.theme-switching::view-transition-new(root) {
 
 .ach-bell {
   position: relative;
+  justify-content: center;
+  min-width: 36px;
+  padding: 0;
   transition:
     border-color var(--t-fast) var(--ease),
     background-color var(--t-fast) var(--ease),
