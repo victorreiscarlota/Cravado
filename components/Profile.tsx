@@ -1,12 +1,13 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { ChevronRight, Pencil, Users } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SignInPrompt } from "@/components/Account";
 import { clearUnseenAchievements, SOCIAL_EVENT } from "@/components/AchievementNotifier";
 import { CatedraSeal } from "@/components/CatedraMark";
 import { CopyProfileLink } from "@/components/CopyProfileLink";
+import { FriendsSection } from "@/components/FriendsSection";
 import { NavLink } from "@/components/NavLink";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfileEditor, type ClerkUser } from "@/components/ProfileEditor";
@@ -53,7 +54,6 @@ function AccountProfile() {
   const { user, isLoaded } = useUser();
   const [editing, setEditing] = useState(false);
   const [myCatedra, setMyCatedra] = useState<CatedraPublic | null>(null);
-  const [friendCount, setFriendCount] = useState<number | null>(null);
   const data = useData(user ? readCloud(user.unsafeMetadata) : null);
 
   useEffect(() => {
@@ -63,9 +63,8 @@ function AccountProfile() {
       try {
         const res = await fetch("/api/social/inbox", { cache: "no-store" });
         if (!res.ok || !alive) return;
-        const json = (await res.json()) as { myCatedra?: CatedraPublic | null; friends?: unknown[] };
+        const json = (await res.json()) as { myCatedra?: CatedraPublic | null };
         setMyCatedra(json.myCatedra ?? null);
-        setFriendCount(Array.isArray(json.friends) ? json.friends.length : 0);
       } catch {
         // Ignore offline/unavailable state.
       }
@@ -109,53 +108,36 @@ function AccountProfile() {
         ranking={
           <div className="profile-social-stack">
             <RankingOptIn />
-            <div className="profile-social-strip">
-              <NavLink
-                href={myCatedra ? `/catedra/${myCatedra.slug}` : "/catedras"}
-                className="social-card"
-              >
-                {myCatedra ? (
-                  <CatedraSeal glyph={myCatedra.glyph} tint={myCatedra.tint} size={32} />
-                ) : (
-                  <CatedraSeal glyph="regua" tint="auto" size={32} />
-                )}
-                <span className="social-card-text">
-                  <strong>
-                    {myCatedra ? (
-                      <>
-                        <span className="num">[{myCatedra.tag}]</span> {myCatedra.name}
-                      </>
-                    ) : (
-                      "Cátedras"
-                    )}
-                  </strong>
-                  <span className="small muted">
-                    {myCatedra
-                      ? plural(myCatedra.memberCount, "membro", "membros")
-                      : "Crie ou entre em um grupo de jogadores"}
-                  </span>
+            <NavLink
+              href={myCatedra ? `/catedra/${myCatedra.slug}` : "/catedras"}
+              className="social-card"
+            >
+              {myCatedra ? (
+                <CatedraSeal glyph={myCatedra.glyph} tint={myCatedra.tint} size={32} />
+              ) : (
+                <CatedraSeal glyph="regua" tint="auto" size={32} />
+              )}
+              <span className="social-card-text">
+                <strong>
+                  {myCatedra ? (
+                    <>
+                      <span className="num">[{myCatedra.tag}]</span> {myCatedra.name}
+                    </>
+                  ) : (
+                    "Cátedras"
+                  )}
+                </strong>
+                <span className="small muted">
+                  {myCatedra
+                    ? plural(myCatedra.memberCount, "membro", "membros")
+                    : "Crie ou entre em um grupo de jogadores"}
                 </span>
-                <ChevronRight size={16} strokeWidth={1.5} className="muted" aria-hidden />
-              </NavLink>
-              <NavLink href="/ranking?ver=colegas" className="social-card">
-                <span className="catedra-seal" aria-hidden>
-                  <Users size={18} strokeWidth={1.6} />
-                </span>
-                <span className="social-card-text">
-                  <strong>Colegas</strong>
-                  <span className="small muted">
-                    {friendCount === null
-                      ? "Placar entre amigos"
-                      : friendCount === 0
-                        ? "Nenhum colega ainda"
-                        : plural(friendCount, "colega", "colegas")}
-                  </span>
-                </span>
-                <ChevronRight size={16} strokeWidth={1.5} className="muted" aria-hidden />
-              </NavLink>
-            </div>
+              </span>
+              <ChevronRight size={16} strokeWidth={1.5} className="muted" aria-hidden />
+            </NavLink>
           </div>
         }
+        friends={<FriendsSection currentUserId={user.id} />}
         hero={
           <ProfileHero
             info={info}

@@ -5,6 +5,9 @@ test.describe("header", () => {
     await page.goto("/medida");
     await settle(page);
     const toggle = page.locator(".nav-toggle");
+    if (page.viewportSize()!.width >= 1024) {
+      await expect(toggle).toBeHidden();
+    }
     if (await toggle.isVisible()) {
       await toggle.click();
       const menu = page.locator("#nav-menu");
