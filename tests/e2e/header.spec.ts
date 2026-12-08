@@ -104,18 +104,22 @@ test.describe("header", () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(320.5);
 
-    // Visiting /perfil clears the bell and shows the badge collection & 100 medals cleanly
+    // Visiting /perfil clears the bell and shows the compact badge strip & paginated 100 medals cleanly
     await popover.getByRole("link", { name: /Ver coleção no perfil/i }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.locator(".badge-rack .badge-card").first()).toBeVisible();
     await expect(page.locator(".profile-badges .badge-chip").first()).toBeVisible();
     await page.locator(".profile-badges .badge-chip").first().hover();
     await page.locator(".badge-rack .badge-card").first().hover();
+    await expect(page.locator(".medals .medal")).toHaveCount(12);
+    await page.locator(".medal-browser .medal-more-btn").click();
     await expect(page.locator(".medals .medal")).toHaveCount(100);
     await page.locator(".medal-filter", { hasText: "Por jogo" }).click();
+    await expect(page.locator(".medals .medal")).toHaveCount(12);
+    await page.locator(".medal-browser .medal-more-btn").click();
     await expect(page.locator(".medals .medal")).toHaveCount(40);
     await page.locator(".medal-filter", { hasText: "Todas" }).click();
-    await expect(page.locator(".medals .medal")).toHaveCount(100);
+    await expect(page.locator(".medals .medal")).toHaveCount(12);
     await expect(bell).toHaveCount(0);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
