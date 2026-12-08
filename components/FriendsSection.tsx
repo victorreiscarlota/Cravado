@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Search, UserCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { ArrowRight, Check, Search, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { notifySocialChanged, SOCIAL_EVENT } from "@/components/AchievementNotifier";
 import { Avatar } from "@/components/Avatar";
@@ -404,13 +404,90 @@ export function FriendsSection({ currentUserId }: { currentUserId: string }) {
         <p className="small muted friends-loading">Carregando colegas</p>
       ) : friends.length === 0 ? (
         <div className="friends-empty">
-          <span className="friends-empty-icon" aria-hidden>
-            <Users size={18} strokeWidth={1.5} />
-          </span>
-          <p className="friends-empty-title">Nenhum colega ainda</p>
-          <p className="small muted">
-            Busque jogadores públicos acima ou abra um perfil no ranking para adicionar colegas
-          </p>
+          <div className="friends-empty-stage" aria-hidden>
+            <svg
+              className="friends-empty-scale"
+              viewBox="0 0 320 56"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Baseline & 0..50 calibration ticks */}
+              <line x1="16" y1="42" x2="304" y2="42" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+              {Array.from({ length: 25 }, (_, i) => {
+                const x = 16 + i * 12;
+                const major = i % 6 === 0;
+                return (
+                  <line
+                    key={i}
+                    x1={x}
+                    y1={major ? 34 : 38}
+                    x2={x}
+                    y2="42"
+                    stroke="currentColor"
+                    strokeOpacity={major ? 0.34 : 0.16}
+                    strokeWidth="1"
+                  />
+                );
+              })}
+
+              {/* Your calibration mark */}
+              <line x1="238" y1="18" x2="238" y2="42" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.25" />
+              <circle cx="238" cy="14" r="4" fill="currentColor" />
+
+              {/* Open dashed slot waiting for a colleague's mark */}
+              <line
+                x1="182"
+                y1="20"
+                x2="182"
+                y2="42"
+                stroke="var(--pf, var(--accent))"
+                strokeOpacity="0.55"
+                strokeWidth="1.25"
+                strokeDasharray="2 2.5"
+              />
+              <circle
+                cx="182"
+                cy="14"
+                r="4.5"
+                fill="var(--paper)"
+                stroke="var(--pf, var(--accent))"
+                strokeWidth="1.5"
+                strokeDasharray="2.5 2"
+              />
+
+              {/* Subtle connecting delta span between the two marks */}
+              <line
+                x1="187"
+                y1="14"
+                x2="233"
+                y2="14"
+                stroke="currentColor"
+                strokeOpacity="0.2"
+                strokeWidth="1"
+                strokeDasharray="2 3"
+              />
+            </svg>
+            <div className="friends-empty-legend small muted">
+              <span className="friends-empty-key">
+                <i className="is-self" /> Você
+              </span>
+              <span className="friends-empty-key">
+                <i className="is-slot" /> Colega
+              </span>
+            </div>
+          </div>
+          <div className="friends-empty-body">
+            <div className="friends-empty-copy">
+              <p className="friends-empty-title">Nenhum colega ainda</p>
+              <p className="small muted">
+                Busque pelo nome acima ou adicione alguém a partir do ranking
+              </p>
+            </div>
+            <NavLink href="/ranking" className="friends-empty-link small">
+              Abrir ranking
+              <ArrowRight size={15} strokeWidth={1.5} aria-hidden />
+            </NavLink>
+          </div>
         </div>
       ) : (
         <ul className="friends-grid">
