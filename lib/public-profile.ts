@@ -16,11 +16,13 @@ import { OPT_IN } from "./ranking";
 
 export const SEARCH_MIN = 2;
 export const SEARCH_MAX = 40;
+export const IDENTIFIER_MAX = 120;
 /** Small opted-in directories are scanned in full (cached) so Portuguese diacritics always match. */
 export const DIRECTORY_SCAN_LIMIT = 250;
 const CLERK_PAGE_SIZE = 100;
 
 const USER_ID_RE = /^user_[A-Za-z0-9]{10,64}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY_CLOUD: CloudStats = { v: 1, totals: {}, recent: {}, bestStreak: 0 };
 
 export interface ClerkUserLike {
@@ -224,4 +226,74 @@ export async function searchOptedInPlayers(
   const flags = (await db.smismember(OPT_IN, data.map((u) => u.id))) as number[];
   const opted = data.filter((_, i) => flags[i] === 1).map((u) => buildPublicSummary(u, today));
   return rankSearchMatches(opted, norm, limit);
+}
+
+export type ResolveFriendResult =
+  | { ok: true; userId: string; name: string | null; byEmail: boolean; optedIn: boolean }
+  | { ok: false; reason: "invalid" | "not-found" | "ambiguous" };
+
+/**
+ * Resolves a player from an exact e-mail address, Clerk username (`@nick` / `nick`),
+ * or exact normalized public display name for authenticated friend requests.
+ * Never returns e-mail addresses or private Clerk metadata; hides display name for non-opted-in targets.
+ */
+export async function resolveFriendIdentifier(
+  db: Redis,
+  rawIdentifier: string,
+  today: string,
+): Promise<ResolveFriendResult> {
+  const trimmed = rawIdentifier.trim();
+  if (trimmed.length < SEARCH_MIN || trimmed.length > IDENTIFIER_MAX) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
+
+  if (EMAIL_RE.test(trimmed)) {
+    const email = trimmed.toLowerCase();
+    const { data } = await clerk.users.getUserList({ emailAddress: [email], limit: 2 });
+    const user = data[0];
+    if (!user) return { ok: false, reason: "not-found" };
+    const opted = (await db.sismember(OPT_IN, user.id)) === 1;
+    return {
+      ok: true,
+      userId: user.id,
+      name: opted ? publicDisplayName(user) : null,
+      byEmail: true,
+      optedIn: opted,
+    };
+  }
+
+  const handle = trimmed.replace(/^@+/, "").trim();
+  const norm = normalizeSearch(handle);
+  if (norm.length < SEARCH_MIN || handle.length > SEARCH_MAX) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  // 1. Exact Clerk username match (case-insensitive) among opted-in players.
+  const usernameCandidates = [...new Set([handle, handle.toLowerCase()])];
+  const { data: byUsername } = await clerk.users.getUserList({ username: usernameCandidates, limit: 5 });
+  if (byUsername.length > 0) {
+    const flags = (await db.smismember(OPT_IN, byUsername.map((u) => u.id))) as number[];
+    const optedMatches = byUsername.filter((_, i) => flags[i] === 1);
+    if (optedMatches.length === 1) {
+      return {
+        ok: true,
+        userId: optedMatches[0].id,
+        name: publicDisplayName(optedMatches[0]),
+        byEmail: false,
+        optedIn: true,
+      };
+    }
+    if (optedMatches.length > 1) return { ok: false, reason: "ambiguous" };
+  }
+
+  // 2. Exact normalized public display name match in the opted-in directory.
+  const matches = await searchOptedInPlayers(db, handle, today, 10);
+  const exact = matches.filter((p) => normalizeSearch(p.name) === norm);
+  if (exact.length === 1) {
+    return { ok: true, userId: exact[0].id, name: exact[0].name, byEmail: false, optedIn: true };
+  }
+  if (exact.length > 1) return { ok: false, reason: "ambiguous" };
+  return { ok: false, reason: "not-found" };
 }

@@ -10335,7 +10335,7 @@ html:has(.photo-lightbox[open]) {
 .friends-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
   margin-bottom: 4px;
@@ -10343,6 +10343,31 @@ html:has(.photo-lightbox[open]) {
 
 .friends-head h2 {
   margin: 0;
+}
+
+.friends-head-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.friends-add-trigger {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
+}
+
+.friends-subtitle {
+  margin: 0 0 12px;
+}
+
+.friends-add-msg.is-ok {
+  color: var(--great-text);
+}
+
+.friends-add-msg.is-error {
+  color: var(--bad-text);
 }
 
 .friends-title-group {
@@ -10443,51 +10468,65 @@ html:has(.photo-lightbox[open]) {
   gap: 8px;
 }
 
-.friends-search {
-  display: grid;
-  border-bottom: 1px solid var(--line);
+/* Dedicated Adicionar colega drafting-paper dialog / mobile bottom sheet */
+html:has(.friends-dialog[open]) {
+  overflow: hidden;
 }
 
-.friends-search-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.friends-search-icon {
-  position: absolute;
-  left: 16px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.friends-search-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 40px 10px 40px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.9375rem;
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.friends-search-input::placeholder {
-  color: var(--muted);
-}
-
-.friends-search-input:focus-visible {
+.friends-dialog {
+  width: min(100% - 32px, 440px);
+  max-height: calc(100svh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
   background: var(--paper);
-  outline: none;
-  box-shadow: inset 0 -1.5px 0 var(--ink);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(24, 23, 21, 0.14);
 }
 
-.friends-search-clear {
-  position: absolute;
-  right: 8px;
+.friends-dialog[open] {
+  animation: phase-in 180ms var(--ease) both;
+}
+
+.friends-dialog::backdrop {
+  background: rgba(24, 23, 21, 0.34);
+}
+
+.friends-dialog-inner {
   display: grid;
+  max-height: calc(100svh - 48px);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.friends-dialog-handle {
+  display: none;
+}
+
+.friends-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px 14px 20px;
+}
+
+.friends-dialog-head h3 {
+  margin: 0 0 2px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.35rem;
+}
+
+.friends-dialog-head p {
+  margin: 0;
+}
+
+.friends-dialog-close {
+  display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -10502,16 +10541,211 @@ html:has(.photo-lightbox[open]) {
     color var(--t-fast) var(--ease);
 }
 
+.friends-dialog-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.friends-dialog-ruler {
+  height: 10px;
+  margin: 0 20px;
+  opacity: 0.55;
+}
+
+.friends-dialog-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+
+.friends-dialog-form {
+  display: grid;
+  gap: 10px;
+}
+
+.friends-dialog-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  background: var(--card);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.friends-dialog-field:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.friends-dialog-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.friends-dialog-input::placeholder {
+  color: var(--muted);
+}
+
+.friends-dialog-input:focus-visible {
+  outline: none;
+}
+
+.friends-search-clear {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.friends-add-submit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.friends-add-submit:disabled {
+  background: var(--raised);
+  color: var(--muted);
+  cursor: default;
+}
+
+.friends-add-submit:not(:disabled):active {
+  transform: scale(0.98);
+}
+
 @media (hover: hover) {
+  .friends-dialog-close:hover,
   .friends-search-clear:hover {
     background: var(--raised);
     color: var(--ink);
   }
+
+  .friends-add-submit:not(:disabled):hover {
+    opacity: 0.88;
+  }
 }
 
-.friends-search-panel {
-  border-top: 1px solid var(--line);
-  background: var(--paper);
+.friends-dialog-optin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--card);
+}
+
+.friends-dialog-msg {
+  margin: 0;
+}
+
+.friends-dialog-results {
+  display: grid;
+  gap: 8px;
+}
+
+.friends-results-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.friends-results-sheet {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+}
+
+.friends-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 2px;
+}
+
+@media (max-width: 35em) {
+  .friends-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100svh - 24px);
+    margin: auto 0 0;
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    border-bottom: 0;
+  }
+
+  .friends-dialog[open] {
+    animation-name: sheet-in;
+  }
+
+  .friends-dialog-inner {
+    max-height: calc(100svh - 24px);
+  }
+
+  .friends-dialog-handle {
+    display: block;
+    width: 32px;
+    height: 4px;
+    margin: 10px auto 0;
+    border-radius: 999px;
+    background: var(--line-2);
+  }
+
+  .friends-dialog-head {
+    padding: 12px 12px 12px 16px;
+  }
+
+  .friends-dialog-ruler {
+    margin: 0 16px;
+  }
+
+  .friends-dialog-body {
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .friends-search-msg {
