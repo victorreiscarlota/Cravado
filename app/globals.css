@@ -9405,10 +9405,9 @@ html:has(.photo-lightbox[open]) {
   right: 0;
   z-index: 40;
   display: grid;
-  gap: 12px;
-  width: min(21rem, calc(100vw - 24px));
+  width: min(19.5rem, calc(100vw - 24px));
   max-height: calc(100dvh - var(--header-h) - 24px);
-  padding: 16px;
+  overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--line-2);
   border-radius: var(--r-panel);
@@ -9417,29 +9416,55 @@ html:has(.photo-lightbox[open]) {
   animation: ach-popover-in 160ms var(--ease) both;
 }
 
+/* Player's own custom Cravado banner across the top of the pocket card */
+.account-pop-banner {
+  position: relative;
+  height: 48px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-pop-banner .banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .account-pop-head {
   display: grid;
-  gap: 12px;
+  gap: 8px;
+  padding: 0 16px 12px;
 }
 
 .account-pop-id {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -22px;
 }
 
 .account-pop-avatar {
-  width: 40px;
-  height: 40px;
-  font-size: 0.875rem;
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 0 0 3px var(--card);
+  font-size: 0.9375rem;
+}
+
+.account-pop-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 2px;
 }
 
 .account-pop-who {
   display: grid;
   gap: 2px;
   min-width: 0;
-  flex: 1;
 }
 
 .account-pop-name-row {
@@ -9485,68 +9510,37 @@ html:has(.photo-lightbox[open]) {
   white-space: nowrap;
 }
 
-/* Quiet inline stat line (no heavy nested boxes) */
-.account-pop-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.account-pop-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
   margin: 0;
-  padding: 8px 0 0;
-  border-top: 1px solid var(--line);
 }
 
-.account-pop-metrics > div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.account-pop-metrics dt {
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1rem;
-}
-
-.account-pop-metrics dd {
-  margin: 0;
+.account-pop-summary strong {
   color: var(--ink);
-  font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25rem;
 }
 
-/* The single Cravado moment inside the dropdown: today's 10-game drafting ruler + next action */
-.account-daily-card {
-  position: relative;
+/* The single Cravado moment: tactile 10-segment calibration ruler for today's games */
+.account-ruler-section {
   display: grid;
   gap: 8px;
-  padding: 12px;
-  overflow: hidden;
-  border-radius: var(--r-inner);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.account-daily-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--g, var(--accent));
-}
-
-.account-daily-card.is-complete::before {
-  background: var(--great);
-}
-
-.account-daily-head {
+.account-ruler-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.account-daily-label {
+.account-ruler-label {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
@@ -9555,18 +9549,40 @@ html:has(.photo-lightbox[open]) {
   color: var(--ink);
 }
 
-.account-shuffle-link {
+.account-ruler-actions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 8px;
-  margin: -4px -8px -4px 0;
+  min-width: 0;
+}
+
+.account-ruler-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--g, var(--ink));
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.account-ruler-next.is-complete {
+  color: var(--great-text);
+}
+
+.account-shuffle-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--ink-2);
-  font: inherit;
-  font-weight: 500;
+  color: var(--muted);
   cursor: pointer;
   transition:
     background-color var(--t-fast) var(--ease),
@@ -9574,112 +9590,49 @@ html:has(.photo-lightbox[open]) {
 }
 
 @media (hover: hover) {
-  .account-shuffle-link:hover {
+  .account-ruler-next:hover {
+    background: var(--raised);
+  }
+
+  .account-shuffle-icon:hover {
     background: var(--raised);
     color: var(--ink);
   }
 }
 
-.account-mini-ruler {
+.account-ruler-bar {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 2px;
+  gap: 4px;
 }
 
-.account-mini-slot {
+.account-ruler-seg {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: 28px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--muted);
-  text-decoration: none;
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
   transition:
     background-color var(--t-fast) var(--ease),
-    color var(--t-fast) var(--ease);
+    transform var(--t-fast) var(--ease);
 }
 
-.account-mini-slot::after {
-  content: "";
-  position: absolute;
-  right: 4px;
-  bottom: 0;
-  left: 4px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--line);
-  transition: background-color var(--t-fast) var(--ease);
-}
-
-.account-mini-slot.is-done {
-  color: var(--g);
-}
-
-.account-mini-slot.is-done::after {
+.account-ruler-seg.is-done {
   background: var(--g);
 }
 
 @media (hover: hover) {
-  .account-mini-slot:hover {
-    background: var(--raised);
-    color: var(--g);
+  .account-ruler-seg:hover {
+    background: var(--g);
+    transform: scaleY(1.35);
   }
 }
 
-.account-next-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px -4px -4px;
-  padding: 8px 4px 4px;
-  border-top: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color var(--t-fast) var(--ease);
-}
-
-.account-next-glyph {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  color: var(--g, var(--ink));
-}
-
-.account-next-line.is-complete .account-next-glyph {
-  color: var(--great-text);
-}
-
-.account-next-copy {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-next-arrow {
-  flex-shrink: 0;
-  color: var(--muted);
-  transition:
-    color var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .account-next-line:hover .account-next-arrow {
-    color: var(--ink);
-    transform: translateX(2px);
-  }
-}
-
+/* Flush 16px left-column alignment: 8px section padding + 8px row padding = 16px */
 .account-pop-nav {
   display: grid;
-  gap: 4px;
+  gap: 2px;
+  padding: 8px;
 }
 
 .account-nav-row {
@@ -9688,9 +9641,9 @@ html:has(.photo-lightbox[open]) {
   gap: 12px;
   width: 100%;
   min-height: 36px;
-  padding: 8px 12px;
+  padding: 0 8px;
   border: 0;
-  border-radius: var(--r-control);
+  border-radius: 8px;
   background: transparent;
   color: var(--ink-2);
   font: inherit;
@@ -9736,22 +9689,22 @@ html:has(.photo-lightbox[open]) {
 }
 
 .account-pop-foot {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding-top: 8px;
+  padding: 8px;
   border-top: 1px solid var(--line);
 }
 
 .account-foot-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   min-height: 36px;
-  padding: 8px 12px;
+  padding: 0 8px;
   border: 0;
-  border-radius: var(--r-control);
+  border-radius: 8px;
   background: transparent;
   color: var(--ink-2);
   font: inherit;
@@ -9782,6 +9735,10 @@ html:has(.photo-lightbox[open]) {
 @media (prefers-reduced-motion: reduce) {
   .account-popover {
     animation: none;
+  }
+
+  .account-ruler-seg:hover {
+    transform: none;
   }
 }
 
@@ -9826,12 +9783,6 @@ html:has(.photo-lightbox[open]) {
     right: 12px;
     left: 12px;
     width: auto;
-  }
-}
-
-@media (max-width: 22em) {
-  .account-mini-ruler {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

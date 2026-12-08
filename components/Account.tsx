@@ -14,14 +14,16 @@ import {
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SOCIAL_EVENT } from "@/components/AchievementNotifier";
 import { Avatar } from "@/components/Avatar";
+import { Banner } from "@/components/Banner";
 import { CatedraTag } from "@/components/CatedraMark";
 import { GameGlyph } from "@/components/GameGlyph";
 import { useDismiss } from "@/components/hooks";
+import { BadgeChip } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
-import { achievements } from "@/lib/achievements";
+import { achievements, showcaseBadges } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
 import type { CatedraPublic } from "@/lib/catedra-types";
 import { useToday } from "@/lib/clock";
@@ -29,7 +31,7 @@ import { mergeStats, profileView, readCloud, sameStats } from "@/lib/cloud";
 import { fmt0, fmt1 } from "@/lib/format";
 import { GAMES } from "@/lib/games";
 import { bestGameHighlight, nextDailyChallenge, todayPlayedCount } from "@/lib/highlights";
-import { readProfile } from "@/lib/profile";
+import { readProfile, tintColor } from "@/lib/profile";
 import { useStore } from "@/lib/storage";
 
 interface AccountSocialState {
@@ -145,12 +147,13 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
     const view = profileView(stats, today);
     const medals = achievements(stats, view);
     const earned = medals.filter((m) => m.earned).length;
+    const badges = showcaseBadges(medals, info.badges, 3);
     const playedToday = todayPlayedCount(view);
     const nextGame = nextDailyChallenge(view);
     const unplayedToday = GAMES.filter((g) => view.todayByGame[g.slug] === undefined);
     const bestGame = bestGameHighlight(view);
-    return { view, medals, earned, playedToday, nextGame, unplayedToday, bestGame };
-  }, [user.unsafeMetadata, store, today]);
+    return { view, medals, earned, badges, playedToday, nextGame, unplayedToday, bestGame };
+  }, [user.unsafeMetadata, info.badges, store, today]);
 
   const close = () => setOpen(false);
 
@@ -183,75 +186,115 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
       </button>
 
       {open && (
-        <div className="account-popover" role="dialog" aria-label="Menu da conta">
+        <div
+          className="account-popover"
+          style={{ "--pf": tintColor(info.tint, info.banner) } as CSSProperties}
+          role="dialog"
+          aria-label="Menu da conta"
+        >
+          <div className="account-pop-banner" aria-hidden>
+            <Banner id={info.banner} tint={info.tint} />
+          </div>
+
           <div className="account-pop-head">
             <div className="account-pop-id">
               <Avatar src={avatarSrc} name={name} glyph={avatarGlyph} className="account-pop-avatar" />
-              <div className="account-pop-who">
-                <div className="account-pop-name-row">
-                  <span className="account-pop-name">{name}</span>
-                  {social.myCatedra && (
-                    <span onClick={close}>
-                      <CatedraTag catedra={social.myCatedra} compact />
-                    </span>
-                  )}
+              {telemetry && telemetry.badges.length > 0 && (
+                <div className="account-pop-badges" aria-label="Insígnias em destaque">
+                  {telemetry.badges.map((b) => (
+                    <BadgeChip key={b.id} badge={b} size={13} compact />
+                  ))}
                 </div>
-                {telemetry?.bestGame ? (
-                  <p className="account-pop-title small" data-game={telemetry.bestGame.game.slug}>
-                    <span className="account-pop-title-glyph" aria-hidden>
-                      <GameGlyph slug={telemetry.bestGame.game.slug} size={14} />
-                    </span>
-                    <span>{telemetry.bestGame.title}</span>
-                    <span className="muted">· {telemetry.bestGame.game.name}</span>
-                  </p>
-                ) : (
-                  <p className="account-pop-sub small muted">{info.bio || "Caderno de precisão"}</p>
+              )}
+            </div>
+
+            <div className="account-pop-who">
+              <div className="account-pop-name-row">
+                <span className="account-pop-name">{name}</span>
+                {social.myCatedra && (
+                  <span onClick={close}>
+                    <CatedraTag catedra={social.myCatedra} compact />
+                  </span>
                 )}
               </div>
+              {telemetry?.bestGame ? (
+                <p className="account-pop-title small" data-game={telemetry.bestGame.game.slug}>
+                  <span className="account-pop-title-glyph" aria-hidden>
+                    <GameGlyph slug={telemetry.bestGame.game.slug} size={14} />
+                  </span>
+                  <span>{telemetry.bestGame.title}</span>
+                  <span className="muted">· {telemetry.bestGame.game.name}</span>
+                </p>
+              ) : (
+                <p className="account-pop-sub small muted">{info.bio || "Caderno de precisão"}</p>
+              )}
             </div>
 
             {telemetry && (
-              <dl className="account-pop-metrics small" aria-label="Resumo rápido">
-                <div>
-                  <dt>Média</dt>
-                  <dd className="num">{telemetry.view.plays > 0 ? fmt1(telemetry.view.average) : "—"}</dd>
-                </div>
-                <div>
-                  <dt>Sequência</dt>
-                  <dd className="num">{`${fmt0(telemetry.view.streak)} d`}</dd>
-                </div>
-                <div>
-                  <dt>Conquistas</dt>
-                  <dd className="num">{`${fmt0(telemetry.earned)}/${fmt0(telemetry.medals.length)}`}</dd>
-                </div>
-              </dl>
+              <p className="account-pop-summary small muted" aria-label="Resumo rápido">
+                <span>
+                  <strong className="num">{telemetry.view.plays > 0 ? fmt1(telemetry.view.average) : "—"}</strong>{" "}
+                  média
+                </span>
+                <span aria-hidden>·</span>
+                <span>
+                  <strong className="num">{fmt0(telemetry.view.streak)}d</strong> sequência
+                </span>
+                <span aria-hidden>·</span>
+                <span>
+                  <strong className="num">
+                    {fmt0(telemetry.earned)}/{fmt0(telemetry.medals.length)}
+                  </strong>
+                </span>
+              </p>
             )}
           </div>
 
           {telemetry && (
             <section
-              className={`account-daily-card ${telemetry.nextGame ? "" : "is-complete"}`}
+              className={`account-ruler-section ${telemetry.nextGame ? "" : "is-complete"}`}
               data-game={telemetry.nextGame?.slug}
               aria-label="Desafios de hoje"
             >
-              <div className="account-daily-head">
-                <span className="account-daily-label">
-                  Hoje <span className="num muted">{telemetry.playedToday}/{GAMES.length}</span>
+              <div className="account-ruler-top">
+                <span className="account-ruler-label">
+                  Hoje{" "}
+                  <span className="num muted">
+                    {telemetry.playedToday}/{GAMES.length}
+                  </span>
                 </span>
-                {telemetry.unplayedToday.length > 1 && (
-                  <button
-                    type="button"
-                    className="account-shuffle-link small"
-                    onClick={shuffleChallenge}
-                    title="Sortear um desafio pendente de hoje"
-                  >
-                    <Shuffle size={14} strokeWidth={1.5} aria-hidden />
-                    Sortear
-                  </button>
-                )}
+                <div className="account-ruler-actions">
+                  {telemetry.nextGame ? (
+                    <NavLink
+                      href={`/${telemetry.nextGame.slug}`}
+                      className="account-ruler-next small"
+                      data-game={telemetry.nextGame.slug}
+                      onClick={close}
+                    >
+                      <span>{telemetry.nextGame.name}</span>
+                      <ArrowRight size={14} strokeWidth={1.5} aria-hidden />
+                    </NavLink>
+                  ) : (
+                    <NavLink href="/ranking" className="account-ruler-next is-complete small" onClick={close}>
+                      <CheckCircle2 size={14} strokeWidth={1.5} aria-hidden />
+                      <span>Dia completo</span>
+                    </NavLink>
+                  )}
+                  {telemetry.unplayedToday.length > 1 && (
+                    <button
+                      type="button"
+                      className="account-shuffle-icon"
+                      onClick={shuffleChallenge}
+                      title="Sortear desafio pendente de hoje"
+                      aria-label="Sortear desafio pendente de hoje"
+                    >
+                      <Shuffle size={14} strokeWidth={1.5} aria-hidden />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="account-mini-ruler" role="group" aria-label="Os 10 desafios de hoje">
+              <div className="account-ruler-bar" role="group" aria-label="Progresso dos 10 desafios de hoje">
                 {GAMES.map((g) => {
                   const score = telemetry.view.todayByGame[g.slug];
                   const done = score !== undefined;
@@ -259,48 +302,19 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
                     <NavLink
                       key={g.slug}
                       href={`/${g.slug}`}
-                      className={`account-mini-slot ${done ? "is-done" : ""}`}
+                      className={`account-ruler-seg ${done ? "is-done" : ""}`}
                       data-game={g.slug}
-                      title={
-                        done ? `${g.name} · ${fmt1(score)} pts hoje` : `${g.name} · jogar hoje`
-                      }
+                      title={done ? `${g.name} · ${fmt1(score)} pts hoje` : `${g.name} · jogar hoje`}
                       aria-label={
                         done
                           ? `${g.name}: concluído hoje com ${fmt1(score)} pontos`
                           : `${g.name}: abrir desafio de hoje`
                       }
                       onClick={close}
-                    >
-                      <GameGlyph slug={g.slug} size={14} />
-                    </NavLink>
+                    />
                   );
                 })}
               </div>
-
-              {telemetry.nextGame ? (
-                <NavLink
-                  href={`/${telemetry.nextGame.slug}`}
-                  className="account-next-line"
-                  data-game={telemetry.nextGame.slug}
-                  onClick={close}
-                >
-                  <span className="account-next-glyph" aria-hidden>
-                    <GameGlyph slug={telemetry.nextGame.slug} size={16} />
-                  </span>
-                  <span className="account-next-copy">
-                    <span className="muted">Próximo:</span> {telemetry.nextGame.name}
-                  </span>
-                  <ArrowRight size={16} strokeWidth={1.5} className="account-next-arrow" aria-hidden />
-                </NavLink>
-              ) : (
-                <NavLink href="/ranking" className="account-next-line is-complete" onClick={close}>
-                  <span className="account-next-glyph" aria-hidden>
-                    <CheckCircle2 size={16} strokeWidth={1.5} />
-                  </span>
-                  <span className="account-next-copy">Dia completo · Ver ranking</span>
-                  <ArrowRight size={16} strokeWidth={1.5} className="account-next-arrow" aria-hidden />
-                </NavLink>
-              )}
             </section>
           )}
 
@@ -351,7 +365,7 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useUser>["u
               }}
             >
               <Settings size={16} strokeWidth={1.5} className="account-nav-icon" aria-hidden />
-              <span>Conta</span>
+              <span>Gerenciar conta</span>
             </button>
             <button
               type="button"
