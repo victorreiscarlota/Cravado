@@ -49,6 +49,7 @@ export function Footer() {
           <NavLink href="/catedras">Cátedras</NavLink>
           <NavLink href="/sobre">Sobre</NavLink>
           <NavLink href="/privacidade">Privacidade</NavLink>
+          <NavLink href="/apoie">Apoie</NavLink>
           <FeedbackButton />
         </nav>
       </div>
