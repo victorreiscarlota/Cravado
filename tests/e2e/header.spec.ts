@@ -67,10 +67,22 @@ test.describe("header", () => {
     await ctx.close();
   });
 
-  test("unlocking rare achievements shows header notification icon, toast, and badge collection on /perfil", async ({ page }) => {
+  test("notification bell stays mounted in idle state, marks unread achievements, and transitions cleanly when cleared", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/");
     await settle(page);
+
+    // Idle state: bell is visible with no unread count, and opens an empty drafting-paper drawer
+    const bell = page.locator(".ach-bell");
+    await expect(bell).toBeVisible();
+    await expect(bell).not.toHaveAttribute("data-unread", "true");
+    await expect(bell.locator(".ach-bell-count")).toHaveCount(0);
+    await bell.click();
+    const popover = page.locator(".ach-popover");
+    await expect(popover).toBeVisible();
+    await expect(popover).toContainText("Tudo em dia");
+    await bell.click();
+    await expect(popover).toBeHidden();
 
     // Simulate finishing a perfect 50/50 hard daily run after baseline is established
     await page.evaluate(() => {
@@ -87,9 +99,9 @@ test.describe("header", () => {
       window.dispatchEvent(new StorageEvent("storage", { key: "cravado:v2" }));
     });
 
-    const bell = page.locator(".ach-bell");
-    await expect(bell).toBeVisible();
+    await expect(bell).toHaveAttribute("data-unread", "true");
     await expect(bell).toHaveAttribute("data-rarity", "lendario");
+    await expect(bell.locator(".ach-bell-count")).toBeVisible();
     await expect(page.locator(".ach-toast")).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
 
@@ -98,13 +110,19 @@ test.describe("header", () => {
     expect(header.height).toBeLessThanOrEqual(80);
 
     await bell.click();
-    const popover = page.locator(".ach-popover");
     await expect(popover).toBeVisible();
     const box = (await popover.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(320.5);
 
-    // Visiting /perfil clears the bell and shows the compact badge strip & paginated 100 medals cleanly
+    // Clearing notifications transitions the bell to idle instead of vanishing
+    await popover.getByRole("button", { name: "Limpar" }).click();
+    await expect(bell).toBeVisible();
+    await expect(bell).not.toHaveAttribute("data-unread", "true");
+    await expect(bell.locator(".ach-bell-count")).toHaveCount(0);
+    await expect(popover).toContainText("Tudo em dia");
+
+    // Visiting /perfil shows the compact badge strip & paginated 100 medals cleanly while bell stays idle
     await popover.getByRole("link", { name: /Ver coleção no perfil/i }).click();
     await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.locator(".badge-rack .badge-card").first()).toBeVisible();
@@ -120,7 +138,8 @@ test.describe("header", () => {
     await expect(page.locator(".medals .medal")).toHaveCount(40);
     await page.locator(".medal-filter", { hasText: "Todas" }).click();
     await expect(page.locator(".medals .medal")).toHaveCount(12);
-    await expect(bell).toHaveCount(0);
+    await expect(bell).toBeVisible();
+    await expect(bell).not.toHaveAttribute("data-unread", "true");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
 });
