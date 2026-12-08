@@ -3,10 +3,10 @@ import { ArrowLeft, Lock, Pencil } from "lucide-react";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { Avatar } from "@/components/Avatar";
 import { CopyProfileLink } from "@/components/CopyProfileLink";
 import { NavLink } from "@/components/NavLink";
 import { PageTransition } from "@/components/PageTransition";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfileHero, ProfileLayout, ProfileMeta } from "@/components/ProfileView";
 import { AUTH_ENABLED } from "@/lib/auth";
 import { dateKey } from "@/lib/daily";
@@ -109,11 +109,10 @@ async function PublicProfileContent({ params }: { params: PageProps<"/perfil/[id
         <ProfileHero
           info={profile.info}
           avatar={
-            <Avatar
+            <ProfileAvatar
               src={profile.image}
               name={profile.name}
               glyph={profile.info.avatar === "jogo" ? profile.info.favorite : null}
-              className="profile-avatar"
             />
           }
           name={profile.name}

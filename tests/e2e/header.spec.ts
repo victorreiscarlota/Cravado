@@ -109,6 +109,8 @@ test.describe("header", () => {
     await expect(page).toHaveURL(/\/perfil$/);
     await expect(page.locator(".badge-rack .badge-card").first()).toBeVisible();
     await expect(page.locator(".profile-badges .badge-chip").first()).toBeVisible();
+    await page.locator(".profile-badges .badge-chip").first().hover();
+    await page.locator(".badge-rack .badge-card").first().hover();
     await expect(page.locator(".medals .medal")).toHaveCount(100);
     await page.locator(".medal-filter", { hasText: "Por jogo" }).click();
     await expect(page.locator(".medals .medal")).toHaveCount(40);

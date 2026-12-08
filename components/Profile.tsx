@@ -5,8 +5,8 @@ import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SignInPrompt } from "@/components/Account";
 import { clearUnseenAchievements } from "@/components/AchievementNotifier";
-import { Avatar } from "@/components/Avatar";
 import { CopyProfileLink } from "@/components/CopyProfileLink";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfileEditor, type ClerkUser } from "@/components/ProfileEditor";
 import { ProfileHero, ProfileLayout, ProfileMeta, type ProfileStatsData } from "@/components/ProfileView";
 import { RankingOptIn } from "@/components/RankingOptIn";
@@ -82,11 +82,10 @@ function AccountProfile() {
           <ProfileHero
             info={info}
             avatar={
-              <Avatar
+              <ProfileAvatar
                 src={user.hasImage ? user.imageUrl : null}
                 name={name}
                 glyph={info.avatar === "jogo" ? info.favorite : null}
-                className="profile-avatar"
               />
             }
             name={name}
