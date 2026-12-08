@@ -1157,10 +1157,17 @@ kbd {
   }
 }
 
-/* Two columns on phones: nine games in five rows */
+/* Two columns on phones: ten games in five rows */
 @media (max-width: 35em) {
   .popover.nav-menu {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .nav-menu .nav-link {
+    min-height: 44px;
+    font-size: 0.9375rem;
   }
 }
 
@@ -3047,30 +3054,52 @@ kbd {
 
 @media (max-width: 35em) {
   .wrap {
-    padding: 0 16px;
+    padding: 0 20px;
   }
 
   .site-main {
-    padding: 32px 0 64px;
+    padding: 20px 0 56px;
   }
 
   .hero {
-    margin-bottom: 32px;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
   /* Capped by the screen: at big text on a phone, "preciso" alone would be wider than it */
   .hero-title {
-    font-size: min(2.5rem, 12vw);
+    font-size: min(2.125rem, 10.5vw);
   }
 
   .hero-sub {
-    margin-top: 16px;
-    font-size: 1rem;
-    line-height: 1.5rem;
+    margin-top: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
 
   .today {
-    padding: 20px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .today-number.num {
+    font-size: min(2.125rem, 16vw);
+  }
+
+  .today-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .today-stats dd {
+    font-size: min(1.0625rem, 12vw);
+    line-height: 1.5rem;
+  }
+
+  .today-link {
+    margin: -4px -8px -8px;
+    padding: 10px 8px;
   }
 
   /* Phones: every game gets a whole card, its picture across the top, the way the featured
@@ -4176,7 +4205,7 @@ kbd {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   margin-top: -52px;
@@ -4733,10 +4762,12 @@ html:has(.editor[open]) {
 }
 
 .profile-cta {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 20px;
   border-radius: var(--r-card);
   background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -5141,30 +5172,46 @@ html:has(.editor[open]) {
   }
 
   .game-table-name {
-    width: 112px;
+    width: 42%;
   }
 
   .game-table th,
   .game-table td {
-    padding: 12px 8px;
+    padding: 10px 6px;
   }
 
   .game-table th:first-child,
   .game-table td:first-child {
-    padding-left: 16px;
+    padding-left: 12px;
   }
 
   .game-table th:last-child,
   .game-table td:last-child {
-    padding-right: 16px;
+    padding-right: 12px;
   }
 
   .game-row-name {
     gap: 8px;
+    font-size: 0.875rem;
   }
 
   .game-row-plays {
     padding-left: 0;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .badge-rack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .medals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .medal {
+    padding: 12px;
   }
 
   .header-row {
@@ -5706,18 +5753,18 @@ html:has(.editor[open]) {
   }
 }
 
-/* Rows arrive one after another */
+/* Rows arrive crisply without leaving the bottom of the menu faded out */
 .nav-menu .nav-link,
 .theme-menu li {
-  animation: menu-item-in 420ms var(--spring) backwards;
-  animation-delay: calc(50ms + var(--n, 0) * 35ms);
+  animation: menu-item-in 200ms var(--ease) backwards;
+  animation-delay: calc(var(--n, 0) * 14ms);
 }
 
 /* The theme menu has up to nine rows a column: they land quicker, counted per column,
    and the column labels hold still */
 .theme-menu li {
-  animation-duration: 300ms;
-  animation-delay: calc(20ms + var(--n, 0) * 15ms);
+  animation-duration: 180ms;
+  animation-delay: calc(var(--n, 0) * 10ms);
 }
 
 .theme-menu .theme-group-label {
@@ -6946,7 +6993,7 @@ html.theme-switching::view-transition-new(root) {
 }
 
 .profile-ranking {
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 /* On the result screen: to today's ranking for this game */
@@ -6985,10 +7032,72 @@ html.theme-switching::view-transition-new(root) {
    Last in the file so these win over the phone rules above. Breakpoints are in em,
    so they also kick in when someone sets a bigger text size. */
 
-/* Small phones, or big text: the header buttons keep only their icons.
-   The labels stay readable to screen readers. */
+/* Phones: airy header inspired by dialed.gg — wordmark left, quiet borderless icon
+   controls right, and a crisp solid Entrar pill (collapsing to icon below 24em). */
 @media (max-width: 30em) {
   .theme-button-label,
+  .nav-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .header-row {
+    column-gap: 4px;
+  }
+
+  .wordmark {
+    /* Never wider than the screen, however big the text */
+    font-size: min(1.3125rem, 13vw);
+  }
+
+  .nav-toggle,
+  .theme-button,
+  .sound-toggle,
+  .ach-bell {
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .nav-toggle[aria-expanded="true"],
+  .theme-button[aria-expanded="true"],
+  .ach-bell[aria-expanded="true"] {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+
+  .account-signin {
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    box-shadow: none;
+    color: var(--paper);
+    font-size: 0.8125rem;
+  }
+
+  .account-signin:hover {
+    background: var(--ink);
+    color: var(--paper);
+    opacity: 0.9;
+  }
+
+  .account-signin svg {
+    display: none;
+  }
+}
+
+@media (max-width: 24em) {
   .account-label {
     position: absolute;
     width: 1px;
@@ -6998,44 +7107,27 @@ html.theme-switching::view-transition-new(root) {
     white-space: nowrap;
   }
 
-  .theme-button,
-  .sound-toggle,
-  .account-signin,
-  .ach-bell {
-    justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
+  .account-signin {
+    min-width: 34px;
     padding: 0;
+    border-radius: var(--r-control);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-2);
   }
 
-  /* Six things share the header on a phone: a bit less of everything keeps one line */
-  .header-row {
-    column-gap: 4px;
-  }
-
-  .wordmark {
-    /* Never wider than the screen, however big the text */
-    font-size: min(1.25rem, 13vw);
-  }
-
-  .nav-toggle {
-    min-height: 36px;
-    padding: 0 8px;
+  .account-signin svg {
+    display: block;
   }
 }
 
 @media (max-width: 23em) {
-  .wordmark {
-    font-size: min(1.1875rem, 12vw);
+  .wrap {
+    padding: 0 16px;
   }
 
-  .nav-toggle-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .wordmark {
+    font-size: min(1.1875rem, 12vw);
   }
 
   .nav-toggle,
@@ -7876,15 +7968,15 @@ html.theme-switching::view-transition-new(root) {
 .medal-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .medal-filter {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
   background: var(--card);
@@ -8345,8 +8437,8 @@ html.theme-switching::view-transition-new(root) {
   .ach-popover {
     position: fixed;
     top: calc(var(--header-h) + 8px);
-    right: 12px;
-    left: 12px;
+    right: 16px;
+    left: 16px;
     width: auto;
   }
 
@@ -8354,6 +8446,19 @@ html.theme-switching::view-transition-new(root) {
     right: 16px;
     left: 16px;
     width: auto;
+  }
+}
+
+@media (max-width: 30em) {
+  .ach-bell {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ach-bell[aria-expanded="true"] {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line-2);
   }
 }
 
@@ -8380,7 +8485,7 @@ html.theme-switching::view-transition-new(root) {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin-bottom: 4px;
+  padding-top: 60px;
 }
 
 .profile-actions .profile-edit,
@@ -9145,7 +9250,7 @@ html:has(.photo-lightbox[open]) {
 }
 
 .catedra-hero-id {
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .catedra-hero-seal {
@@ -9160,7 +9265,7 @@ html:has(.photo-lightbox[open]) {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 60px;
 }
 
 .catedra-active-dot {
@@ -9454,14 +9559,85 @@ html:has(.photo-lightbox[open]) {
 }
 
 @media (max-width: 35em) {
+  .ranking-views .seg {
+    width: 100%;
+  }
+
+  .ranking-games {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -20px;
+    padding: 2px 20px;
+    scrollbar-width: none;
+  }
+
+  .ranking-games::-webkit-scrollbar,
+  .medal-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rank-game,
+  .medal-filter {
+    flex-shrink: 0;
+  }
+
+  .medal-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -20px 12px;
+    padding: 2px 20px;
+    scrollbar-width: none;
+  }
+
+  .badge-rack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .medals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .medal {
+    padding: 12px;
+  }
+
   .profile-social-strip,
   .catedra-access-row,
   .catedra-field-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .profile-id {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profile-actions,
   .catedra-hero-actions {
+    flex: 1 0 100%;
     justify-content: flex-start;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 23em) {
+  .ranking-games,
+  .medal-filters {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 18em) {
+  .ranking-games,
+  .medal-filters {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
 
@@ -9955,8 +10131,8 @@ html:has(.photo-lightbox[open]) {
 }
 
 .today-tile.is-done {
-  border-color: color-mix(in srgb, var(--g) 28%, var(--line));
-  background: color-mix(in srgb, var(--g) 7%, var(--card));
+  border-color: var(--line-2);
+  background: var(--card);
 }
 
 .today-tile.is-done::before {
@@ -10019,8 +10195,8 @@ html:has(.photo-lightbox[open]) {
   }
 
   .today-tile.is-done:hover {
-    border-color: color-mix(in srgb, var(--g) 44%, var(--line));
-    background: color-mix(in srgb, var(--g) 11%, var(--card));
+    border-color: var(--line-2);
+    background: var(--raised);
   }
 }
 
@@ -10471,26 +10647,72 @@ html:has(.photo-lightbox[open]) {
 }
 
 .friends-empty {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 24px 16px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--card);
-  text-align: center;
 }
 
-.friends-empty-icon {
+.friends-empty-stage {
   display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 4px;
-  border-radius: 8px;
+  gap: 8px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--line);
   background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--muted);
+}
+
+.friends-empty-scale {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  color: var(--ink);
+}
+
+.friends-empty-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.friends-empty-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.friends-empty-key i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.friends-empty-key i.is-self {
+  background: var(--ink);
+}
+
+.friends-empty-key i.is-slot {
+  border: 1.5px dashed var(--pf, var(--accent));
+  background: transparent;
+}
+
+.friends-empty-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 16px;
+}
+
+.friends-empty-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 13rem;
 }
 
 .friends-empty-title {
@@ -10498,11 +10720,29 @@ html:has(.photo-lightbox[open]) {
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 500;
+  line-height: 1.25rem;
 }
 
-.friends-empty p:last-child {
+.friends-empty-copy p:last-child {
   margin: 0;
-  max-width: 36ch;
+  max-width: 40ch;
+}
+
+.friends-empty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .friends-empty-link:hover {
+    color: var(--pf, var(--accent));
+  }
 }
 
 .friends-grid {
@@ -10593,6 +10833,336 @@ html:has(.photo-lightbox[open]) {
 
 @media (max-width: 38em) {
   .friends-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────────── Profile Drafting-Sheet Ledger (Web & Mobile) ───────────── */
+
+/* Drop clipped left-edge accent slivers everywhere on profile chips, tiles, badges & medals */
+.badge-chip[data-rarity]:not(.is-compact)::before,
+.today-tile::before,
+.highlight-tile::before,
+.badge-card::before,
+.medal.is-earned[data-rarity]::before {
+  display: none;
+}
+
+/* Signed-in ranking & catedra: one unified hairline-divided sheet */
+.profile-social-stack {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.profile-social-stack .optin {
+  padding: 16px 20px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.profile-social-stack .social-card {
+  padding: 14px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Hoje no Cravado: unified 5x2 hairline drafting sheet */
+.today-strip-head {
+  margin-bottom: 12px;
+}
+
+.today-strip-grid {
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.today-tile {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+}
+
+.today-tile.is-done {
+  background: var(--card);
+}
+
+@media (hover: hover) {
+  .today-tile:hover,
+  .today-tile.is-done:hover {
+    background: var(--raised);
+  }
+}
+
+/* Caderno de precisão: unified 3-column hairline ledger, borderless icons */
+.highlights-grid {
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.highlight-tile {
+  padding: 16px 18px;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+}
+
+.highlight-main {
+  gap: 8px;
+}
+
+.highlight-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .highlight-tile.is-link:hover {
+    background: var(--raised);
+  }
+}
+
+/* Coleção de insígnias: unified 3-column seal sheet, borderless emblems */
+.badge-rack {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.badge-card {
+  margin: -1px 0 0 -1px;
+  padding: 13px 14px 12px 15px;
+  gap: 10px;
+  border-radius: 0;
+  background: var(--card);
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    inset 0 1px 0 var(--line);
+}
+
+.badge-card:hover {
+  background: var(--raised);
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    inset 0 1px 0 var(--line);
+}
+
+.badge-card-emblem,
+.badge-card:hover .badge-card-emblem {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Conquistas: unified 3-column achievement ledger, borderless icons */
+.medals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.medal {
+  margin: -1px 0 0 -1px;
+  gap: 10px;
+  padding: 15px 14px 14px 15px;
+  border-radius: 0;
+  background: var(--card);
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    inset 0 1px 0 var(--line);
+}
+
+.medal:not(.is-earned):hover,
+.medal.is-earned[data-rarity]:hover {
+  background: var(--raised);
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    inset 0 1px 0 var(--line);
+}
+
+.medal-icon,
+.medal.is-earned .medal-icon,
+.medal.is-earned[data-rarity] .medal-icon,
+.medal.is-earned[data-rarity]:hover .medal-icon {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.medal-text {
+  gap: 2px;
+}
+
+/* Colegas: unified 2-column hairline sheet */
+.friends-grid {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.friend-card {
+  margin: -1px 0 0 -1px;
+  padding: 13px 14px 12px 15px;
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    inset 0 1px 0 var(--line);
+}
+
+@media (hover: hover) {
+  .friend-card:hover {
+    background: var(--raised);
+  }
+}
+
+@media (max-width: 48em) {
+  .badge-rack,
+  .medals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 35em) {
+  /* Align hero controls & identity flush with sections below; keep avatar inset from banner corner */
+  .profile-id {
+    padding: 0;
+  }
+
+  .profile-id > .profile-avatar-btn,
+  .profile-id > .profile-avatar,
+  .profile-id > .catedra-hero-seal {
+    margin-left: 12px;
+  }
+
+  .profile-actions .icon-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  .profile-text {
+    padding: 0;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .profile-social-stack .optin {
+    padding: 14px 16px;
+  }
+
+  .profile-social-stack .social-card {
+    padding: 12px 16px;
+  }
+
+  .profile-cta {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  /* Hoje no Cravado: compact 2-col single-line rows on mobile */
+  .today-strip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .today-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .today-tile-top {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .today-tile-val {
+    flex-shrink: 0;
+  }
+
+  .profile-stats > div {
+    padding: 14px 16px;
+  }
+
+  .highlight-tile {
+    padding: 12px 16px;
+    gap: 4px;
+  }
+
+  .badge-rack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .badge-card {
+    padding: 10px 14px;
+  }
+
+  .badge-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .badge-card-sub {
+    flex-shrink: 0;
+  }
+
+  .badge-card-goal {
+    display: none;
+  }
+
+  .medals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .medal {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .daily-chart {
+    padding: 16px 14px 12px;
+  }
+}
+
+@media (max-width: 20em) {
+  .today-strip-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
