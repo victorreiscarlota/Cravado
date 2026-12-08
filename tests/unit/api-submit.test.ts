@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   limit: vi.fn(),
   redis: vi.fn(),
   recordDaily: vi.fn(),
+  recordCatedraDaily: vi.fn(),
   daySet: vi.fn(),
 }));
 vi.mock("@/lib/raro/source", () => ({ daySet: mocks.daySet }));
@@ -24,6 +25,7 @@ vi.mock("@upstash/ratelimit", () => ({
   },
 }));
 vi.mock("@/lib/ranking", () => ({ redis: mocks.redis, recordDaily: mocks.recordDaily }));
+vi.mock("@/lib/catedras", () => ({ recordCatedraDaily: mocks.recordCatedraDaily }));
 
 let POST: (req: Request) => Promise<Response>;
 beforeAll(async () => {
@@ -39,6 +41,7 @@ beforeEach(() => {
   mocks.limit.mockResolvedValue({ success: true });
   mocks.redis.mockReturnValue({});
   mocks.recordDaily.mockImplementation(async (_db, _u, _s, _d, _day, total: number) => ({ added: true, total }));
+  mocks.recordCatedraDaily.mockResolvedValue(undefined);
   mocks.daySet.mockImplementation(async (_day: string, q: string) => bundledData(q));
 });
 afterEach(() => vi.useRealTimers());

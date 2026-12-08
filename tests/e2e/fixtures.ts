@@ -34,7 +34,7 @@ export const test = base.extend<{ errors: string[] }>({
 
 export { expect };
 
-export const ROUTES = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/raro", "/perfil", "/ranking", "/sobre", "/privacidade"];
+export const ROUTES = ["/", "/tom", "/cor", "/angulo", "/quantos", "/ritmo", "/tempo", "/centro", "/medida", "/chegada", "/raro", "/perfil", "/ranking", "/catedras", "/sobre", "/privacidade"];
 export const GAMES = ["tom", "cor", "angulo", "quantos", "ritmo", "tempo", "centro", "medida", "chegada", "raro"] as const;
 
 /** Waits for fonts and a moment of quiet, so measurements are of the settled page. */

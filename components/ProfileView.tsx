@@ -5,11 +5,13 @@ import { CalendarDays, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { BadgeCollection } from "@/components/BadgeRack";
 import { Banner } from "@/components/Banner";
+import { CatedraTag } from "@/components/CatedraMark";
 import { GameGlyph } from "@/components/GameGlyph";
 import { BadgeChip } from "@/components/Medals";
 import { MedalBrowser } from "@/components/MedalBrowser";
 import { NavLink } from "@/components/NavLink";
 import { prestigeBadges, type Achievement } from "@/lib/achievements";
+import type { CatedraBadgeRef } from "@/lib/catedra-types";
 import type { ComboKey, ProfileView } from "@/lib/cloud";
 import { DIFFICULTIES, MAX_SCORE } from "@/lib/config";
 import { fmt0, fmt1, plural } from "@/lib/format";
@@ -59,6 +61,7 @@ export function ProfileHero({
   info,
   avatar,
   name,
+  catedra,
   badges = [],
   meta,
   action,
@@ -67,6 +70,7 @@ export function ProfileHero({
   /** Left out on the signed-out page, where there is no one to picture yet. */
   avatar?: ReactNode;
   name: string;
+  catedra?: CatedraBadgeRef | null;
   badges?: Achievement[];
   meta: ReactNode;
   action?: ReactNode;
@@ -85,6 +89,7 @@ export function ProfileHero({
       <div className="profile-text">
         <div className="profile-name-row">
           <h1 className="display">{name}</h1>
+          {catedra && <CatedraTag catedra={catedra} />}
           {badges.length > 0 && (
             <div className="profile-badges" aria-label="Insígnias em destaque">
               {badges.map((b) => (

@@ -1,8 +1,10 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { ArrowRight, Trophy, X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, Bell, Check, Trophy, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Avatar } from "@/components/Avatar";
+import { CatedraSeal } from "@/components/CatedraMark";
 import { MedalIcon, RarityTag } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -14,14 +16,48 @@ import {
   type AchievementRarity,
 } from "@/lib/achievements";
 import { AUTH_ENABLED } from "@/lib/auth";
+import type { CatedraGlyph } from "@/lib/catedra-types";
 import { useToday } from "@/lib/clock";
 import { mergeStats, profileView, readCloud, type CloudStats } from "@/lib/cloud";
+import type { GameSlug } from "@/lib/games";
+import type { TintId } from "@/lib/profile";
 import { useStore } from "@/lib/storage";
 
 const SEEN_KEY = "cravado:ach:seen";
 const UNSEEN_KEY = "cravado:ach:unseen";
 const EVENT = "cravado:achievements";
+export const SOCIAL_EVENT = "cravado:social";
 const TOAST_MS = 6500;
+
+export function notifySocialChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SOCIAL_EVENT));
+}
+
+interface InboxFriendRequest {
+  userId: string;
+  at: number;
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+}
+
+interface InboxCatedraInvite {
+  slug: string;
+  name: string;
+  tag: string;
+  glyph: CatedraGlyph;
+  tint: TintId;
+  from: string;
+  fromName: string;
+  at: number;
+}
+
+interface SocialInboxState {
+  friendRequests: InboxFriendRequest[];
+  catedraInvites: InboxCatedraInvite[];
+}
+
+const EMPTY_INBOX: SocialInboxState = { friendRequests: [], catedraInvites: [] };
 
 let cachedRaw: string | null | undefined;
 let cachedUnseen: AchievementId[] = [];
@@ -210,26 +246,83 @@ function WatcherImpl({ cloud, ready }: { cloud: CloudStats | null; ready: boolea
 }
 
 /**
- * Little notification icon in the site header whenever the player has newly unlocked
- * achievements. Styled in the highest unread rarity's colour.
+ * Unified header notification icon for newly unlocked achievements, incoming Colegas
+ * requests, and incoming Cátedra invites — kept inside a single icon to fit 320px phones.
  */
 export function AchievementBell() {
-  return AUTH_ENABLED ? <AccountAchievementBell /> : <BellImpl cloud={null} />;
+  return AUTH_ENABLED ? <AccountAchievementBell /> : <BellImpl cloud={null} inbox={EMPTY_INBOX} />;
 }
 
 function AccountAchievementBell() {
-  const { user } = useUser();
-  return <BellImpl cloud={user ? readCloud(user.unsafeMetadata) : null} />;
+  const { user, isLoaded } = useUser();
+  const [inbox, setInbox] = useState<SocialInboxState>(EMPTY_INBOX);
+
+  const loadInbox = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await fetch("/api/social/inbox", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as Partial<SocialInboxState>;
+      setInbox({
+        friendRequests: Array.isArray(data.friendRequests) ? data.friendRequests : [],
+        catedraInvites: Array.isArray(data.catedraInvites) ? data.catedraInvites : [],
+      });
+    } catch {
+      // Quietly ignore transient network errors.
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!isLoaded || !user) return;
+    let alive = true;
+    const run = () => {
+      fetch("/api/social/inbox", { cache: "no-store" })
+        .then((res) => (res.ok ? (res.json() as Promise<Partial<SocialInboxState>>) : null))
+        .then((data) => {
+          if (!alive || !data) return;
+          setInbox({
+            friendRequests: Array.isArray(data.friendRequests) ? data.friendRequests : [],
+            catedraInvites: Array.isArray(data.catedraInvites) ? data.catedraInvites : [],
+          });
+        })
+        .catch(() => {});
+    };
+    run();
+    window.addEventListener(SOCIAL_EVENT, run);
+    return () => {
+      alive = false;
+      window.removeEventListener(SOCIAL_EVENT, run);
+    };
+  }, [isLoaded, user]);
+
+  return (
+    <BellImpl
+      cloud={user ? readCloud(user.unsafeMetadata) : null}
+      inbox={user ? inbox : EMPTY_INBOX}
+      onRefreshInbox={loadInbox}
+    />
+  );
 }
 
-function BellImpl({ cloud }: { cloud: CloudStats | null }) {
+function BellImpl({
+  cloud,
+  inbox,
+  onRefreshInbox,
+}: {
+  cloud: CloudStats | null;
+  inbox: SocialInboxState;
+  onRefreshInbox?: () => Promise<void>;
+}) {
   const unseenIds = useSyncExternalStore(subscribeUnseen, getUnseenSnapshot, () => EMPTY);
   const medals = useCurrentMedals(cloud);
   const [open, setOpen] = useState(false);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [socialError, setSocialError] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    if (onRefreshInbox) void onRefreshInbox();
     const onDown = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -242,7 +335,7 @@ function BellImpl({ cloud }: { cloud: CloudStats | null }) {
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, onRefreshInbox]);
 
   const byId = new Map(medals.map((m) => [m.id, m]));
   const items = unseenIds
@@ -250,9 +343,58 @@ function BellImpl({ cloud }: { cloud: CloudStats | null }) {
     .filter((m): m is Achievement => Boolean(m))
     .sort((a, b) => RARITY_META[b.rarity].rank - RARITY_META[a.rarity].rank);
 
-  if (!items.length) return null;
+  const socialCount = inbox.friendRequests.length + inbox.catedraInvites.length;
+  const totalCount = items.length + socialCount;
+  if (!totalCount) return null;
 
-  const topRarity = highestRarity(items);
+  const topRarity = items.length ? highestRarity(items) : "comum";
+
+  async function respondFriend(userId: string, action: "accept" | "decline") {
+    setBusyKey(`fr:${userId}`);
+    setSocialError(null);
+    try {
+      const res = await fetch("/api/social/friends", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, targetId: userId }),
+      });
+      if (!res.ok) setSocialError("Não foi possível responder ao pedido.");
+      else notifySocialChanged();
+    } catch {
+      setSocialError("Sem conexão no momento.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function respondCatedra(slug: string, action: "accept" | "decline") {
+    setBusyKey(`cat:${slug}`);
+    setSocialError(null);
+    try {
+      const res = await fetch(`/api/catedras/${slug}/membership`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, optInConfirm: true }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setSocialError(
+          data.error === "already-in-catedra"
+            ? "Saia da sua cátedra atual antes de aceitar outra."
+            : data.error === "full"
+              ? "Esta cátedra está cheia."
+              : "Não foi possível responder ao convite.",
+        );
+      } else {
+        notifySocialChanged();
+      }
+    } catch {
+      setSocialError("Sem conexão no momento.");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
   return (
     <div className="ach-bell-wrap" ref={wrapRef}>
       <button
@@ -262,60 +404,165 @@ function BellImpl({ cloud }: { cloud: CloudStats | null }) {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={
-          items.length === 1
-            ? `1 nova conquista desbloqueada: ${items[0].title}`
-            : `${items.length} novas conquistas desbloqueadas`
+          totalCount === 1 ? "1 notificação pendente" : `${totalCount} notificações pendentes`
         }
         onClick={() => setOpen((o) => !o)}
       >
-        <Trophy size={18} strokeWidth={1.6} aria-hidden />
+        {items.length ? (
+          <Trophy size={18} strokeWidth={1.6} aria-hidden />
+        ) : (
+          <Bell size={18} strokeWidth={1.6} aria-hidden />
+        )}
         <span className="ach-bell-count num" aria-hidden>
-          {items.length}
+          {totalCount}
         </span>
       </button>
 
       {open && (
-        <div className="ach-popover" role="dialog" aria-label="Novas conquistas">
-          <div className="ach-popover-head">
-            <span className="small">
-              {items.length === 1 ? "Nova conquista" : `${items.length} novas conquistas`}
-            </span>
-            <button
-              type="button"
-              className="link-button small"
-              onClick={() => {
-                clearUnseenAchievements();
-                setOpen(false);
-              }}
-            >
-              Limpar
-            </button>
-          </div>
-          <ul className="ach-popover-list">
-            {items.map((m) => (
-              <li key={m.id} className="ach-popover-item" data-rarity={m.rarity}>
-                <span className="ach-popover-icon">
-                  <MedalIcon id={m.id} size={18} />
+        <div className="ach-popover" role="dialog" aria-label="Notificações">
+          {socialError && (
+            <p className="inbox-error small" role="alert">
+              {socialError}
+            </p>
+          )}
+
+          {inbox.friendRequests.length > 0 && (
+            <div className="inbox-section">
+              <div className="ach-popover-head">
+                <span className="small">Pedidos de colega</span>
+              </div>
+              <ul className="ach-popover-list">
+                {inbox.friendRequests.map((req) => (
+                  <li key={req.userId} className="inbox-item">
+                    <NavLink
+                      href={`/perfil/${req.userId}`}
+                      className="inbox-item-who"
+                      onClick={() => setOpen(false)}
+                    >
+                      <Avatar src={req.image} name={req.name} glyph={req.glyph} className="inbox-avatar" />
+                      <span className="inbox-item-text">
+                        <strong>{req.name}</strong>
+                        <span className="small muted">Quer ser seu colega</span>
+                      </span>
+                    </NavLink>
+                    <span className="inbox-item-actions">
+                      <button
+                        type="button"
+                        className="inbox-btn is-accept"
+                        disabled={busyKey === `fr:${req.userId}`}
+                        onClick={() => void respondFriend(req.userId, "accept")}
+                        aria-label={`Aceitar ${req.name}`}
+                      >
+                        <Check size={14} strokeWidth={1.8} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        className="inbox-btn"
+                        disabled={busyKey === `fr:${req.userId}`}
+                        onClick={() => void respondFriend(req.userId, "decline")}
+                        aria-label={`Recusar ${req.name}`}
+                      >
+                        <X size={14} strokeWidth={1.8} aria-hidden />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {inbox.catedraInvites.length > 0 && (
+            <div className="inbox-section">
+              <div className="ach-popover-head">
+                <span className="small">Convites de cátedra</span>
+              </div>
+              <ul className="ach-popover-list">
+                {inbox.catedraInvites.map((inv) => (
+                  <li key={inv.slug} className="inbox-item">
+                    <NavLink
+                      href={`/catedra/${inv.slug}`}
+                      className="inbox-item-who"
+                      onClick={() => setOpen(false)}
+                    >
+                      <CatedraSeal glyph={inv.glyph} tint={inv.tint} size={28} />
+                      <span className="inbox-item-text">
+                        <strong>
+                          <span className="num">[{inv.tag}]</span> {inv.name}
+                        </strong>
+                        <span className="small muted">Convite de {inv.fromName}</span>
+                      </span>
+                    </NavLink>
+                    <span className="inbox-item-actions">
+                      <button
+                        type="button"
+                        className="inbox-btn is-accept"
+                        disabled={busyKey === `cat:${inv.slug}`}
+                        onClick={() => void respondCatedra(inv.slug, "accept")}
+                        aria-label={`Entrar na cátedra ${inv.name}`}
+                      >
+                        <Check size={14} strokeWidth={1.8} aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        className="inbox-btn"
+                        disabled={busyKey === `cat:${inv.slug}`}
+                        onClick={() => void respondCatedra(inv.slug, "decline")}
+                        aria-label={`Recusar convite de ${inv.name}`}
+                      >
+                        <X size={14} strokeWidth={1.8} aria-hidden />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {items.length > 0 && (
+            <div className="inbox-section">
+              <div className="ach-popover-head">
+                <span className="small">
+                  {items.length === 1 ? "Nova conquista" : `${items.length} novas conquistas`}
                 </span>
-                <span className="ach-popover-text">
-                  <span className="ach-popover-row">
-                    <strong>{m.title}</strong>
-                    <RarityTag rarity={m.rarity} />
-                  </span>
-                  <span className="small muted">{m.goalText}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+                <button
+                  type="button"
+                  className="link-button small"
+                  onClick={() => {
+                    clearUnseenAchievements();
+                    if (!socialCount) setOpen(false);
+                  }}
+                >
+                  Limpar
+                </button>
+              </div>
+              <ul className="ach-popover-list">
+                {items.map((m) => (
+                  <li key={m.id} className="ach-popover-item" data-rarity={m.rarity}>
+                    <span className="ach-popover-icon">
+                      <MedalIcon id={m.id} size={18} />
+                    </span>
+                    <span className="ach-popover-text">
+                      <span className="ach-popover-row">
+                        <strong>{m.title}</strong>
+                        <RarityTag rarity={m.rarity} />
+                      </span>
+                      <span className="small muted">{m.goalText}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <NavLink
-            href="/perfil"
+            href={items.length ? "/perfil" : "/catedras"}
             className="ach-popover-foot"
             onClick={() => {
-              clearUnseenAchievements();
+              if (items.length) clearUnseenAchievements();
               setOpen(false);
             }}
           >
-            Ver coleção no perfil
+            {items.length ? "Ver coleção no perfil" : "Explorar cátedras"}
             <ArrowRight size={15} strokeWidth={1.6} aria-hidden />
           </NavLink>
         </div>
