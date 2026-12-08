@@ -190,6 +190,8 @@ export interface ProfileView {
   /** Most challenges finished on a single day, within the recent history. */
   busiestDay: number;
   byCombo: Record<ComboKey, ComboView>;
+  /** Best finished score today (out of MAX_SCORE) per game, across difficulties. */
+  todayByGame: Partial<Record<GameSlug, number>>;
   /** Oldest first: the last `days` days, with the average total of the challenges finished that day. */
   daily: { key: string; count: number; average: number | null }[];
 }
@@ -199,8 +201,11 @@ export function profileView(stats: CloudStats, today: string, days = 30): Profil
   let plays = 0;
   let sum = 0;
   const perDay = new Map<number, { count: number; sum: number }>();
+  const todayIndex = dayIndex(today);
+  const todayByGame: Partial<Record<GameSlug, number>> = {};
 
   for (const combo of COMBOS) {
+    const slug = combo.split(".")[0] as GameSlug;
     const t = stats.totals[combo];
     byCombo[combo] = t ? { plays: t.n, best: t.b / 10, average: t.t / t.n / 10 } : { plays: 0, best: 0, average: 0 };
     plays += t?.n ?? 0;
@@ -208,10 +213,14 @@ export function profileView(stats: CloudStats, today: string, days = 30): Profil
     for (const [d, v] of parseRecent(stats.recent[combo])) {
       const cur = perDay.get(d) ?? { count: 0, sum: 0 };
       perDay.set(d, { count: cur.count + 1, sum: cur.sum + v });
+      if (d === todayIndex) {
+        const score = v / 10;
+        const prev = todayByGame[slug];
+        if (prev === undefined || score > prev) todayByGame[slug] = score;
+      }
     }
   }
 
-  const todayIndex = dayIndex(today);
   let start = perDay.has(todayIndex) ? todayIndex : todayIndex - 1;
   let streak = 0;
   while (perDay.has(start)) {
@@ -233,6 +242,7 @@ export function profileView(stats: CloudStats, today: string, days = 30): Profil
     daysPlayed: perDay.size,
     busiestDay: Math.max(0, ...[...perDay.values()].map((d) => d.count)),
     byCombo,
+    todayByGame,
     daily,
   };
 }
