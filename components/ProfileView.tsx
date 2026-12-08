@@ -1,13 +1,13 @@
 // Shared profile presentation components, safe on both server and client.
 // Used by /perfil (own live profile) and /perfil/[id] (public player profile).
 
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, CheckCircle2, Flame, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { BadgeCollection } from "@/components/BadgeRack";
 import { Banner } from "@/components/Banner";
 import { CatedraTag } from "@/components/CatedraMark";
 import { GameGlyph } from "@/components/GameGlyph";
-import { BadgeChip } from "@/components/Medals";
+import { BadgeChip, MedalIcon } from "@/components/Medals";
 import { MedalBrowser } from "@/components/MedalBrowser";
 import { NavLink } from "@/components/NavLink";
 import { prestigeBadges, type Achievement } from "@/lib/achievements";
@@ -16,6 +16,7 @@ import type { ComboKey, ProfileView } from "@/lib/cloud";
 import { DIFFICULTIES, MAX_SCORE } from "@/lib/config";
 import { fmt0, fmt1, plural } from "@/lib/format";
 import { GAMES, getGame } from "@/lib/games";
+import { bestGameHighlight, nextAchievementHighlight, todayPlayedCount } from "@/lib/highlights";
 import { tintColor, type ProfileInfo } from "@/lib/profile";
 
 const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -112,6 +113,7 @@ export function ProfileLayout({
   notice,
   cta,
   ranking,
+  friends,
   isOwn = true,
 }: {
   data: ProfileStatsData | null;
@@ -121,6 +123,8 @@ export function ProfileLayout({
   cta?: ReactNode;
   /** The switch to appear in the ranking, for a signed-in player. */
   ranking?: ReactNode;
+  /** Dedicated Colegas section on the player's own profile. */
+  friends?: ReactNode;
   isOwn?: boolean;
 }) {
   return (
@@ -132,6 +136,7 @@ export function ProfileLayout({
 
       {data && data.view.plays === 0 ? (
         <>
+          {isOwn && <TodayStrip view={data.view} isOwn />}
           <section className="profile-empty">
             <p>{isOwn ? "Nada por aqui ainda" : "Nenhum desafio registrado ainda"}</p>
             {isOwn ? (
@@ -144,12 +149,168 @@ export function ProfileLayout({
               </NavLink>
             )}
           </section>
+          {friends}
           <MedalSection medals={data.medals} isOwn={isOwn} />
         </>
       ) : (
-        data && <Stats view={data.view} medals={data.medals} isOwn={isOwn} />
+        data && <Stats view={data.view} medals={data.medals} isOwn={isOwn} friends={friends} />
       )}
     </div>
+  );
+}
+
+/** Interactive 10-game daily completion strip: tinted with game colour + score when done, quiet paper tile when pending. */
+function TodayStrip({ view, isOwn }: { view: ProfileView; isOwn: boolean }) {
+  const doneCount = todayPlayedCount(view);
+  return (
+    <section className="profile-section today-strip-section" aria-label="Progresso de hoje">
+      <div className="today-strip-head">
+        <div>
+          <h2>Hoje no Cravado</h2>
+          <p className="small muted">
+            {doneCount === GAMES.length
+              ? "Todos os 10 desafios de hoje completos"
+              : isOwn
+                ? "Toque em um jogo para abrir o desafio do dia"
+                : "Desafios concluídos hoje"}
+          </p>
+        </div>
+        <span className="today-strip-count num">
+          {doneCount} de {GAMES.length}
+        </span>
+      </div>
+      <div className="today-strip-grid">
+        {GAMES.map((g) => {
+          const score = view.todayByGame[g.slug];
+          const done = score !== undefined;
+          return (
+            <NavLink
+              key={g.slug}
+              href={`/${g.slug}`}
+              className={`today-tile ${done ? "is-done" : ""}`}
+              data-game={g.slug}
+              aria-label={
+                done
+                  ? `${g.name}: concluído hoje com ${fmt1(score)} pontos`
+                  : `${g.name}: pendente hoje, abrir desafio`
+              }
+            >
+              <span className="today-tile-top">
+                <span className="today-tile-glyph" aria-hidden>
+                  <GameGlyph slug={g.slug} size={18} />
+                </span>
+                <span className="today-tile-name">{g.name}</span>
+              </span>
+              <span className={`today-tile-val ${done ? "num" : "small muted"}`}>
+                {done ? fmt1(score) : isOwn ? "Jogar" : "—"}
+              </span>
+            </NavLink>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** Three real-data highlights: strongest game with precision title, closest unearned achievement, and daily rhythm. */
+function HighlightsRow({ view, medals, isOwn }: { view: ProfileView; medals: Achievement[]; isOwn: boolean }) {
+  const bestGame = bestGameHighlight(view);
+  const nextMedal = nextAchievementHighlight(medals);
+  const playedToday = todayPlayedCount(view);
+  const allDoneToday = playedToday === GAMES.length;
+
+  const rhythmStatus =
+    view.streak > 0 && playedToday > 0
+      ? `Sequência ativa de ${plural(view.streak, "dia", "dias")}`
+      : view.streak > 0
+        ? isOwn
+          ? `Jogue hoje para manter ${plural(view.streak, "dia", "dias")}`
+          : `Sequência de ${plural(view.streak, "dia", "dias")}`
+        : view.bestStreak > 0
+          ? `Melhor sequência: ${plural(view.bestStreak, "dia", "dias")}`
+          : "Desafios renovam à meia-noite";
+
+  return (
+    <section className="profile-section highlights-section" aria-label="Destaques do jogador">
+      <h2>Caderno de precisão</h2>
+      <p className="small muted">Destaques calculados a partir dos desafios concluídos</p>
+      <div className="highlights-grid">
+        {bestGame && (
+          <NavLink
+            href={`/${bestGame.game.slug}`}
+            className="highlight-tile is-link"
+            data-game={bestGame.game.slug}
+          >
+            <span className="highlight-label small muted">Ponto forte</span>
+            <span className="highlight-main">
+              <span className="highlight-icon" aria-hidden>
+                <GameGlyph slug={bestGame.game.slug} size={18} />
+              </span>
+              <span className="highlight-value">{bestGame.title}</span>
+            </span>
+            <span className="highlight-meta small muted">
+              {bestGame.game.name} · média <span className="num">{fmt1(bestGame.average)}</span>
+            </span>
+          </NavLink>
+        )}
+
+        {nextMedal ? (
+          <div className="highlight-tile" data-rarity={nextMedal.rarity}>
+            <span className="highlight-label small muted">Próxima conquista</span>
+            <span className="highlight-main">
+              <span className="highlight-icon is-rarity" aria-hidden>
+                <MedalIcon id={nextMedal.id} size={18} />
+              </span>
+              <span className="highlight-value">{nextMedal.title}</span>
+            </span>
+            <span className="highlight-meta small muted">
+              {nextMedal.goalText}
+              {nextMedal.goal > 1 && nextMedal.progress > 0 && (
+                <>
+                  {" "}
+                  · <span className="num">{nextMedal.progress}/{nextMedal.goal}</span>
+                </>
+              )}
+            </span>
+            {nextMedal.goal > 1 && nextMedal.progress > 0 && (
+              <span className="highlight-bar" aria-hidden>
+                <i style={{ "--w": nextMedal.progress / nextMedal.goal } as CSSProperties} />
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="highlight-tile is-complete">
+            <span className="highlight-label small muted">Próxima conquista</span>
+            <span className="highlight-main">
+              <span className="highlight-icon is-complete" aria-hidden>
+                <CheckCircle2 size={18} strokeWidth={1.5} />
+              </span>
+              <span className="highlight-value">Coleção completa</span>
+            </span>
+            <span className="highlight-meta small muted">
+              <span className="num">{medals.length}</span> de <span className="num">{medals.length}</span> conquistas
+            </span>
+          </div>
+        )}
+
+        <div className={`highlight-tile is-rhythm ${allDoneToday ? "is-complete" : ""}`}>
+          <span className="highlight-label small muted">Ritmo diário</span>
+          <span className="highlight-main">
+            <span className={`highlight-icon ${allDoneToday ? "is-complete" : "is-rhythm"}`} aria-hidden>
+              {allDoneToday ? (
+                <CheckCircle2 size={18} strokeWidth={1.5} />
+              ) : (
+                <Flame size={18} strokeWidth={1.5} />
+              )}
+            </span>
+            <span className="highlight-value num">
+              {playedToday} de {GAMES.length} hoje
+            </span>
+          </span>
+          <span className="highlight-meta small muted">{rhythmStatus}</span>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -192,9 +353,21 @@ function Figure({ value, unit }: { value: string; unit?: string }) {
   );
 }
 
-function Stats({ view, medals, isOwn }: { view: ProfileView; medals: Achievement[]; isOwn: boolean }) {
+function Stats({
+  view,
+  medals,
+  isOwn,
+  friends,
+}: {
+  view: ProfileView;
+  medals: Achievement[];
+  isOwn: boolean;
+  friends?: ReactNode;
+}) {
   return (
     <>
+      <TodayStrip view={view} isOwn={isOwn} />
+
       <dl className="profile-stats">
         <div>
           <dt>Desafios terminados</dt>
@@ -221,6 +394,10 @@ function Stats({ view, medals, isOwn }: { view: ProfileView; medals: Achievement
           </dd>
         </div>
       </dl>
+
+      <HighlightsRow view={view} medals={medals} isOwn={isOwn} />
+
+      {friends}
 
       <MedalSection medals={medals} isOwn={isOwn} />
 

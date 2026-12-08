@@ -1,0 +1,474 @@
+"use client";
+
+import { ArrowRight, Check, Search, UserCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
+import { useCallback, useEffect, useId, useState } from "react";
+import { notifySocialChanged, SOCIAL_EVENT } from "@/components/AchievementNotifier";
+import { Avatar } from "@/components/Avatar";
+import { BadgeChip } from "@/components/Medals";
+import { NavLink } from "@/components/NavLink";
+import type { Achievement } from "@/lib/achievements";
+import { fmt0, fmt1, plural } from "@/lib/format";
+import type { GameSlug } from "@/lib/games";
+
+interface FriendCard {
+  id: string;
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+  badges: Pick<Achievement, "id" | "title" | "rarity">[];
+}
+
+interface IncomingRequest {
+  userId: string;
+  at: number;
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+}
+
+interface SearchPlayer {
+  id: string;
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+  badges: Pick<Achievement, "id" | "title" | "rarity">[];
+  plays: number;
+  average: number;
+  earnedCount: number;
+}
+
+interface InboxPayload {
+  optedIn?: boolean;
+  friends?: FriendCard[];
+  friendRequests?: IncomingRequest[];
+}
+
+const MIN_CHARS = 2;
+
+/** Dedicated Colegas section on /perfil#colegas: roster, incoming requests, and inline player search. */
+export function FriendsSection({ currentUserId }: { currentUserId: string }) {
+  const searchId = useId();
+  const [loaded, setLoaded] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [optedIn, setOptedIn] = useState(false);
+  const [friends, setFriends] = useState<FriendCard[]>([]);
+  const [requests, setRequests] = useState<IncomingRequest[]>([]);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [optInPromptId, setOptInPromptId] = useState<string | null>(null);
+  const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
+  const [error, setError] = useState<string | null>(null);
+
+  const [query, setQuery] = useState("");
+  const [searchState, setSearchState] = useState<{
+    forQuery: string;
+    players: SearchPlayer[];
+    error: string | null;
+  }>({ forQuery: "", players: [], error: null });
+
+  const loadInbox = useCallback(async () => {
+    try {
+      const res = await fetch("/api/social/inbox", { cache: "no-store" });
+      if (res.status === 503) {
+        setUnavailable(true);
+        setLoaded(true);
+        return;
+      }
+      if (!res.ok) {
+        setLoaded(true);
+        return;
+      }
+      const data = (await res.json()) as InboxPayload;
+      setUnavailable(false);
+      setOptedIn(Boolean(data.optedIn));
+      setFriends(Array.isArray(data.friends) ? data.friends : []);
+      setRequests(Array.isArray(data.friendRequests) ? data.friendRequests : []);
+      setLoaded(true);
+    } catch {
+      setLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const run = () => {
+      void loadInbox().then(() => {
+        if (!alive) return;
+      });
+    };
+    run();
+    window.addEventListener(SOCIAL_EVENT, run);
+    return () => {
+      alive = false;
+      window.removeEventListener(SOCIAL_EVENT, run);
+    };
+  }, [loadInbox]);
+
+  const trimmed = query.trim();
+  const searchActive = trimmed.length >= MIN_CHARS;
+  const searchLoading = searchActive && searchState.forQuery !== trimmed;
+
+  useEffect(() => {
+    if (!searchActive) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/players/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal })
+        .then(async (res) => {
+          if (res.status === 429) {
+            setSearchState({
+              forQuery: trimmed,
+              players: [],
+              error: "Muitas buscas seguidas. Tente novamente em instantes",
+            });
+            return;
+          }
+          if (!res.ok) {
+            setSearchState({ forQuery: trimmed, players: [], error: "Não foi possível buscar agora" });
+            return;
+          }
+          const data = (await res.json()) as { players?: SearchPlayer[] };
+          const filtered = (data.players ?? []).filter((p) => p.id !== currentUserId);
+          setSearchState({ forQuery: trimmed, players: filtered, error: null });
+        })
+        .catch((err) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setSearchState({ forQuery: trimmed, players: [], error: "Não foi possível buscar agora" });
+        });
+    }, 240);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchActive, trimmed, currentUserId]);
+
+  if (unavailable) return null;
+
+  const friendIdSet = new Set(friends.map((f) => f.id));
+  const requestIdSet = new Set(requests.map((r) => r.userId));
+
+  async function postFriend(
+    action: "request" | "accept" | "decline" | "remove",
+    targetId: string,
+    optInConfirm = false,
+  ) {
+    setBusyKey(`${action}:${targetId}`);
+    setError(null);
+    try {
+      const res = await fetch("/api/social/friends", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, targetId, optInConfirm }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { status?: string; error?: string };
+      if (!res.ok) {
+        if (data.error === "opt-in-required") {
+          setOptInPromptId(targetId);
+        } else if (data.error === "limit") {
+          setError("Limite de colegas atingido");
+        } else {
+          setError("Não foi possível concluir agora");
+        }
+        return;
+      }
+      if (optInConfirm) {
+        setOptedIn(true);
+        setOptInPromptId(null);
+      }
+      if (action === "request") {
+        if (data.status === "accepted" || data.status === "already-friends") {
+          notifySocialChanged();
+        } else {
+          setSentIds((prev) => new Set(prev).add(targetId));
+          notifySocialChanged();
+        }
+      } else if (action === "remove") {
+        setConfirmRemoveId(null);
+        setFriends((prev) => prev.filter((f) => f.id !== targetId));
+        notifySocialChanged();
+      } else {
+        setRequests((prev) => prev.filter((r) => r.userId !== targetId));
+        notifySocialChanged();
+      }
+    } catch {
+      setError("Sem conexão no momento");
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  return (
+    <section id="colegas" className="profile-section friends-section" aria-labelledby="colegas-heading">
+      <div className="friends-head">
+        <div className="friends-title-group">
+          <h2 id="colegas-heading">Colegas</h2>
+          {loaded && <span className="friends-count num">{fmt0(friends.length)}</span>}
+        </div>
+        <NavLink href="/ranking?ver=colegas" className="friends-board-link small">
+          Ver placar entre colegas
+          <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+        </NavLink>
+      </div>
+      <p className="small muted">Compare resultados diários e acompanhe quem joga com você</p>
+
+      {error && (
+        <p className="friends-error small" role="alert">
+          {error}
+        </p>
+      )}
+
+      {requests.length > 0 && (
+        <div className="friends-requests">
+          <p className="friends-subhead small muted">
+            Pedidos pendentes <span className="num">{fmt0(requests.length)}</span>
+          </p>
+          <ul className="friends-req-list">
+            {requests.map((req) => {
+              const busy = busyKey === `accept:${req.userId}` || busyKey === `decline:${req.userId}`;
+              return (
+                <li key={req.userId} className="friends-req-item">
+                  <NavLink href={`/perfil/${req.userId}`} className="friends-req-who">
+                    <Avatar src={req.image} name={req.name} glyph={req.glyph} className="friend-avatar" />
+                    <span className="friends-req-text">
+                      <span className="friend-name">{req.name}</span>
+                      <span className="small muted">Quer ser seu colega</span>
+                    </span>
+                  </NavLink>
+                  <span className="friends-req-actions">
+                    <button
+                      type="button"
+                      className="friends-btn is-accept"
+                      disabled={busy}
+                      onClick={() => void postFriend("accept", req.userId)}
+                    >
+                      <Check size={16} strokeWidth={1.5} aria-hidden />
+                      Aceitar
+                    </button>
+                    <button
+                      type="button"
+                      className="friends-btn"
+                      disabled={busy}
+                      onClick={() => void postFriend("decline", req.userId)}
+                      aria-label={`Recusar pedido de ${req.name}`}
+                    >
+                      <X size={16} strokeWidth={1.5} aria-hidden />
+                      Recusar
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <div className="friends-search">
+        <label className="sr-only" htmlFor={searchId}>
+          Adicionar colega pelo nome
+        </label>
+        <div className="friends-search-field">
+          <Search size={16} strokeWidth={1.5} className="friends-search-icon" aria-hidden />
+          <input
+            id={searchId}
+            type="search"
+            className="friends-search-input"
+            value={query}
+            placeholder="Adicionar colega pelo nome"
+            maxLength={40}
+            autoComplete="off"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOptInPromptId(null);
+            }}
+          />
+          {query && (
+            <button
+              type="button"
+              className="friends-search-clear"
+              aria-label="Limpar busca"
+              onClick={() => {
+                setQuery("");
+                setOptInPromptId(null);
+              }}
+            >
+              <X size={16} strokeWidth={1.5} aria-hidden />
+            </button>
+          )}
+        </div>
+
+        {searchActive && (
+          <div className="friends-search-panel" role="region" aria-label="Jogadores encontrados">
+            {searchLoading ? (
+              <p className="small muted friends-search-msg">Buscando…</p>
+            ) : searchState.error ? (
+              <p className="small muted friends-search-msg">{searchState.error}</p>
+            ) : searchState.players.length === 0 ? (
+              <p className="small muted friends-search-msg">Nenhum jogador público encontrado</p>
+            ) : (
+              <ul className="friends-search-list">
+                {searchState.players.map((p) => {
+                  const isFriend = friendIdSet.has(p.id);
+                  const isIncoming = requestIdSet.has(p.id);
+                  const isSent = sentIds.has(p.id);
+                  const needsConfirm = optInPromptId === p.id;
+                  const busy = busyKey === `request:${p.id}` || busyKey === `accept:${p.id}`;
+
+                  return (
+                    <li key={p.id} className="friends-search-row">
+                      <NavLink href={`/perfil/${p.id}`} className="friends-search-who">
+                        <Avatar src={p.image} name={p.name} glyph={p.glyph} className="friend-avatar" />
+                        <span className="friends-search-info">
+                          <span className="friend-name-row">
+                            <span className="friend-name">{p.name}</span>
+                            {p.badges.length > 0 && (
+                              <span className="board-badges" aria-label="Insígnias">
+                                {p.badges.slice(0, 3).map((b) => (
+                                  <BadgeChip key={b.id} badge={b} size={12} compact />
+                                ))}
+                              </span>
+                            )}
+                          </span>
+                          <span className="small muted friends-search-meta">
+                            {p.plays > 0
+                              ? `${plural(p.plays, "desafio", "desafios")} · média ${fmt1(p.average)}`
+                              : `${fmt0(p.earnedCount)} ${p.earnedCount === 1 ? "conquista" : "conquistas"}`}
+                          </span>
+                        </span>
+                      </NavLink>
+
+                      <div className="friends-search-action">
+                        {isFriend ? (
+                          <span className="friends-status small muted">
+                            <UserCheck size={16} strokeWidth={1.5} aria-hidden />
+                            Colega
+                          </span>
+                        ) : isIncoming ? (
+                          <button
+                            type="button"
+                            className="friends-btn is-accept"
+                            disabled={busy}
+                            onClick={() => void postFriend("accept", p.id)}
+                          >
+                            <Check size={16} strokeWidth={1.5} aria-hidden />
+                            Aceitar
+                          </button>
+                        ) : isSent ? (
+                          <span className="friends-status small muted">
+                            <Check size={16} strokeWidth={1.5} aria-hidden />
+                            Enviado
+                          </span>
+                        ) : needsConfirm ? (
+                          <span className="friends-confirm-inline small">
+                            <span className="muted">Mostrar seu nome?</span>
+                            <button
+                              type="button"
+                              className="friends-btn is-accept"
+                              disabled={busy}
+                              onClick={() => void postFriend("request", p.id, true)}
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              className="link-button small"
+                              disabled={busy}
+                              onClick={() => setOptInPromptId(null)}
+                            >
+                              Cancelar
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="friends-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              if (!optedIn) setOptInPromptId(p.id);
+                              else void postFriend("request", p.id);
+                            }}
+                          >
+                            <UserPlus size={16} strokeWidth={1.5} aria-hidden />
+                            Adicionar
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!loaded ? (
+        <p className="small muted friends-loading">Carregando colegas</p>
+      ) : friends.length === 0 ? (
+        <div className="friends-empty">
+          <span className="friends-empty-icon" aria-hidden>
+            <Users size={18} strokeWidth={1.5} />
+          </span>
+          <p className="friends-empty-title">Nenhum colega ainda</p>
+          <p className="small muted">
+            Busque jogadores públicos acima ou abra um perfil no ranking para adicionar colegas
+          </p>
+        </div>
+      ) : (
+        <ul className="friends-grid">
+          {friends.map((friend) => {
+            const confirming = confirmRemoveId === friend.id;
+            const busy = busyKey === `remove:${friend.id}`;
+            return (
+              <li key={friend.id} className="friend-card">
+                <NavLink href={`/perfil/${friend.id}`} className="friend-card-link">
+                  <Avatar src={friend.image} name={friend.name} glyph={friend.glyph} className="friend-avatar" />
+                  <span className="friend-card-body">
+                    <span className="friend-name">{friend.name}</span>
+                    {friend.badges.length > 0 && (
+                      <span className="friend-badges" aria-label="Insígnias em destaque">
+                        {friend.badges.slice(0, 3).map((b) => (
+                          <BadgeChip key={b.id} badge={b} size={12} compact />
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </NavLink>
+                <div className="friend-card-actions">
+                  {confirming ? (
+                    <span className="friends-confirm-inline small">
+                      <button
+                        type="button"
+                        className="friends-btn is-danger"
+                        disabled={busy}
+                        onClick={() => void postFriend("remove", friend.id)}
+                      >
+                        <UserMinus size={16} strokeWidth={1.5} aria-hidden />
+                        Remover
+                      </button>
+                      <button
+                        type="button"
+                        className="link-button small"
+                        disabled={busy}
+                        onClick={() => setConfirmRemoveId(null)}
+                      >
+                        Manter
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="friend-remove-trigger small"
+                      onClick={() => setConfirmRemoveId(friend.id)}
+                      aria-label={`Remover ${friend.name} dos colegas`}
+                    >
+                      Remover
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

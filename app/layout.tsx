@@ -2,14 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
-import { ptBR } from "@clerk/localizations";
 import { CloudSync } from "@/components/Account";
 import { AchievementWatcher } from "@/components/AchievementNotifier";
 import { Footer, Header } from "@/components/Header";
 import { Preloader } from "@/components/Preloader";
 import { RankingSync } from "@/components/RankingSync";
 import { AUTH_ENABLED } from "@/lib/auth";
-import { clerkAppearance } from "@/lib/clerk-appearance";
+import { clerkAppearance, clerkLocalization } from "@/lib/clerk-appearance";
 import { ADS, DEFAULT_THEME, THEME_SCRIPT } from "@/lib/config";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -84,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Preloader />
         {/* With cache components, ClerkProvider goes inside <body>. */}
         {AUTH_ENABLED ? (
-          <ClerkProvider localization={ptBR} appearance={clerkAppearance}>
+          <ClerkProvider localization={clerkLocalization} appearance={clerkAppearance}>
             {page}
           </ClerkProvider>
         ) : (
