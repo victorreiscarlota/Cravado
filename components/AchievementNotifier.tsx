@@ -5,7 +5,7 @@ import { ArrowRight, Bell, Check, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CatedraSeal } from "@/components/CatedraMark";
-import { MedalIcon, RarityTag } from "@/components/Medals";
+import { BadgeSeal, RarityTag } from "@/components/Medals";
 import { NavLink } from "@/components/NavLink";
 import {
   achievements,
@@ -220,7 +220,7 @@ function WatcherImpl({ cloud, ready }: { cloud: CloudStats | null; ready: boolea
         }}
       >
         <span className="ach-toast-icon">
-          <MedalIcon id={lead.id} size={18} />
+          <BadgeSeal id={lead.id} rarity={lead.rarity} size={36} />
         </span>
         <span className="ach-toast-body">
           <span className="ach-toast-eyebrow">
@@ -550,7 +550,7 @@ function BellImpl({
                     {items.map((m) => (
                       <li key={m.id} className="ach-popover-item" data-rarity={m.rarity}>
                         <span className="ach-popover-icon">
-                          <MedalIcon id={m.id} size={18} />
+                          <BadgeSeal id={m.id} rarity={m.rarity} size={32} />
                         </span>
                         <span className="ach-popover-text">
                           <span className="ach-popover-row">
