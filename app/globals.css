@@ -4205,7 +4205,7 @@ kbd {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   margin-top: -52px;
@@ -8483,7 +8483,7 @@ html.theme-switching::view-transition-new(root) {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin-bottom: 4px;
+  padding-top: 60px;
 }
 
 .profile-actions .profile-edit,
@@ -9248,7 +9248,7 @@ html:has(.photo-lightbox[open]) {
 }
 
 .catedra-hero-id {
-  align-items: flex-end;
+  align-items: flex-start;
 }
 
 .catedra-hero-seal {
@@ -9263,7 +9263,7 @@ html:has(.photo-lightbox[open]) {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 60px;
 }
 
 .catedra-active-dot {
@@ -9606,8 +9606,16 @@ html:has(.photo-lightbox[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .profile-id {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profile-actions,
   .catedra-hero-actions {
+    flex: 1 0 100%;
     justify-content: flex-start;
+    padding-top: 0;
   }
 }
 
