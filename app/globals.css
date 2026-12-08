@@ -10770,3 +10770,279 @@ html:has(.photo-lightbox[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ───────────── Mobile Profile Unslop (Drafting-Sheet Ledger) ───────────── */
+
+@media (max-width: 35em) {
+  /* Align hero controls & identity flush with sections below; keep avatar inset from banner corner */
+  .profile-id {
+    padding: 0;
+  }
+
+  .profile-id > .profile-avatar-btn,
+  .profile-id > .profile-avatar,
+  .profile-id > .catedra-hero-seal {
+    margin-left: 12px;
+  }
+
+  .profile-actions .icon-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  .profile-text {
+    padding: 0;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .badge-chip[data-rarity]:not(.is-compact)::before {
+    display: none;
+  }
+
+  /* Signed-in ranking & catedra: one unified divided card, no double top gap */
+  .profile-ranking {
+    margin-top: 0;
+  }
+
+  .profile-social-stack {
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .profile-social-stack .optin {
+    padding: 14px 16px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .profile-social-stack .social-card {
+    padding: 12px 16px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .profile-cta {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  /* Hoje no Cravado: compact 2-col hairline drafting grid (5 crisp rows, zero left-stripe clipping) */
+  .today-strip-head {
+    margin-bottom: 12px;
+  }
+
+  .today-strip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .today-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--paper);
+  }
+
+  .today-tile::before {
+    display: none;
+  }
+
+  .today-tile.is-done {
+    background: var(--card);
+  }
+
+  .today-tile-top {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .today-tile-val {
+    flex-shrink: 0;
+  }
+
+  /* Core 4-figure stat sheet */
+  .profile-stats > div {
+    padding: 14px 16px;
+  }
+
+  /* Caderno de precisão: one unified 3-row ledger without nested icon boxes or left stripes */
+  .highlights-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .highlight-tile {
+    padding: 12px 16px;
+    gap: 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .highlight-tile + .highlight-tile {
+    border-top: 1px solid var(--line);
+  }
+
+  .highlight-tile::before {
+    display: none;
+  }
+
+  .highlight-main {
+    gap: 8px;
+  }
+
+  .highlight-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Coleção de insígnias: compact 1-row-per-seal divided ledger */
+  .badge-rack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .badge-card {
+    padding: 10px 14px;
+    gap: 10px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .badge-card + .badge-card {
+    border-top: 1px solid var(--line);
+  }
+
+  .badge-card::before {
+    display: none;
+  }
+
+  .badge-card-emblem {
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .badge-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .badge-card-sub {
+    flex-shrink: 0;
+  }
+
+  .badge-card-goal {
+    display: none;
+  }
+
+  /* Conquistas: compact horizontal divided ledger instead of stacked tall cards */
+  .medals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .medal {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .medal + .medal {
+    border-top: 1px solid var(--line);
+  }
+
+  .medal.is-earned[data-rarity]::before {
+    display: none;
+  }
+
+  .medal-icon,
+  .medal.is-earned .medal-icon,
+  .medal.is-earned[data-rarity] .medal-icon {
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .medal-text {
+    gap: 2px;
+  }
+
+  .medal-foot {
+    margin-top: 4px;
+  }
+
+  /* Colegas list: unified divided sheet */
+  .friends-grid {
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .friend-card {
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .friend-card + .friend-card {
+    border-top: 1px solid var(--line);
+  }
+
+  .daily-chart {
+    padding: 16px 14px 12px;
+  }
+}
+
+@media (max-width: 20em) {
+  .today-strip-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
