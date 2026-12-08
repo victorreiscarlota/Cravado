@@ -3,9 +3,10 @@
 
 import { CalendarDays, MapPin } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+import { BadgeCollection } from "@/components/BadgeRack";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
-import { BadgeChip, BadgeCollection } from "@/components/Medals";
+import { BadgeChip } from "@/components/Medals";
 import { MedalBrowser } from "@/components/MedalBrowser";
 import { NavLink } from "@/components/NavLink";
 import { prestigeBadges, type Achievement } from "@/lib/achievements";
@@ -154,14 +155,10 @@ function MedalSection({ medals, isOwn }: { medals: Achievement[]; isOwn: boolean
     <>
       <section className="profile-section">
         <h2>Coleção de insígnias</h2>
-        <p className="small muted">Medalhas raras, épicas e lendárias desbloqueadas por grandes marcas</p>
+        <p className="small muted">Medalhas raras, épicas e lendárias</p>
         <BadgeCollection
           badges={rareCollection}
-          emptyText={
-            isOwn
-              ? undefined
-              : "Ainda sem insígnias raras, épicas ou lendárias conquistadas."
-          }
+          emptyText={isOwn ? undefined : "Sem insígnias raras ainda"}
         />
       </section>
       <section className="profile-section">
