@@ -15,7 +15,7 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { Banner } from "@/components/Banner";
 import { GameGlyph } from "@/components/GameGlyph";
-import { BadgeChip, MedalIcon } from "@/components/Medals";
+import { BadgeChip, BadgeSeal } from "@/components/Medals";
 import { MAX_SHOWCASE_BADGES, showcaseBadges, type Achievement, type AchievementId } from "@/lib/achievements";
 import { GAMES, type GameSlug } from "@/lib/games";
 import {
@@ -474,7 +474,7 @@ export function ProfileEditor({
                                 className="sr-only"
                               />
                               <span>
-                                <MedalIcon id={m.id} size={16} />
+                                <BadgeSeal id={m.id} rarity={m.rarity} size={22} />
                                 {m.title}
                               </span>
                             </label>
