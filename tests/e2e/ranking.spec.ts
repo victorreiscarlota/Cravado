@@ -37,6 +37,20 @@ test.describe("ranking page", () => {
     await expect(page.locator(".ranking-caption")).toContainText("Soma dos jogos de hoje");
   });
 
+  test("switches cleanly between Jogadores, Colegas, and Cátedras views", async ({ page }) => {
+    await page.goto("/ranking");
+    await settle(page);
+    await page.locator(".ranking-views .seg-option", { hasText: "Cátedras" }).click();
+    await expect(page).toHaveURL(/ver=catedras/);
+    await expect(page.locator(".ranking-caption")).toContainText("Média dos 5 melhores membros hoje");
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+
+    await page.locator(".ranking-views .seg-option", { hasText: "Colegas" }).click();
+    await expect(page).toHaveURL(/ver=colegas/);
+    await expect(page.locator(".ranking-you")).toContainText("Placar entre colegas");
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+
   test("the footer links to the ranking", async ({ page }) => {
     await page.goto("/sobre");
     await page.locator('footer a[href="/ranking"]').click();
@@ -52,6 +66,9 @@ test.describe("ranking API", () => {
     expect(submit.status()).toBe(401);
     expect((await request.get("/api/ranking/me")).status()).toBe(401);
     expect((await request.post("/api/ranking/me", { data: { optIn: true } })).status()).toBe(401);
+    expect((await request.get("/api/social/inbox")).status()).toBe(401);
+    expect((await request.post("/api/social/friends", { data: { action: "request", targetId: "user_1234567890" } })).status()).toBe(401);
+    expect((await request.post("/api/catedras", { data: { name: "Teste", tag: "TST" } })).status()).toBe(401);
   });
 
   test("does not answer other methods", async ({ request }) => {

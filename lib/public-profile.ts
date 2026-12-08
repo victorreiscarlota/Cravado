@@ -34,6 +34,14 @@ export interface ClerkUserLike {
   unsafeMetadata?: Record<string, unknown> | null;
 }
 
+export interface PlayerCard {
+  id: string;
+  name: string;
+  image: string | null;
+  glyph: GameSlug | null;
+  badges: Pick<Achievement, "id" | "title" | "rarity">[];
+}
+
 export interface PublicPlayerSummary {
   id: string;
   name: string;
@@ -142,6 +150,33 @@ export async function fetchPublicProfile(userId: string, today: string): Promise
   } catch {
     return null;
   }
+}
+
+/** Fetches compact display cards (name, avatar, top 3 badges) for a list of Clerk userIds, cached briefly. */
+export async function lookupPlayerCards(ids: string[], today: string): Promise<Record<string, PlayerCard>> {
+  "use cache";
+  cacheLife("minutes");
+  if (!ids.length) return {};
+  const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
+  const out: Record<string, PlayerCard> = {};
+  for (let i = 0; i < ids.length; i += CLERK_PAGE_SIZE) {
+    const chunk = ids.slice(i, i + CLERK_PAGE_SIZE);
+    const { data } = await clerk.users.getUserList({ userId: chunk, limit: chunk.length });
+    for (const u of data) {
+      const profile = readProfile(u.unsafeMetadata);
+      const cloud = readCloud(u.unsafeMetadata);
+      const medals = cloud ? achievements(cloud, profileView(cloud, today)) : [];
+      const badges = showcaseBadges(medals, profile.badges, 3).map(({ id, title, rarity }) => ({ id, title, rarity }));
+      out[u.id] = {
+        id: u.id,
+        name: publicDisplayName(u),
+        image: u.hasImage && u.imageUrl ? u.imageUrl : null,
+        glyph: profile.avatar === "jogo" ? profile.favorite : null,
+        badges,
+      };
+    }
+  }
+  return out;
 }
 
 /** Fetches summaries for all opted-in ids in chunks, cached for a few minutes. */
