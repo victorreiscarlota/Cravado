@@ -10,6 +10,7 @@ import {
   CalendarHeart,
   CalendarRange,
   CheckCircle2,
+  CircleDot,
   Clock,
   Compass,
   Crosshair,
@@ -43,7 +44,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkle,
-  Sparkles,
   Sprout,
   Star,
   Sun,
@@ -118,7 +118,7 @@ const GLOBAL_ICONS: Record<GlobalAchievementId, LucideIcon> = {
   afiado: Crosshair,
   cirurgico: Gem,
   "quase-la": Radar,
-  "quase-perfeito": Sparkles,
+  "quase-perfeito": CircleDot,
   perfeicao: Star,
   "perfeicao-dificil": Bolt,
   cravou: Target,
@@ -137,25 +137,27 @@ const GLOBAL_ICONS: Record<GlobalAchievementId, LucideIcon> = {
   "deus-do-dificil": Trophy,
 };
 
-export function MedalIcon({ id, size = 20 }: { id: AchievementId; size?: number }) {
+export function MedalIcon({ id, size = 18 }: { id: AchievementId; size?: number }) {
   const game = achievementGame(id);
   if (game) return <GameGlyph slug={game} size={size} />;
   const Icon = GLOBAL_ICONS[id as GlobalAchievementId] ?? Medal;
   return <Icon size={size} strokeWidth={1.5} aria-hidden />;
 }
 
+/** Quiet sentence-case rarity label with a single calibrated dot. */
 export function RarityTag({ rarity }: { rarity: AchievementRarity }) {
   return (
     <span className="rarity-tag" data-rarity={rarity}>
+      <span className="rarity-dot" aria-hidden />
       {RARITY_META[rarity].label}
     </span>
   );
 }
 
-/** A single badge chip styled by its achievement rarity. */
+/** A single badge seal styled with a quiet paper surface, hairline border, and rarity accent. */
 export function BadgeChip({
   badge,
-  size = 15,
+  size = 14,
   compact = false,
 }: {
   badge: Pick<Achievement, "id" | "title" | "rarity">;
@@ -166,7 +168,7 @@ export function BadgeChip({
     <span
       className={`badge-chip ${compact ? "is-compact" : ""}`}
       data-rarity={badge.rarity}
-      title={`${badge.title} (${RARITY_META[badge.rarity].label})`}
+      title={`${badge.title} — ${RARITY_META[badge.rarity].label}`}
     >
       <MedalIcon id={badge.id} size={size} />
       {!compact && <span>{badge.title}</span>}
@@ -174,57 +176,7 @@ export function BadgeChip({
   );
 }
 
-/** Visual collection of earned rare, epic and legendary badges on the profile. */
-export function BadgeCollection({
-  badges,
-  emptyText = "Conquiste medalhas raras, épicas ou lendárias com pontuações altas e sequências para montar sua coleção de insígnias.",
-}: {
-  badges: Achievement[];
-  emptyText?: string;
-}) {
-  const counts = {
-    lendario: badges.filter((b) => b.rarity === "lendario").length,
-    epico: badges.filter((b) => b.rarity === "epico").length,
-    raro: badges.filter((b) => b.rarity === "raro").length,
-  };
-  return (
-    <div className="badge-collection">
-      <div className="badge-collection-summary small">
-        {(["lendario", "epico", "raro"] as const).map((r) => (
-          <span key={r} className="rarity-count" data-rarity={r}>
-            <span className="rarity-dot" aria-hidden />
-            <span className="num">{counts[r]}</span> {RARITY_META[r].label}
-          </span>
-        ))}
-      </div>
-      {badges.length > 0 ? (
-        <ul className="badge-rack" aria-label="Coleção de insígnias">
-          {badges.map((b, i) => (
-            <li
-              key={b.id}
-              className="badge-card"
-              data-rarity={b.rarity}
-              style={{ "--i": Math.min(i, 12) } as CSSProperties}
-              title={b.goalText}
-            >
-              <span className="badge-card-emblem">
-                <MedalIcon id={b.id} size={22} />
-              </span>
-              <span className="badge-card-info">
-                <span className="badge-card-title">{b.title}</span>
-                <RarityTag rarity={b.rarity} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="small muted badge-collection-empty">{emptyText}</p>
-      )}
-    </div>
-  );
-}
-
-/** The medal grid: earned ones styled by rarity, the rest muted with progress bars. */
+/** The medal grid: earned seals carry a calibrated left rarity tick; locked medals stay quiet. */
 export function Medals({ medals }: { medals: Achievement[] }) {
   return (
     <ul className="medals">
@@ -233,31 +185,31 @@ export function Medals({ medals }: { medals: Achievement[] }) {
           key={m.id}
           className={`medal ${m.earned ? "is-earned" : ""}`}
           data-rarity={m.rarity}
-          style={{ "--i": Math.min(i, 12) } as CSSProperties}
+          style={{ "--i": Math.min(i, 5) } as CSSProperties}
         >
           <span className="medal-icon">
-            <MedalIcon id={m.id} />
+            <MedalIcon id={m.id} size={18} />
           </span>
           <span className="medal-text">
-            <span className="medal-head">
-              <span className="medal-title">
-                {m.title}
-                <span className="sr-only">
-                  , {RARITY_META[m.rarity].label}
-                  {m.earned ? ", conquistada" : ", ainda não"}
-                </span>
+            <span className="medal-title">
+              {m.title}
+              <span className="sr-only">
+                , {RARITY_META[m.rarity].label}
+                {m.earned ? ", conquistada" : ", ainda não"}
               </span>
-              <RarityTag rarity={m.rarity} />
             </span>
             <span className="medal-goal">{m.goalText}</span>
-            {!m.earned && m.goal > 1 && m.progress > 0 && (
-              <span className="medal-progress">
-                <span className="medal-bar" aria-hidden>
-                  <i style={{ "--w": m.progress / m.goal } as CSSProperties} />
-                </span>
-                <span className="num">
+            <span className="medal-foot">
+              <RarityTag rarity={m.rarity} />
+              {!m.earned && m.goal > 1 && m.progress > 0 && (
+                <span className="num medal-frac">
                   {m.progress}/{m.goal}
                 </span>
+              )}
+            </span>
+            {!m.earned && m.goal > 1 && m.progress > 0 && (
+              <span className="medal-bar" aria-hidden>
+                <i style={{ "--w": m.progress / m.goal } as CSSProperties} />
               </span>
             )}
           </span>

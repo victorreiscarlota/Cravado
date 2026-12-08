@@ -83,7 +83,7 @@ export function PlayerSearch() {
           type="search"
           className="player-search-input"
           value={query}
-          placeholder="Buscar jogador público…"
+          placeholder="Buscar jogador"
           maxLength={40}
           autoComplete="off"
           onFocus={() => setOpen(true)}
