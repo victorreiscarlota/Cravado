@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   limit: vi.fn(),
   redis: vi.fn(),
   lookupPlayerCards: vi.fn(),
+  resolveFriendIdentifier: vi.fn(),
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth: mocks.auth }));
@@ -23,7 +24,11 @@ vi.mock("@/lib/ranking", async () => {
 });
 vi.mock("@/lib/public-profile", async () => {
   const actual = await vi.importActual<typeof import("@/lib/public-profile")>("@/lib/public-profile");
-  return { ...actual, lookupPlayerCards: mocks.lookupPlayerCards };
+  return {
+    ...actual,
+    lookupPlayerCards: mocks.lookupPlayerCards,
+    resolveFriendIdentifier: mocks.resolveFriendIdentifier,
+  };
 });
 
 let getInbox: () => Promise<Response>;
@@ -136,5 +141,76 @@ describe("POST /api/social/friends", () => {
     const removed = await sendFriend({ action: "remove", targetId: ALICE });
     expect(removed.status).toBe(200);
     expect(await removed.json()).toEqual({ status: "removed" });
+  });
+
+  it("supports requesting a colega by nickname or e-mail identifier", async () => {
+    await fake.sadd("rk:optin", ALICE, BOB);
+
+    // Not found
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({ ok: false, reason: "not-found" });
+    expect((await sendFriend({ action: "request", identifier: "nobody@example.com" })).status).toBe(404);
+
+    // Ambiguous display name
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({ ok: false, reason: "ambiguous" });
+    expect((await sendFriend({ action: "request", identifier: "Maria" })).status).toBe(409);
+
+    // Invalid short input
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({ ok: false, reason: "invalid" });
+    expect((await sendFriend({ action: "request", identifier: "a" })).status).toBe(400);
+
+    // Self-request blocked
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({
+      ok: true,
+      userId: ALICE,
+      name: "Alice Costa",
+      byEmail: false,
+      optedIn: true,
+    });
+    const selfRes = await sendFriend({ action: "request", identifier: "@alice" });
+    expect(selfRes.status).toBe(400);
+    expect(await selfRes.json()).toEqual({ error: "self" });
+
+    // Valid nickname request
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({
+      ok: true,
+      userId: BOB,
+      name: "Bob Silva",
+      byEmail: false,
+      optedIn: true,
+    });
+    const okNick = await sendFriend({ action: "request", identifier: "@bob" });
+    expect(okNick.status).toBe(200);
+    expect(await okNick.json()).toEqual({ status: "requested", targetName: "Bob Silva" });
+
+    // Valid exact e-mail request to a non-opted-in target does not leak name
+    const CARLA = "user_Carla1234567890";
+    mocks.resolveFriendIdentifier.mockResolvedValueOnce({
+      ok: true,
+      userId: CARLA,
+      name: null,
+      byEmail: true,
+      optedIn: false,
+    });
+    const okEmail = await sendFriend({ action: "request", identifier: "carla@example.com" });
+    expect(okEmail.status).toBe(200);
+    expect(await okEmail.json()).toEqual({ status: "requested", targetName: null });
+  });
+
+  it("requires sender opt-in confirmation when adding by identifier", async () => {
+    mocks.resolveFriendIdentifier.mockResolvedValue({
+      ok: true,
+      userId: BOB,
+      name: "Bob Silva",
+      byEmail: true,
+      optedIn: true,
+    });
+    const needOptIn = await sendFriend({ action: "request", identifier: "bob@example.com" });
+    expect(needOptIn.status).toBe(403);
+    expect(await needOptIn.json()).toEqual({ error: "opt-in-required" });
+
+    const confirmed = await sendFriend({ action: "request", identifier: "bob@example.com", optInConfirm: true });
+    expect(confirmed.status).toBe(200);
+    expect(await confirmed.json()).toEqual({ status: "requested", targetName: "Bob Silva" });
+    expect(await fake.sismember("rk:optin", ALICE)).toBe(1);
   });
 });
