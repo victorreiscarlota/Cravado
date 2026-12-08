@@ -1,5 +1,35 @@
-// Clerk's sign-in box and account menu drawn with the site's own theme tokens,
-// so they follow Claro, Escuro, Oceano and Menta.
+// Clerk's sign-in / sign-up modal and account manager styled with Cravado's drafting-paper
+// tokens, so they follow Claro, Escuro, Oceano, Menta and every other theme cleanly.
+
+import { ptBR } from "@clerk/localizations";
+
+export const clerkLocalization = {
+  ...ptBR,
+  signIn: {
+    ...ptBR.signIn,
+    start: {
+      ...ptBR.signIn?.start,
+      title: "Entrar no Cravado",
+      titleCombined: "Entrar no Cravado",
+      subtitle: "Salve seus desafios diários, ranking e cátedra",
+      subtitleCombined: "Salve seus desafios diários, ranking e cátedra",
+      actionText: "Primeira vez aqui?",
+      actionLink: "Criar conta",
+    },
+  },
+  signUp: {
+    ...ptBR.signUp,
+    start: {
+      ...ptBR.signUp?.start,
+      title: "Criar conta no Cravado",
+      titleCombined: "Criar conta no Cravado",
+      subtitle: "Acompanhe suas médias em qualquer aparelho",
+      subtitleCombined: "Acompanhe suas médias em qualquer aparelho",
+      actionText: "Já tem conta?",
+      actionLink: "Entrar",
+    },
+  },
+};
 
 export const clerkAppearance = {
   variables: {
@@ -10,21 +40,226 @@ export const clerkAppearance = {
     colorMuted: "var(--raised)",
     colorMutedForeground: "var(--muted)",
     colorNeutral: "var(--ink)",
-    colorInput: "var(--card)",
+    colorInput: "var(--paper)",
     colorInputForeground: "var(--ink)",
-    colorBorder: "var(--line-2)",
-    colorRing: "var(--ink)",
+    colorBorder: "var(--line)",
+    colorRing: "var(--accent)",
     colorDanger: "var(--bad-text)",
     colorSuccess: "var(--great-text)",
     fontFamily: "var(--font-sans), system-ui, sans-serif",
-    borderRadius: "10px",
+    fontFamilyButtons: "var(--font-sans), system-ui, sans-serif",
+    borderRadius: "8px",
   },
   options: {
-    // Hides the orange "Development mode" strip on the sign-in box. Purely visual: the Clerk
-    // instance is still a development one (100-user cap) until it moves to a domain of our own.
+    // Hides the orange "Development mode" strip on the sign-in box. Purely visual.
     unsafe_disableDevelopmentModeWarnings: true,
+    logoPlacement: "none" as const,
   },
   elements: {
+    modalBackdrop: {
+      backgroundColor: "color-mix(in srgb, black 56%, transparent)",
+      backdropFilter: "blur(6px)",
+    },
+    cardBox: {
+      borderRadius: "var(--r-panel)",
+      border: "1px solid var(--line-2)",
+      backgroundColor: "var(--card)",
+      boxShadow: "var(--shadow-float)",
+      overflow: "hidden",
+    },
+    card: {
+      borderRadius: "0",
+      border: "0",
+      backgroundColor: "var(--card)",
+      boxShadow: "none",
+      padding: "28px 24px 24px",
+      gap: "20px",
+    },
+    header: {
+      alignItems: "flex-start",
+      textAlign: "left",
+      gap: "4px",
+    },
+    headerTitle: {
+      fontSize: "1.375rem",
+      fontWeight: "600",
+      letterSpacing: "-0.02em",
+      lineHeight: "1.2",
+      color: "var(--ink)",
+    },
+    headerSubtitle: {
+      fontSize: "0.875rem",
+      fontWeight: "400",
+      lineHeight: "1.45",
+      color: "var(--muted)",
+    },
+    modalCloseButton: {
+      top: "14px",
+      right: "14px",
+      width: "32px",
+      height: "32px",
+      borderRadius: "8px",
+      color: "var(--muted)",
+      boxShadow: "none",
+    },
+    socialButtonsBlockButton: {
+      minHeight: "40px",
+      borderRadius: "8px",
+      border: "1px solid var(--line-2)",
+      backgroundColor: "var(--paper)",
+      color: "var(--ink)",
+      fontSize: "0.875rem",
+      fontWeight: "500",
+      boxShadow: "none",
+    },
+    socialButtonsBlockButtonText: {
+      fontWeight: "500",
+    },
+    dividerLine: {
+      backgroundColor: "var(--line)",
+    },
+    dividerText: {
+      color: "var(--muted)",
+      fontSize: "0.75rem",
+      fontWeight: "400",
+    },
+    formFieldLabel: {
+      fontSize: "0.8125rem",
+      fontWeight: "500",
+      color: "var(--ink-2)",
+    },
+    formFieldInput: {
+      minHeight: "40px",
+      borderRadius: "8px",
+      border: "1px solid var(--line-2)",
+      backgroundColor: "var(--paper)",
+      color: "var(--ink)",
+      fontSize: "0.9375rem",
+      boxShadow: "none",
+    },
+    formButtonPrimary: {
+      minHeight: "42px",
+      borderRadius: "8px",
+      border: "0",
+      backgroundColor: "var(--ink)",
+      backgroundImage: "none",
+      color: "var(--paper)",
+      fontSize: "0.9375rem",
+      fontWeight: "500",
+      boxShadow: "none",
+    },
+    formButtonReset: {
+      minHeight: "36px",
+      borderRadius: "8px",
+      color: "var(--ink-2)",
+      fontSize: "0.875rem",
+      fontWeight: "500",
+    },
+    footer: {
+      background: "var(--paper)",
+      backgroundImage: "none",
+      borderTop: "1px solid var(--line)",
+      padding: "16px 24px",
+      marginTop: "0",
+    },
+    footerAction: {
+      justifyContent: "flex-start",
+      gap: "6px",
+      padding: "0",
+    },
+    footerActionText: {
+      fontSize: "0.875rem",
+      color: "var(--muted)",
+    },
+    footerActionLink: {
+      fontSize: "0.875rem",
+      fontWeight: "500",
+      color: "var(--ink)",
+      textDecoration: "underline",
+      textDecorationColor: "var(--accent)",
+      textDecorationThickness: "1.5px",
+      textUnderlineOffset: "3px",
+    },
+    // Account Manager (<UserProfile>) modal surfaces & navigation
+    navbar: {
+      background: "var(--paper)",
+      backgroundImage: "none",
+      borderRight: "1px solid var(--line)",
+      padding: "24px 16px",
+    },
+    navbarMobileMenuRow: {
+      background: "var(--paper)",
+      borderBottom: "1px solid var(--line)",
+      padding: "12px 16px",
+    },
+    navbarButton: {
+      minHeight: "36px",
+      padding: "8px 12px",
+      borderRadius: "8px",
+      color: "var(--ink-2)",
+      fontSize: "0.875rem",
+      fontWeight: "500",
+      boxShadow: "none",
+    },
+    scrollBox: {
+      borderRadius: "0",
+      backgroundColor: "var(--card)",
+      boxShadow: "none",
+    },
+    pageScrollBox: {
+      padding: "24px 28px",
+      gap: "20px",
+    },
+    profileSection: {
+      borderTopColor: "var(--line)",
+      paddingTop: "16px",
+    },
+    profileSectionTitleText: {
+      fontSize: "0.8125rem",
+      fontWeight: "500",
+      color: "var(--ink-2)",
+      textTransform: "none",
+      letterSpacing: "0",
+    },
+    profileSectionPrimaryButton: {
+      minHeight: "36px",
+      padding: "6px 12px",
+      borderRadius: "8px",
+      color: "var(--ink)",
+      fontSize: "0.875rem",
+      fontWeight: "500",
+      boxShadow: "none",
+    },
+    accordionTriggerButton: {
+      minHeight: "36px",
+      borderRadius: "8px",
+      color: "var(--ink)",
+      fontSize: "0.875rem",
+      fontWeight: "500",
+      boxShadow: "none",
+    },
+    badge: {
+      borderRadius: "4px",
+      border: "1px solid var(--line)",
+      backgroundColor: "var(--paper)",
+      color: "var(--ink-2)",
+      fontSize: "0.75rem",
+      fontWeight: "500",
+      padding: "2px 6px",
+      boxShadow: "none",
+    },
+    menuList: {
+      borderRadius: "var(--r-inner)",
+      border: "1px solid var(--line-2)",
+      backgroundColor: "var(--card)",
+      boxShadow: "var(--shadow-float)",
+      padding: "4px",
+    },
+    menuItem: {
+      borderRadius: "6px",
+      fontSize: "0.875rem",
+      color: "var(--ink-2)",
+    },
     // The "Secured by Clerk" line under the sign-in box and under the account menu.
     // The account window draws it without a public name, so globals.css hides that one.
     footerItem: { display: "none" },
