@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { MedalIcon, RarityTag } from "@/components/Medals";
+import { BadgeSeal, RarityTag } from "@/components/Medals";
 import { RARITY_META, type Achievement } from "@/lib/achievements";
 
 const INITIAL_SEALS = 6;
@@ -50,7 +50,7 @@ export function BadgeCollection({
                 title={`${b.title} — ${b.goalText}`}
               >
                 <span className="badge-card-emblem">
-                  <MedalIcon id={b.id} size={18} />
+                  <BadgeSeal id={b.id} rarity={b.rarity} size={36} />
                 </span>
                 <span className="badge-card-info">
                   <span className="badge-card-title">{b.title}</span>

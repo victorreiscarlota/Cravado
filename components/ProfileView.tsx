@@ -7,7 +7,7 @@ import { BadgeCollection } from "@/components/BadgeRack";
 import { Banner } from "@/components/Banner";
 import { CatedraTag } from "@/components/CatedraMark";
 import { GameGlyph } from "@/components/GameGlyph";
-import { BadgeChip, MedalIcon } from "@/components/Medals";
+import { BadgeChip, BadgeSeal } from "@/components/Medals";
 import { MedalBrowser } from "@/components/MedalBrowser";
 import { NavLink } from "@/components/NavLink";
 import { prestigeBadges, type Achievement } from "@/lib/achievements";
@@ -258,8 +258,8 @@ function HighlightsRow({ view, medals, isOwn }: { view: ProfileView; medals: Ach
           <div className="highlight-tile" data-rarity={nextMedal.rarity}>
             <span className="highlight-label small muted">Próxima conquista</span>
             <span className="highlight-main">
-              <span className="highlight-icon is-rarity" aria-hidden>
-                <MedalIcon id={nextMedal.id} size={18} />
+              <span className="highlight-icon is-rarity is-seal" aria-hidden>
+                <BadgeSeal id={nextMedal.id} rarity={nextMedal.rarity} earned={false} size={30} />
               </span>
               <span className="highlight-value">{nextMedal.title}</span>
             </span>
