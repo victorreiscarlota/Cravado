@@ -1,6 +1,6 @@
 # Cravado
 
-Daily perception mini-games in Brazilian Portuguese. Ten games, each with an easy and a hard mode, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
+Daily mini-games. Ten games, each with an easy and a hard mode, five rounds each, scored out of 50. A new challenge unlocks every day at midnight Brasília time. Everyone gets the same one, so results can be shared and compared.
 
 <p align="center">
   <a href="docs/demo.mp4"><img src="docs/demo.gif" width="560" alt="A sketch of Cravado drawn with bars, dots and tiles: the wordmark builds on a ruler and its dot lands like a dart, on the home page the cursor passes over today's game cards, each lifting and playing its little picture, a round of Raro lets a weight down to the answer's depth, then the last round of Tempo is held and let go, and the day's result fills its five rulers"></a>
